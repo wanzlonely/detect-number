@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>◈ ᴍᴇᴛᴀᴅᴇᴛᴇᴄᴛ ᴘʀᴏ — ᴡᴀ ᴄᴏᴏʟᴅᴏᴡɴ ᴅᴇᴛᴇᴄᴛᴏʀ</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-symbol">◈</span>
+        <div>
+          <h1>ᴍᴇᴛᴀᴅᴇᴛᴇᴄᴛ ᴘʀᴏ</h1>
+          <p>ᴘʀᴏʙᴇ ᴄᴏᴏʟᴅᴏᴡɴ ᴏᴛᴘ & ᴅɪᴀɢɴᴏsᴛɪᴋ ᴀᴋᴜɴ ᴡʜᴀᴛsᴀᴘᴘ ʀᴇᴀʟ-ᴛɪᴍᴇ</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill-live">✧ ᴘʀᴏʙᴇ ᴀᴋᴛɪғ</span>
+        <button type="button" id="resetAllSessionsBtn" class="btn-ghost" title="Hapus semua cache sesi perangkat">⊘ ʀᴇsᴇᴛ sᴇsɪ</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card checker-card">
+        <div class="mode-switch">
+          <button type="button" id="modeSingleTab" class="mode-tab active">◈ ᴄᴇᴋ sᴀᴛᴜᴀɴ</button>
+          <button type="button" id="modeBulkTab" class="mode-tab">✧ ᴄᴇᴋ ᴍᴀssᴀʟ (ʙᴜʟᴋ)</button>
+        </div>
+
+        <form id="singleForm" autocomplete="off">
+          <label class="field-label" for="phoneInput">◈ ɴᴏᴍᴏʀ ᴛᴀʀɢᴇᴛ (ᴇ.164 / ʟᴏᴋᴀʟ / ᴡᴀ.ᴍᴇ)</label>
+          <div class="input-row">
+            <div class="input-with-btn">
+              <input
+                type="text"
+                id="phoneInput"
+                placeholder="Contoh: +6281234567890 atau 081234567890"
+                required
+              >
+              <button type="button" id="pasteSingleBtn" class="btn-inline">✧ ᴘᴀsᴛᴇ</button>
+            </div>
+            <button type="submit" id="checkBtn" class="btn-primary">
+              <span id="btnText">◈ ᴄᴇᴋ sᴛᴀᴛᴜs</span>
+            </button>
+          </div>
+        </form>
+
+        <form id="bulkForm" class="hidden" autocomplete="off">
+          <div class="bulk-label-row">
+            <label class="field-label" for="bulkInput" style="margin:0">✧ ᴅᴀғᴛᴀʀ ɴᴏᴍᴏʀ (1 ᴘᴇʀ ʙᴀʀɪs / ʟɪɴᴋ ᴡᴀ.ᴍᴇ)</label>
+            <div class="bulk-tools">
+              <span id="bulkLineCount" class="line-counter">0 ɴᴏᴍᴏʀ</span>
+              <label class="btn-inline file-trigger">
+                ▣ ɪᴍᴘᴏʀ .ᴛxᴛ
+                <input type="file" id="importTxtInput" accept=".txt,.csv,text/plain" hidden>
+              </label>
+            </div>
+          </div>
+
+          <textarea
+            id="bulkInput"
+            rows="5"
+            placeholder="+6281234567890&#10;085711223344&#10;https://wa.me/628991234567"
+          ></textarea>
+
+          <div class="bulk-action-row">
+            <div class="concurrency-box">
+              <label class="field-label-sm" for="concurrencySelect" style="margin:0">ᴊᴀʟᴜʀ ᴘᴀʀᴀʟᴇʟ</label>
+              <select id="concurrencySelect">
+                <option value="1">1x (Berurutan)</option>
+                <option value="3" selected>3x (Cepat)</option>
+                <option value="5">5x (Turbo)</option>
+              </select>
+            </div>
+            <div class="bulk-btns">
+              <button type="submit" id="bulkStartBtn" class="btn-primary">
+                <span id="bulkBtnText">◈ ᴍᴜʟᴀɪ ᴄᴇᴋ ᴍᴀssᴀʟ</span>
+              </button>
+              <button type="button" id="bulkStopBtn" class="btn-danger hidden">⊘ ʜᴇɴᴛɪᴋᴀɴ</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="options-grid-3">
+          <div class="field-group">
+            <label class="field-label-sm" for="methodSelect">ᴍᴇᴛᴏᴅᴇ ᴘʀᴏʙᴇ</label>
+            <select id="methodSelect">
+              <option value="wa_old" selected>wa_old (Perangkat Aktif / Aman)</option>
+              <option value="email_otp">email_otp (Verifikasi Email)</option>
+              <option value="sms">sms (Request OTP SMS)</option>
+              <option value="voice">voice (Panggilan Suara)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label-sm" for="platformSelect">ᴘʟᴀᴛғᴏʀᴍ ᴋʟɪᴇɴ</label>
+            <select id="platformSelect">
+              <option value="smb_ios" selected>WhatsApp Business iOS</option>
+              <option value="ios">WhatsApp Messenger iOS</option>
+              <option value="smba">WhatsApp Business Android</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label-sm" for="countrySelect">ɴᴇɢᴀʀᴀ ᴅᴇғᴀᴜʟᴛ (0xx)</label>
+            <select id="countrySelect">
+              <option value="ID" selected>Indonesia (+62)</option>
+              <option value="MY">Malaysia (+60)</option>
+              <option value="US">United States (+1)</option>
+              <option value="GB">United Kingdom (+44)</option>
+              <option value="IN">India (+91)</option>
+              <option value="PH">Philippines (+63)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="checkbox-row">
+            <input type="checkbox" id="forceNewCheckbox">
+            <span>ᴘᴀᴋsᴀ sᴇsɪ & ᴘᴇʀᴀɴɢᴋᴀᴛ ʙᴀʀᴜ</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="autoRecheckCheckbox">
+            <span>ᴀᴜᴛᴏ-ᴄᴇᴋ ᴜʟᴀɴɢ sᴀᴀᴛ ᴄᴅ 00:00:00</span>
+          </label>
+        </div>
+
+        <div id="errorBanner" class="error-banner hidden"></div>
+      </section>
+
+      <section id="bulkProgressCard" class="card bulk-progress-card hidden">
+        <div class="progress-top">
+          <span id="bulkProgressLabel">◐ ᴍᴇᴍᴘʀᴏsᴇs 0 / 0</span>
+          <strong id="bulkProgressPct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div id="bulkProgressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="bulk-stats-grid">
+          <div class="bstat ready"><span>◈ sɪᴀᴘ ᴏᴛᴘ</span><strong id="bulkStatReady">0</strong></div>
+          <div class="bstat cd"><span>◐ ᴄᴏᴏʟᴅᴏᴡɴ</span><strong id="bulkStatCd">0</strong></div>
+          <div class="bstat banned"><span>⊘ ʙᴀɴ / ʙʟᴏᴋ</span><strong id="bulkStatBanned">0</strong></div>
+          <div class="bstat err"><span>▣ ɢᴀɢᴀʟ</span><strong id="bulkStatError">0</strong></div>
+        </div>
+      </section>
+
+      <section id="resultSection" class="card result-card hidden">
+        <div class="result-header">
+          <div>
+            <span id="statusBadge" class="status-badge">◈ READY</span>
+            <h2 id="resultPhone" class="mono-num">+628000000000</h2>
+            <p id="resultCountry" class="sub-meta">Indonesia (ID) • MCC 510 / MNC 010</p>
+          </div>
+          <div id="liveTimerBox" class="timer-box">
+            <span class="timer-title">sɪsᴀ ᴄᴏᴏʟᴅᴏᴡɴ</span>
+            <div id="liveTimerValue" class="timer-value">00:00:00</div>
+            <span id="liveTimerSub" class="timer-sub">Siap OTP</span>
+          </div>
+        </div>
+
+        <p id="resultDesc" class="result-desc"></p>
+
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">◐ ᴄᴏᴏʟᴅᴏᴡɴ sᴍs</span>
+            <strong id="smsCdVal" class="metric-val">0s</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">◐ ᴄᴏᴏʟᴅᴏᴡɴ ᴠᴏɪᴄᴇ</span>
+            <strong id="voiceCdVal" class="metric-val">0s</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">◐ ᴄᴏᴏʟᴅᴏᴡɴ ᴡᴀ ᴏʟᴅ</span>
+            <strong id="waOldCdVal" class="metric-val">0s</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">◐ ᴄᴏᴏʟᴅᴏᴡɴ ᴇᴍᴀɪʟ</span>
+            <strong id="emailCdVal" class="metric-val">0s</strong>
+          </div>
+        </div>
+
+        <div class="elig-strip">
+          <span id="eligWaOld" class="elig-chip">ᴡᴀ ᴏʟᴅ: -</span>
+          <span id="eligEmail" class="elig-chip">ᴇᴍᴀɪʟ ᴏᴛᴘ: -</span>
+          <span id="eligPassword" class="elig-chip">2ғᴀ ᴘɪɴ: -</span>
+          <span id="eligSendSms" class="elig-chip">sᴇɴᴅ sᴍs: -</span>
+          <span id="eligPasskey" class="elig-chip">ᴘᴀssᴋᴇʏ: -</span>
+          <span id="eligTrusted" class="elig-chip">ᴛʀᴜsᴛᴇᴅ: -</span>
+        </div>
+
+        <div class="meta-box">
+          <div><span>ʟᴀᴛᴇɴᴄʏ:</span> <strong id="metaLatency">-</strong></div>
+          <div><span>sᴇsɪ:</span> <strong id="metaSession">-</strong></div>
+          <div><span>ᴘᴇʀᴀɴɢᴋᴀᴛ:</span> <strong id="metaDevice">-</strong></div>
+          <div><span>ʀᴇᴋᴏᴍᴇɴᴅᴀsɪ:</span> <strong id="metaRecommended">-</strong></div>
+          <div><span>ᴘᴀɴᴊᴀɴɢ ᴏᴛᴘ:</span> <strong id="metaOtpLen">-</strong></div>
+          <div><span>ᴍᴄᴄ/ᴍɴᴄ:</span> <strong id="metaMccMnc">-</strong></div>
+          <div class="ua-line"><span>ᴜsᴇʀ-ᴀɢᴇɴᴛ:</span> <code id="metaUa">-</code></div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" id="recheckCurrentBtn" class="btn-secondary">✧ ᴄᴇᴋ ᴜʟᴀɴɢ</button>
+          <button type="button" id="copyCurrentBtn" class="btn-secondary">◈ sᴀʟɪɴ ʟᴀᴘᴏʀᴀɴ</button>
+          <button type="button" id="toggleRawBtn" class="btn-secondary">▣ ʀᴀᴡ ᴊsᴏɴ</button>
+        </div>
+
+        <pre id="rawOutput" class="raw-pre hidden"></pre>
+      </section>
+
+      <section class="card history-card">
+        <div class="history-header">
+          <div>
+            <h3>◈ ʀɪᴡᴀʏᴀᴛ ᴘᴇɴɢᴇᴄᴇᴋᴀɴ (<span id="historyCount">0</span>)</h3>
+            <p>ʜᴀsɪʟ ᴛᴇʀsɪᴍᴘᴀɴ ᴏᴛᴏᴍᴀᴛɪs ᴅɪ ᴘᴇʀᴀɴɢᴋᴀᴛ ɪɴɪ</p>
+          </div>
+          <div class="history-actions">
+            <button type="button" id="copyReadyBtn" class="btn-secondary">✧ sᴀʟɪɴ sɪᴀᴘ ᴏᴛᴘ</button>
+            <button type="button" id="exportTxtBtn" class="btn-secondary">◈ ᴇᴋsᴘᴏʀ .ᴛxᴛ</button>
+            <button type="button" id="clearHistoryBtn" class="btn-danger">⊘ ʜᴀᴘᴜs</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div id="filterTabs" class="filter-tabs">
+            <button type="button" class="filter-pill active" data-filter="all">sᴇᴍᴜᴀ</button>
+            <button type="button" class="filter-pill" data-filter="ready">◈ sɪᴀᴘ ᴏᴛᴘ</button>
+            <button type="button" class="filter-pill" data-filter="cooldown">◐ ᴄᴏᴏʟᴅᴏᴡɴ</button>
+            <button type="button" class="filter-pill" data-filter="blocked">⊘ ʙᴀɴ / ʙʟᴏᴋ</button>
+          </div>
+          <input type="text" id="historySearch" class="search-input" placeholder="Cari nomor atau negara...">
+        </div>
+
+        <div id="historyList" class="history-list">
+          <div class="empty-state">Belum ada nomor yang dicek. Gunakan mode satuan atau massal di atas.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastBox" class="toast-box hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
