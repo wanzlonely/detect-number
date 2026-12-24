@@ -3476,7 +3476,7 @@
       .filter(session => session && Array.isArray(session.items))
       .map(session => ({
         ...session,
-        items: session.items.filter(item => item && typeof item === 'object')
+        items: sortResultsByStatus(session.items.filter(item => item && typeof item === 'object'))
       }));
 
     const q = String(state.historyQuery || '').trim().toLowerCase();
@@ -3774,7 +3774,7 @@
         id: 'sess_' + Date.now(),
         title: 'Scan Batch (' + n + ' nomor)',
         timestamp: 'Hari ini · ' + hh + ':' + mm,
-        items: state.currentResults.map(x => Object.assign({}, x))
+        items: sortResultsByStatus(state.currentResults).map(x => Object.assign({}, x))
       });
       saveHistory();
       updateHistoryBadge();
