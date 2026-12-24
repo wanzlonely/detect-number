@@ -1,3 +1,8 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
 val authApiBaseUrl = (
     (project.findProperty("metadetectAuthApiBaseUrl") as String?)
         ?: System.getenv("METADETECT_AUTH_API_BASE_URL")
@@ -7,11 +12,6 @@ val authApiBaseUrl = (
 val escapedAuthApiBaseUrl = authApiBaseUrl
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
-
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
 
 android {
     buildFeatures {
@@ -27,7 +27,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        buildConfigField("String", "AUTH_API_BASE_URL", ""${escapedAuthApiBaseUrl}"")
+        buildConfigField("String", "AUTH_API_BASE_URL", "\"" + escapedAuthApiBaseUrl + "\"")
     }
 
     buildTypes {
@@ -40,7 +40,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
 }
 
 kotlin {
