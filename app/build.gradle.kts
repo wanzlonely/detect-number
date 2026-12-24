@@ -13,6 +13,15 @@ val escapedAuthApiBaseUrl = authApiBaseUrl
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
+val ciStoreFile = (project.findProperty("metadetectCiStoreFile") as String?)?.trim().orEmpty()
+val ciStorePassword = (project.findProperty("metadetectCiStorePassword") as String?)?.trim().orEmpty()
+val ciKeyAlias = (project.findProperty("metadetectCiKeyAlias") as String?)?.trim().orEmpty()
+val ciKeyPassword = (project.findProperty("metadetectCiKeyPassword") as String?)?.trim().orEmpty()
+val ciSigningEnabled = ciStoreFile.isNotBlank() &&
+    ciStorePassword.isNotBlank() &&
+    ciKeyAlias.isNotBlank() &&
+    ciKeyPassword.isNotBlank()
+
 android {
     buildFeatures {
         buildConfig = true
@@ -25,12 +34,29 @@ android {
         applicationId = "com.wadetector.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
         buildConfigField("String", "AUTH_API_BASE_URL", "\"" + escapedAuthApiBaseUrl + "\"")
     }
 
+    signingConfigs {
+        if (ciSigningEnabled) {
+            create("ciDebug") {
+                storeFile = file(ciStoreFile)
+                storePassword = ciStorePassword
+                keyAlias = ciKeyAlias
+                keyPassword = ciKeyPassword
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            if (ciSigningEnabled) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
+        }
         release {
             isMinifyEnabled = false
         }
