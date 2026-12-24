@@ -409,6 +409,22 @@ class MainActivity : AppCompatActivity() {
         column.addView(scrollView)
         root.addView(column)
 
+        // Visible Liquid Glass UI; native scan controls remain behind as a compatibility layer.
+        uiWebView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            addJavascriptInterface(UiBridge(), "AndroidBridge")
+            webViewClient = WebViewClient()
+            setBackgroundColor(Color.TRANSPARENT)
+            loadUrl("file:///android_asset/index.html")
+        }
+        root.addView(uiWebView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
         // Back-to-top FAB
         fabTop = TextView(this).apply {
             text = "↑"
