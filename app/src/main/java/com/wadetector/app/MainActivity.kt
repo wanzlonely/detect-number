@@ -97,7 +97,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         scanJob?.cancel()
         scope.cancel()
-        webView.destroy()
+        if (::webView.isInitialized) {
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
@@ -553,4 +555,115 @@ class MainActivity : AppCompatActivity() {
 
         val metaParts = mutableListOf<String>()
         if (country.isNotEmpty() && country != "-") metaParts.add(country)
-        
+        if (cdSec > 0) metaParts.add("CD $cdFmt")
+        if (email.isNotEmpty()) metaParts.add(email)
+
+        val metaLine = if (metaParts.isNotEmpty()) metaParts.joinToString(" · ") else ""
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg("#12161C", "#262D3A", 8)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.bottomMargin = dp(8)
+            layoutParams = lp
+        }
+
+        val topRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val badge = TextView(this).apply {
+            text = "$symbol $state"
+            typeface = Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(Color.parseColor(badgeColor))
+            setTypeface(typeface, Typeface.BOLD)
+        }
+
+        val phoneView = TextView(this).apply {
+            text = phone
+            typeface = Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(Color.parseColor("#F2F4F7"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(10)
+            }
+        }
+
+        topRow.addView(badge)
+        topRow.addView(phoneView)
+        card.addView(topRow)
+
+        if (desc.isNotEmpty()) {
+            val descView = TextView(this).apply {
+                text = desc
+                typeface = Typeface.MONOSPACE
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextColor(Color.parseColor("#98A2B3"))
+                setPadding(0, dp(4), 0, 0)
+            }
+            card.addView(descView)
+        }
+
+        if (metaLine.isNotEmpty()) {
+            val metaView = TextView(this).apply {
+                text = metaLine
+                typeface = Typeface.MONOSPACE
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextColor(Color.parseColor("#667085"))
+                setPadding(0, dp(2), 0, 0)
+            }
+            card.addView(metaView)
+        }
+
+        resultContainer.addView(card)
+
+        val logLine = buildString {
+            append("$symbol $phone | $state")
+            if (desc.isNotEmpty()) append(" | $desc")
+            if (metaLine.isNotEmpty()) append(" | $metaLine")
+        }
+        fullLogs.add(logLine)
+    }
+
+    private fun updateReadyCounter() {
+        btnCopyReady.text = "✧ SALIN READY (${readyNumbers.size})"
+    }
+
+    private fun copyTextToClipboard(label: String, text: String) {
+        if (text.isBlank()) {
+            Toast.makeText(this, "Tidak ada data untuk disalin", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(label, text))
+        Toast.makeText(this, "Disalin: $label", Toast.LENGTH_SHORT).show()
+    }
+
+    inner class JsBridge {
+        @JavascriptInterface
+        fun onDualPayloadReady(id: String, resultJson: String) {
+            pendingBuilds[id]?.complete(resultJson)
+        }
+
+        @JavascriptInterface
+        fun onResultReady(id: String, resultJson: String) {
+            pendingParses[id]?.complete(resultJson)
+        }
+
+        @JavascriptInterface
+        fun onError(id: String, message: String) {
+            val err = JSONObject().apply {
+                put("success", false)
+                put("error", message)
+            }.toString()
+            pendingBuilds[id]?.complete(err)
+            pendingParses[id]?.complete(err)
+        }
+    }
+}
