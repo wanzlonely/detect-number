@@ -497,7 +497,8 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        // Back-to-top FAB        fabTop = TextView(this).apply {
+        // Back-to-top FAB
+        fabTop = TextView(this).apply {
             text = "↑"
             gravity = Gravity.CENTER
             typeface = Typeface.MONOSPACE
