@@ -61,16 +61,57 @@ jobs:
             exit 1
           fi
 
+      - name: Prepare stable Android signing key
+        env:
+          METADETECT_KEYSTORE_BASE64: ${{ secrets.METADETECT_KEYSTORE_BASE64 }}
+          METADETECT_KEYSTORE_PASSWORD: ${{ secrets.METADETECT_KEYSTORE_PASSWORD }}
+          METADETECT_KEY_ALIAS: ${{ secrets.METADETECT_KEY_ALIAS }}
+          METADETECT_KEY_PASSWORD: ${{ secrets.METADETECT_KEY_PASSWORD }}
+        run: |
+          if [ -z "$METADETECT_KEYSTORE_BASE64" ] || [ -z "$METADETECT_KEYSTORE_PASSWORD" ] || [ -z "$METADETECT_KEY_ALIAS" ] || [ -z "$METADETECT_KEY_PASSWORD" ]; then
+            echo "::error::Tambahkan empat GitHub Actions secrets METADETECT_KEYSTORE_BASE64, METADETECT_KEYSTORE_PASSWORD, METADETECT_KEY_ALIAS, dan METADETECT_KEY_PASSWORD. Signing key tetap harus stabil agar SHA-1 Google OAuth tidak berubah setiap build."
+            exit 1
+          fi
+          printf '%s' "$METADETECT_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/metadetect-ci-debug.p12"
+          test -s "$RUNNER_TEMP/metadetect-ci-debug.p12"
+          echo "METADETECT_CI_STORE_FILE=$RUNNER_TEMP/metadetect-ci-debug.p12" >> "$GITHUB_ENV"
+
       - name: Build Debug APK
         env:
           METADETECT_AUTH_API_BASE_URL: ${{ secrets.METADETECT_AUTH_API_BASE_URL }}
+          METADETECT_KEYSTORE_PASSWORD: ${{ secrets.METADETECT_KEYSTORE_PASSWORD }}
+          METADETECT_KEY_ALIAS: ${{ secrets.METADETECT_KEY_ALIAS }}
+          METADETECT_KEY_PASSWORD: ${{ secrets.METADETECT_KEY_PASSWORD }}
         run: |
-          gradle assembleDebug --no-daemon -PmetadetectAuthApiBaseUrl="$METADETECT_AUTH_API_BASE_URL"
+          gradle assembleDebug --no-daemon \
+            -PmetadetectAuthApiBaseUrl="$METADETECT_AUTH_API_BASE_URL" \
+            -PmetadetectCiStoreFile="$METADETECT_CI_STORE_FILE" \
+            -PmetadetectCiStorePassword="$METADETECT_KEYSTORE_PASSWORD" \
+            -PmetadetectCiKeyAlias="$METADETECT_KEY_ALIAS" \
+            -PmetadetectCiKeyPassword="$METADETECT_KEY_PASSWORD"
+
+      - name: Verify APK signing certificate
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner tidak ditemukan pada Android SDK runner."
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/signing-certificate.txt
+          SHA1="$(awk -F': ' '/Signer #1 certificate SHA-1 digest/ {print toupper($2); exit}' app/build/outputs/apk/debug/signing-certificate.txt)"
+          if [ -z "$SHA1" ]; then
+            echo "::error::SHA-1 sertifikat APK tidak dapat dibaca."
+            exit 1
+          fi
+          echo "::notice title=Google OAuth SHA-1::$SHA1"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MetaDetect-APK-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: MetaDetect-APK-debug-v1.0.1
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/signing-certificate.txt
           if-no-files-found: error
           retention-days: 14
