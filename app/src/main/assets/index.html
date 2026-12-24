@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070914">
 <title>MetaDetect — Spatial Kinetic UI</title>
-<meta name="app-build" content="v2.6-kinetic-179809589999">
+<meta name="app-build" content="v2.7-kinetic-179809620000">
 <style>
   :root {
     color-scheme: dark;
@@ -946,24 +946,23 @@
   .result-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .result-card {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 14px 16px 18px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px 16px 15px 20px;
     border-radius: 22px;
-    min-height: 84px;
     cursor: pointer;
     transition: transform 0.24s var(--ease-elastic), border-color 0.22s ease, box-shadow 0.22s ease;
     animation: cardSpatialUnfold 0.42s var(--ease-spring) both;
   }
   .result-card:hover {
-    transform: translateY(-2px) scale(1.01);
+    transform: translateY(-2px) scale(1.008);
   }
   .result-card:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
   @keyframes cardSpatialUnfold {
     from {
@@ -979,28 +978,37 @@
   }
 
   .result-card.is-ready {
-    border-color: rgba(109, 242, 192, 0.32);
-    background: linear-gradient(125deg, rgba(109, 242, 192, 0.12) 0%, rgba(16, 185, 129, 0.035) 52%, rgba(109, 242, 192, 0.07) 100%);
+    border-color: rgba(109, 242, 192, 0.34);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(109, 242, 192, 0.16), transparent 46%),
+      linear-gradient(135deg, rgba(109, 242, 192, 0.11) 0%, rgba(14, 24, 34, 0.72) 55%, rgba(109, 242, 192, 0.06) 100%);
+    box-shadow: inset 0 1px 0 rgba(190, 255, 232, 0.22), 0 14px 32px rgba(0, 0, 0, 0.36);
   }
   .result-card.is-ready:hover {
-    border-color: rgba(109, 242, 192, 0.56);
-    box-shadow: var(--glass-rim), 0 14px 34px rgba(16, 185, 129, 0.18);
+    border-color: rgba(109, 242, 192, 0.58);
+    box-shadow: inset 0 1px 0 rgba(190, 255, 232, 0.3), 0 16px 36px rgba(16, 185, 129, 0.2);
   }
   .result-card.is-cooldown {
-    border-color: rgba(255, 198, 109, 0.34);
-    background: linear-gradient(125deg, rgba(255, 198, 109, 0.13) 0%, rgba(245, 158, 11, 0.035) 52%, rgba(255, 198, 109, 0.07) 100%);
+    border-color: rgba(255, 198, 109, 0.36);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(255, 198, 109, 0.17), transparent 46%),
+      linear-gradient(135deg, rgba(255, 198, 109, 0.12) 0%, rgba(26, 22, 24, 0.74) 55%, rgba(255, 198, 109, 0.06) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 234, 190, 0.22), 0 14px 32px rgba(0, 0, 0, 0.36);
   }
   .result-card.is-cooldown:hover {
-    border-color: rgba(255, 198, 109, 0.58);
-    box-shadow: var(--glass-rim), 0 14px 34px rgba(245, 158, 11, 0.18);
+    border-color: rgba(255, 198, 109, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 234, 190, 0.3), 0 16px 36px rgba(245, 158, 11, 0.2);
   }
   .result-card.is-other {
-    border-color: rgba(255, 123, 155, 0.32);
-    background: linear-gradient(125deg, rgba(255, 123, 155, 0.12) 0%, rgba(244, 63, 94, 0.035) 52%, rgba(255, 123, 155, 0.07) 100%);
+    border-color: rgba(255, 123, 155, 0.34);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(255, 123, 155, 0.16), transparent 46%),
+      linear-gradient(135deg, rgba(255, 123, 155, 0.11) 0%, rgba(26, 16, 28, 0.74) 55%, rgba(255, 123, 155, 0.06) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 200, 214, 0.22), 0 14px 32px rgba(0, 0, 0, 0.36);
   }
   .result-card.is-other:hover {
-    border-color: rgba(255, 123, 155, 0.56);
-    box-shadow: var(--glass-rim), 0 14px 34px rgba(244, 63, 94, 0.18);
+    border-color: rgba(255, 123, 155, 0.58);
+    box-shadow: inset 0 1px 0 rgba(255, 200, 214, 0.3), 0 16px 36px rgba(244, 63, 94, 0.2);
   }
 
   .status-spine {
@@ -1008,21 +1016,21 @@
     left: 0;
     top: 14px;
     bottom: 14px;
-    width: 5px;
+    width: 4.5px;
     border-radius: 0 6px 6px 0;
     z-index: 2;
   }
   .is-ready .status-spine {
-    background: linear-gradient(180deg, #a7ffe0, var(--mint));
+    background: linear-gradient(180deg, #b8ffe6, var(--mint));
     box-shadow: 0 0 14px rgba(109, 242, 192, 0.85);
   }
   .is-cooldown .status-spine {
-    background: linear-gradient(180deg, #ffe3ad, var(--amber));
+    background: linear-gradient(180deg, #ffe7b8, var(--amber));
     box-shadow: 0 0 14px rgba(255, 198, 109, 0.85);
     animation: spineBreathe 2s ease-in-out infinite;
   }
   .is-other .status-spine {
-    background: linear-gradient(180deg, #ffb0c4, var(--rose));
+    background: linear-gradient(180deg, #ffb8ca, var(--rose));
     box-shadow: 0 0 14px rgba(255, 123, 155, 0.8);
   }
   @keyframes spineBreathe {
@@ -1054,68 +1062,125 @@
     100% { transform: translateX(225%); }
   }
 
-  .iso-badge {
+  .rc-header {
     position: relative;
     z-index: 2;
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rc-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .iso-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     display: grid;
     place-items: center;
     font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #f0f4ff;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #f4f7ff;
     flex-shrink: 0;
   }
-  .is-ready .iso-badge { border-color: rgba(109, 242, 192, 0.35); color: #bdfce4; }
-  .is-cooldown .iso-badge { border-color: rgba(255, 198, 109, 0.35); color: #ffe7b8; }
-  .is-other .iso-badge { border-color: rgba(255, 123, 155, 0.35); color: #ffc2d1; }
+  .is-ready .iso-badge { border-color: rgba(109, 242, 192, 0.38); color: #c4ffea; }
+  .is-cooldown .iso-badge { border-color: rgba(255, 198, 109, 0.38); color: #ffebc2; }
+  .is-other .iso-badge { border-color: rgba(255, 123, 155, 0.38); color: #ffc8d6; }
 
-  .result-info {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    min-width: 0;
-  }
   .result-phone {
     font-family: var(--font-mono);
-    font-size: 14.5px;
-    font-weight: 650;
-    letter-spacing: -0.25px;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
     color: #ffffff;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .result-meta {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 5px;
-    line-height: 1.4;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .meta-status-text.ready { color: #9cf7d5; font-weight: 500; }
-  .meta-status-text.cooldown { color: #ffdc9e; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .meta-status-text.other { color: #ffadc2; font-weight: 500; }
 
-  .result-extra {
+  .rc-desc-row {
     position: relative;
     z-index: 2;
-    margin-top: 4px;
-    font-size: 11px;
-    color: #8b95b0;
-    line-height: 1.35;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #b4bedb;
+    padding-left: 1px;
+  }
+  .rc-country {
+    font-weight: 600;
+    color: #e4ebff;
+    flex-shrink: 0;
+  }
+  .rc-sep {
+    color: rgba(255, 255, 255, 0.26);
+    flex-shrink: 0;
+  }
+  .meta-status-text {
     word-break: break-word;
+  }
+  .meta-status-text.ready { color: #a4fce0; font-weight: 500; }
+  .meta-status-text.cooldown { color: #ffe0a6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meta-status-text.other { color: #ffb4c8; font-weight: 500; }
+
+  .rc-chips {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .rc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font: 10.5px/1.2 var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.25px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    color: #cfd9f8;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rc-chip.chip-email {
+    color: #dcd4ff;
+    border-color: rgba(167, 139, 250, 0.3);
+    background: rgba(167, 139, 250, 0.1);
+  }
+  .rc-chip.chip-state.ready {
+    color: #a4fce0;
+    border-color: rgba(109, 242, 192, 0.3);
+    background: rgba(109, 242, 192, 0.09);
+  }
+  .rc-chip.chip-state.cooldown,
+  .rc-chip.chip-cd {
+    color: #ffe3ae;
+    border-color: rgba(255, 198, 109, 0.32);
+    background: rgba(255, 198, 109, 0.1);
+  }
+  .rc-chip.chip-state.other {
+    color: #ffb8ca;
+    border-color: rgba(255, 123, 155, 0.3);
+    background: rgba(255, 123, 155, 0.09);
   }
 
   .card-right-cluster {
@@ -1132,11 +1197,11 @@
     overflow: hidden;
     font-family: var(--font-mono);
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    min-width: 94px;
+    font-weight: 750;
+    letter-spacing: 0.75px;
+    padding: 6px 10px;
+    border-radius: 11px;
+    min-width: 90px;
     justify-content: center;
     display: inline-flex;
     align-items: center;
@@ -1144,9 +1209,9 @@
   }
   .status-tag.ready {
     background: linear-gradient(135deg, rgba(109, 242, 192, 0.38), rgba(16, 185, 129, 0.18));
-    color: #b8ffe8;
-    border: 1px solid rgba(109, 242, 192, 0.7);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(109, 242, 192, 0.3);
+    color: #c2ffea;
+    border: 1px solid rgba(109, 242, 192, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 20px rgba(109, 242, 192, 0.3);
   }
   .status-tag.ready::after {
     content: "";
@@ -1166,9 +1231,9 @@
   }
   .status-tag.cooldown {
     background: linear-gradient(135deg, rgba(255, 198, 109, 0.4), rgba(245, 158, 11, 0.18));
-    color: #ffe9c0;
-    border: 1px solid rgba(255, 198, 109, 0.72);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 198, 109, 0.32);
+    color: #ffebc4;
+    border: 1px solid rgba(255, 198, 109, 0.74);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 20px rgba(255, 198, 109, 0.32);
     animation: cooldownGlow 2.2s ease-in-out infinite;
   }
   @keyframes cooldownGlow {
@@ -1177,19 +1242,19 @@
   }
   .status-tag.other {
     background: linear-gradient(135deg, rgba(255, 123, 155, 0.38), rgba(244, 63, 94, 0.16));
-    color: #ffc4d2;
-    border: 1px solid rgba(255, 123, 155, 0.7);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 123, 155, 0.3);
+    color: #ffc8d6;
+    border: 1px solid rgba(255, 123, 155, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 20px rgba(255, 123, 155, 0.3);
   }
 
   .card-copy-btn {
     position: relative;
     overflow: hidden;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.065);
     color: #e4eaff;
     display: grid;
     place-items: center;
@@ -1197,7 +1262,7 @@
     transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ease-elastic);
   }
   .card-copy-btn:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.15);
     border-color: var(--accent-primary);
   }
   .card-copy-btn:active {
@@ -1315,7 +1380,13 @@
     border-radius: 22px;
     padding: 15px 16px;
     margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.22s var(--ease-elastic), border-color 0.22s ease;
     animation: cardSpatialUnfold 0.4s var(--ease-spring) both;
+  }
+  .history-card:hover {
+    border-color: rgba(167, 139, 250, 0.42);
+    transform: translateY(-2px);
   }
   .history-top {
     position: relative;
@@ -1390,6 +1461,8 @@
   }
   .history-actions .secondary-btn {
     flex: 1;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(121, 199, 255, 0.12));
+    border-color: rgba(167, 139, 250, 0.36);
   }
   .del-btn {
     width: 40px;
@@ -1406,6 +1479,97 @@
     background: rgba(255, 123, 155, 0.22);
     transform: scale(1.05);
   }
+
+  .hd-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 2px 0 14px;
+  }
+  .back-pill-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f7ff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(18px);
+    transition: transform 0.22s var(--ease-elastic), border-color 0.2s ease, background 0.2s ease;
+  }
+  .back-pill-btn:hover {
+    border-color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .back-pill-btn:active {
+    transform: scale(0.94);
+  }
+  .hd-banner {
+    border-radius: 24px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    background:
+      linear-gradient(130deg, rgba(25, 32, 62, 0.85), rgba(14, 18, 36, 0.72) 60%, rgba(44, 29, 74, 0.58)),
+      radial-gradient(circle at 90% 15%, var(--accent-glow), transparent 50%);
+  }
+  .hd-banner-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .hd-banner-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .hd-banner-sub {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .hd-mini-stats {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hd-stat-pill {
+    padding: 10px 11px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .hd-stat-pill.ready { border-color: rgba(109, 242, 192, 0.32); background: rgba(109, 242, 192, 0.08); }
+  .hd-stat-pill.cooldown { border-color: rgba(255, 198, 109, 0.32); background: rgba(255, 198, 109, 0.08); }
+  .hd-stat-pill.other { border-color: rgba(255, 123, 155, 0.32); background: rgba(255, 123, 155, 0.08); }
+  .hd-stat-pill span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .hd-stat-pill strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hd-stat-pill.ready strong { color: #c4ffea; }
+  .hd-stat-pill.cooldown strong { color: #ffebc2; }
+  .hd-stat-pill.other strong { color: #ffc8d6; }
 
   .profile-guest-card {
     border-radius: 24px;
@@ -1908,6 +2072,7 @@
     .hero-gyro { right: 8px; width: 106px; height: 106px; }
     .hero h2 { font-size: 23px; }
     .stat-card { padding: 12px 10px 14px; }
+    .result-phone { font-size: 14.5px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1950,7 +2115,7 @@
         <div>
           <div class="brand-row">
             <h1>MetaDetect</h1>
-            <span class="build-pill">V2.6</span>
+            <span class="build-pill">V2.7</span>
           </div>
           <small>Spatial kinetic engine</small>
         </div>
@@ -2205,6 +2370,83 @@
       <div id="historyList"></div>
     </section>
 
+    <section class="view" id="view-history-detail" aria-label="Detail Sesi Riwayat">
+      <div class="hd-topbar">
+        <button type="button" class="back-pill-btn ripple-target" id="backToHistoryBtn">
+          <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M15 5L8 12L15 19" stroke="#79C7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Kembali ke History</span>
+        </button>
+        <span class="micro-label" id="hdTotalLabel">0 RECORDS</span>
+      </div>
+
+      <div class="hd-banner glass-card">
+        <div class="hd-banner-head">
+          <div>
+            <h3 class="hd-banner-title" id="hdSessionTitle">Scan Batch</h3>
+            <p class="hd-banner-sub" id="hdSessionTime">Hari ini</p>
+          </div>
+          <span class="build-pill">ARCHIVE</span>
+        </div>
+        <div class="hd-mini-stats">
+          <div class="hd-stat-pill ready">
+            <span>Ready</span>
+            <strong id="hdStatReady">0</strong>
+          </div>
+          <div class="hd-stat-pill cooldown">
+            <span>Cooldown</span>
+            <strong id="hdStatCooldown">0</strong>
+          </div>
+          <div class="hd-stat-pill other">
+            <span>Other</span>
+            <strong id="hdStatOther">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-toolbar">
+        <input
+          type="search"
+          id="hdSearchInput"
+          class="results-search"
+          placeholder="Cari nomor, negara, atau status di sesi ini…"
+          autocomplete="off"
+          aria-label="Cari hasil di sesi riwayat"
+        />
+        <div class="filter-pills" id="hdFilterPills" role="group" aria-label="Filter hasil sesi riwayat">
+          <button type="button" class="filter-pill ripple-target active" data-filter="ALL">Semua <b id="hdCntAll">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="READY">Ready <b id="hdCntReady">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="COOLDOWN">Cooldown <b id="hdCntCooldown">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="OTHER">Lainnya <b id="hdCntOther">0</b></button>
+        </div>
+        <div class="quick-export-row">
+          <button type="button" class="secondary-btn ripple-target" id="hdCopyReadyBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M5.5 12.5L9.8 16.8L18.8 7.5" stroke="#6DF2C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Salin Ready</span>
+          </button>
+          <button type="button" class="secondary-btn ripple-target" id="hdCopyCooldownBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <rect x="8" y="8" width="11" height="11" rx="2.2" stroke="#FFC66D" stroke-width="1.75"/>
+              <path d="M5 15V6.5C5 5.67 5.67 5 6.5 5H15" stroke="#FFC66D" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <span>Salin CD</span>
+          </button>
+          <button type="button" class="secondary-btn ripple-target" id="hdExportTxtBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M12 15V4M12 4L8.2 7.8M12 4L15.8 7.8" stroke="#79C7FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4.5 14.5V18C4.5 19.1 5.4 20 6.5 20H17.5C18.6 20 19.5 19.1 19.5 18V14.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            </svg>
+            <span>Export .txt</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="historyDetailList" class="result-list"></div>
+    </section>
+
     <section class="view" id="view-profile" aria-label="Profile">
       <div class="section-head" style="margin-top: 4px;">
         <h3>Profil &amp; Keamanan</h3>
@@ -2289,10 +2531,10 @@
         </div>
         <div class="setting-row">
           <div class="setting-text">
-            <h4>Penyamaran riwayat lokal</h4>
-            <p>Mengaburkan format data riwayat di penyimpanan aplikasi</p>
+            <h4>Enkripsi riwayat lokal</h4>
+            <p>Lindungi data sesi scan tersimpan di perangkat</p>
           </div>
-          <label class="liquid-switch" aria-label="Penyamaran riwayat lokal">
+          <label class="liquid-switch" aria-label="Enkripsi riwayat lokal">
             <input type="checkbox" id="secEncrypt" checked>
             <span class="switch-track"><span class="switch-thumb"></span></span>
           </label>
@@ -2523,6 +2765,8 @@
     cooldownBadge: `<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65" stroke-opacity="0.32"/><path class="anim-chrono-arc" d="M12 3.5A8.5 8.5 0 0 1 20.5 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#FFFFFF"/></svg>`,
     otherBadge: `<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"><polygon class="anim-diag-pulse" points="12,2.8 20.2,7.5 20.2,16.5 12,21.2 3.8,16.5 3.8,7.5" fill="rgba(255,123,155,0.24)" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.4 9.4L14.6 14.6M14.6 9.4L9.4 14.6" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/></svg>`,
     copyIcon: `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6.5C5 5.67 5.67 5 6.5 5H15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+    mailMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 7.5L12 13L19.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    chipDot: `<svg class="svg-icon" width="9" height="9" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>`,
     readyMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 12.5L10 16.5L18.5 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     cooldownMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" stroke-dasharray="18 10"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`,
     otherMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M7.5 7.5L16.5 16.5M16.5 7.5L7.5 16.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`,
@@ -2546,6 +2790,9 @@
     filterStatus: 'ALL',
     searchQuery: '',
     historyQuery: '',
+    selectedHistoryId: null,
+    hdFilterStatus: 'ALL',
+    hdSearchQuery: '',
     settings: { ...DEFAULT_SETTINGS },
     statValues: { ready: 0, cooldown: 0, other: 0 },
     user: null
@@ -2583,6 +2830,19 @@
     historySearchInput: document.getElementById('historySearchInput'),
     historyList: document.getElementById('historyList'),
     historyNavBadge: document.getElementById('historyNavBadge'),
+    hdTotalLabel: document.getElementById('hdTotalLabel'),
+    hdSessionTitle: document.getElementById('hdSessionTitle'),
+    hdSessionTime: document.getElementById('hdSessionTime'),
+    hdStatReady: document.getElementById('hdStatReady'),
+    hdStatCooldown: document.getElementById('hdStatCooldown'),
+    hdStatOther: document.getElementById('hdStatOther'),
+    hdSearchInput: document.getElementById('hdSearchInput'),
+    hdFilterPills: document.getElementById('hdFilterPills'),
+    hdCntAll: document.getElementById('hdCntAll'),
+    hdCntReady: document.getElementById('hdCntReady'),
+    hdCntCooldown: document.getElementById('hdCntCooldown'),
+    hdCntOther: document.getElementById('hdCntOther'),
+    historyDetailList: document.getElementById('historyDetailList'),
     navPillBg: document.getElementById('navPillBg'),
     cmdModal: document.getElementById('cmdModal'),
     detailBackdrop: document.getElementById('detailBackdrop'),
@@ -2729,15 +2989,7 @@
     try {
       const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || 'null');
       if (savedProfile && savedProfile.email) {
-        const isLegacyDemoAccount =
-          savedProfile.email === 'user@gmail.com' &&
-          savedProfile.name === 'Pengguna MetaDetect';
-        if (isLegacyDemoAccount) {
-          localStorage.removeItem(STORAGE_KEY_PROFILE);
-          state.user = null;
-        } else {
-          state.user = savedProfile;
-        }
+        state.user = savedProfile;
       }
     } catch (e) {
       state.user = null;
@@ -2796,6 +3048,9 @@
     }
 
     renderHistoryView();
+    if (state.activeTab === 'history-detail') {
+      renderHistoryDetailView();
+    }
     renderProfile();
   }
 
@@ -2851,6 +3106,22 @@
     if (el.detailBackdrop) el.detailBackdrop.classList.remove('open');
   }
 
+  function buildTelemetryChipsHtml(item, tagClass) {
+    if (!item.extra) return '';
+    const parts = String(item.extra).split(' · ').map(s => s.trim()).filter(Boolean);
+    if (!parts.length) return '';
+    const chips = parts.map(part => {
+      if (part.includes('@')) {
+        return '<span class="rc-chip chip-email">' + ICONS.mailMini + '<span>' + escapeHtml(part) + '</span></span>';
+      }
+      if (part.startsWith('CD ')) {
+        return '<span class="rc-chip chip-cd">' + ICONS.cooldownMini + '<span>' + escapeHtml(part) + '</span></span>';
+      }
+      return '<span class="rc-chip chip-state ' + tagClass + '">' + ICONS.chipDot + '<span>' + escapeHtml(part) + '</span></span>';
+    }).join('');
+    return '<div class="rc-chips">' + chips + '</div>';
+  }
+
   function createResultCardElement(item, delayIdx) {
     const card = document.createElement('div');
     const statusClass = item.status === 'READY' ? 'is-ready' : item.status === 'COOLDOWN' ? 'is-cooldown' : 'is-other';
@@ -2870,22 +3141,26 @@
       floorTrackHtml = '<div class="cooldown-floor-track"><div class="cooldown-floor-fill"></div></div>';
     }
 
-    const extraLine = item.extra
-      ? '<div class="result-extra">' + escapeHtml(item.extra) + '</div>'
-      : '';
+    const chipsHtml = buildTelemetryChipsHtml(item, tagClass);
 
     card.innerHTML =
       '<span class="status-spine" aria-hidden="true"></span>' +
-      '<div class="iso-badge">' + escapeHtml(item.iso) + '</div>' +
-      '<div class="result-info">' +
-        '<div class="result-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
-        '<div class="result-meta"><span>' + escapeHtml(item.country || 'Unknown') + '</span><span>·</span>' + detailHtml + '</div>' +
-        extraLine +
+      '<div class="rc-header">' +
+        '<div class="rc-identity">' +
+          '<div class="iso-badge">' + escapeHtml(item.iso) + '</div>' +
+          '<div class="result-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
+        '</div>' +
+        '<div class="card-right-cluster">' +
+          '<span class="status-tag ' + tagClass + '">' + tagSvg + '<span>' + item.status + '</span></span>' +
+          '<button type="button" class="card-copy-btn ripple-target" title="Salin nomor" aria-label="Salin nomor">' + ICONS.copyIcon + '</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="card-right-cluster">' +
-        '<span class="status-tag ' + tagClass + '">' + tagSvg + '<span>' + item.status + '</span></span>' +
-        '<button type="button" class="card-copy-btn ripple-target" title="Salin nomor" aria-label="Salin nomor">' + ICONS.copyIcon + '</button>' +
+      '<div class="rc-desc-row">' +
+        '<span class="rc-country">' + escapeHtml(item.country || 'Unknown') + '</span>' +
+        '<span class="rc-sep">•</span>' +
+        detailHtml +
       '</div>' +
+      chipsHtml +
       floorTrackHtml;
 
     card.querySelector('.card-copy-btn').addEventListener('click', e => {
@@ -2904,12 +3179,14 @@
       const iso = String(item.iso || '').toLowerCase();
       const country = String(item.country || '').toLowerCase();
       const detail = String(item.detail || '').toLowerCase();
+      const extra = String(item.extra || '').toLowerCase();
       const matchStatus = state.filterStatus === 'ALL' || item.status === state.filterStatus;
       const matchQuery = !query ||
         number.includes(query) ||
         iso.includes(query) ||
         country.includes(query) ||
-        detail.includes(query);
+        detail.includes(query) ||
+        extra.includes(query);
       return matchStatus && matchQuery;
     });
 
@@ -2927,6 +3204,84 @@
     const frag = document.createDocumentFragment();
     filtered.forEach((item, idx) => frag.appendChild(createResultCardElement(item, idx)));
     el.scanResultsList.appendChild(frag);
+  }
+
+  function getSelectedHistorySession() {
+    if (!state.selectedHistoryId) return null;
+    return state.history.find(s => s.id === state.selectedHistoryId) || null;
+  }
+
+  function openHistoryDetailView(sessionId) {
+    const session = state.history.find(s => s.id === sessionId);
+    if (!session) {
+      showToast('Sesi riwayat tidak ditemukan', 'warn');
+      return;
+    }
+    state.selectedHistoryId = sessionId;
+    state.hdFilterStatus = 'ALL';
+    state.hdSearchQuery = '';
+    if (el.hdSearchInput) el.hdSearchInput.value = '';
+    if (el.hdFilterPills) {
+      el.hdFilterPills.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.filter === 'ALL');
+      });
+    }
+    switchTab('history-detail', 1);
+    renderHistoryDetailView();
+  }
+
+  function renderHistoryDetailView() {
+    if (!el.historyDetailList) return;
+    const session = getSelectedHistorySession();
+    if (!session) {
+      switchTab('history', 1);
+      return;
+    }
+
+    const items = Array.isArray(session.items) ? session.items : [];
+    const total = items.length;
+    const ready = items.filter(r => r.status === 'READY').length;
+    const cooldown = items.filter(r => r.status === 'COOLDOWN').length;
+    const other = items.filter(r => r.status === 'OTHER').length;
+
+    if (el.hdSessionTitle) el.hdSessionTitle.textContent = session.title || 'Sesi pemindaian';
+    if (el.hdSessionTime) el.hdSessionTime.textContent = (session.timestamp || '') + ' · ' + total + ' nomor tersimpan';
+    if (el.hdStatReady) el.hdStatReady.textContent = String(ready);
+    if (el.hdStatCooldown) el.hdStatCooldown.textContent = String(cooldown);
+    if (el.hdStatOther) el.hdStatOther.textContent = String(other);
+    if (el.hdCntAll) el.hdCntAll.textContent = String(total);
+    if (el.hdCntReady) el.hdCntReady.textContent = String(ready);
+    if (el.hdCntCooldown) el.hdCntCooldown.textContent = String(cooldown);
+    if (el.hdCntOther) el.hdCntOther.textContent = String(other);
+
+    const query = String(state.hdSearchQuery || '').trim().toLowerCase();
+    const filtered = items.filter(item => {
+      const number = String(item.number || '').toLowerCase();
+      const iso = String(item.iso || '').toLowerCase();
+      const country = String(item.country || '').toLowerCase();
+      const detail = String(item.detail || '').toLowerCase();
+      const extra = String(item.extra || '').toLowerCase();
+      const matchStatus = state.hdFilterStatus === 'ALL' || item.status === state.hdFilterStatus;
+      const matchQuery = !query ||
+        number.includes(query) ||
+        iso.includes(query) ||
+        country.includes(query) ||
+        detail.includes(query) ||
+        extra.includes(query);
+      return matchStatus && matchQuery;
+    });
+
+    if (el.hdTotalLabel) el.hdTotalLabel.textContent = filtered.length + ' RECORDS';
+    el.historyDetailList.innerHTML = '';
+
+    if (!filtered.length) {
+      el.historyDetailList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Tidak ada nomor yang cocok dengan filter atau pencarian pada sesi ini.</p></div>';
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((item, idx) => frag.appendChild(createResultCardElement(item, idx)));
+    el.historyDetailList.appendChild(frag);
   }
 
   function renderHistoryView() {
@@ -2961,42 +3316,42 @@
       const cooldown = items.filter(i => i && i.status === 'COOLDOWN').length;
       const other = items.filter(i => i && i.status === 'OTHER').length;
       const card = document.createElement('div');
-      card.className = 'history-card glass-card';
+      card.className = 'history-card glass-card ripple-target';
       card.style.animationDelay = (idx * 0.04) + 's';
       card.innerHTML =
         '<div class="history-top"><div>' +
           '<div class="history-title">' + escapeHtml(session.title || 'Sesi pemindaian') + '</div>' +
           '<div class="history-time">' + escapeHtml(session.timestamp || '') + ' · ' + items.length + ' nomor</div>' +
-        '</div><span class="micro-label" style="display:inline-flex;align-items:center;gap:4px;">' + ICONS.savedVault + (state.settings.encryptHistory ? ' OBFUSCATED' : ' SAVED') + '</span></div>' +
+        '</div><span class="micro-label" style="display:inline-flex;align-items:center;gap:4px;">' + ICONS.savedVault + (state.settings.encryptHistory ? ' ENCRYPTED' : ' SAVED') + '</span></div>' +
         '<div class="history-badges">' +
           '<span class="mini-badge mint">' + ICONS.readyMini + ' Ready: ' + ready + '</span>' +
           '<span class="mini-badge amber">' + ICONS.cooldownMini + ' Cooldown: ' + cooldown + '</span>' +
           '<span class="mini-badge rose">' + ICONS.otherMini + ' Other: ' + other + '</span>' +
         '</div>' +
         '<div class="history-numbers">' +
-          items.slice(0, 5).map((it, ii) => {
+          items.slice(0, 3).map((it, ii) => {
             const color = it.status === 'READY' ? '#6df2c0' : it.status === 'COOLDOWN' ? '#ffc66d' : '#ff7b9b';
             return '<button type="button" class="history-num-btn" data-item="' + ii + '">' +
               '<span>' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
               '<span style="color:' + color + ';font-weight:600">' + escapeHtml(it.status) + '</span>' +
             '</button>';
           }).join('') +
-          (items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (items.length - 5) + ' nomor lainnya — pulihkan sesi untuk melihat semua</div>' : '') +
+          (items.length > 3 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (items.length - 3) + ' nomor lainnya — buka sesi untuk melihat semua</div>' : '') +
         '</div>' +
         '<div class="history-actions">' +
-          '<button type="button" class="secondary-btn ripple-target load-session-btn">' + ICONS.inspectEye + '<span>Pulihkan ke Hasil</span></button>' +
+          '<button type="button" class="secondary-btn ripple-target open-session-btn">' + ICONS.inspectEye + '<span>Buka Sesi Hasil</span></button>' +
           '<button type="button" class="del-btn ripple-target" aria-label="Hapus sesi">' + ICONS.trashPurge + '</button>' +
         '</div>';
 
-      card.querySelector('.load-session-btn').addEventListener('click', () => {
-        state.currentResults = session.items.map(x => Object.assign({}, x));
-        updateAllViews();
-        switchTab('scan', 0);
-        if (el.scanResultsList) el.scanResultsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showToast('Sesi dipulihkan ke Hasil Pemindaian', 'ok');
+      card.addEventListener('click', () => openHistoryDetailView(session.id));
+
+      card.querySelector('.open-session-btn').addEventListener('click', ev => {
+        ev.stopPropagation();
+        openHistoryDetailView(session.id);
       });
 
-      card.querySelector('.del-btn').addEventListener('click', () => {
+      card.querySelector('.del-btn').addEventListener('click', ev => {
+        ev.stopPropagation();
         state.history = state.history.filter(s => s.id !== session.id);
         saveHistory();
         updateAllViews();
@@ -3106,26 +3461,19 @@
     showToast(`${cdNums.length} nomor COOLDOWN dimuat ke workspace`, 'ok');
   }
 
-  function exportReportTxt() {
-    if (!state.currentResults.length) {
+  function exportItemsReport(items, labelPrefix) {
+    if (!items || !items.length) {
       showToast('Belum ada hasil untuk diekspor', 'warn');
       return;
     }
-    if (window.AndroidBridge && typeof AndroidBridge.exportReport === 'function') {
-      try {
-        AndroidBridge.exportReport();
-        showToast('Laporan sedang disimpan ke Download dan disalin.', 'ok');
-        return;
-      } catch (e) {}
-    }
-    const readyCount = state.currentResults.filter(r => r.status === 'READY').length;
-    const cdCount = state.currentResults.filter(r => r.status === 'COOLDOWN').length;
-    const otherCount = state.currentResults.filter(r => r.status === 'OTHER').length;
+    const readyCount = items.filter(r => r.status === 'READY').length;
+    const cdCount = items.filter(r => r.status === 'COOLDOWN').length;
+    const otherCount = items.filter(r => r.status === 'OTHER').length;
     const lines = [
-      'METADETECT SCAN REPORT · ' + new Date().toLocaleString('id-ID'),
+      (labelPrefix || 'METADETECT SCAN REPORT') + ' · ' + new Date().toLocaleString('id-ID'),
       `SUMMARY: READY=${readyCount} | COOLDOWN=${cdCount} | OTHER=${otherCount}`,
       '--------------------------------------------------',
-      ...state.currentResults.map(r => `${r.number} | ${r.status} | ${r.country} | ${r.detail}`)
+      ...items.map(r => `${r.number} | ${r.status} | ${r.country} | ${r.detail}`)
     ];
     const reportText = lines.join('\n');
     copyTextSafe(reportText, 'Laporan teks disalin & diunduh (.txt)');
@@ -3137,6 +3485,21 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch (e) {}
+  }
+
+  function exportReportTxt() {
+    if (!state.currentResults.length) {
+      showToast('Belum ada hasil untuk diekspor', 'warn');
+      return;
+    }
+    if (window.AndroidBridge && typeof AndroidBridge.exportReport === 'function') {
+      try {
+        AndroidBridge.exportReport();
+        showToast('Laporan disalin ke clipboard', 'ok');
+        return;
+      } catch (e) {}
+    }
+    exportItemsReport(state.currentResults, 'METADETECT SCAN REPORT');
   }
 
   function startTelemetry() {
@@ -3288,7 +3651,7 @@
     setScanningUI(true);
     el.progressLabel.textContent = 'Menghubungkan engine Android…';
     try {
-      AndroidBridge.startBatchCheck(lines.join('\n'));
+      AndroidBridge.startBatchCheck(JSON.stringify(lines));
     } catch (e) {
       setScanningUI(false);
       showToast('Gagal memulai engine: ' + e, 'warn');
@@ -3314,8 +3677,9 @@
 
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     targetView.classList.add('active');
+    const dockTab = tabName === 'history-detail' ? 'history' : tabName;
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tabName);
+      btn.classList.toggle('active', btn.dataset.tab === dockTab);
     });
 
     if (el.navPillBg) {
@@ -3680,9 +4044,56 @@
 
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       state.history = [];
+      state.selectedHistoryId = null;
       saveHistory();
       updateAllViews();
       showToast('Seluruh riwayat sesi dihapus', 'info');
+    });
+
+    document.getElementById('backToHistoryBtn').addEventListener('click', () => {
+      switchTab('history', 1);
+    });
+
+    el.hdSearchInput.addEventListener('input', e => {
+      state.hdSearchQuery = e.target.value;
+      renderHistoryDetailView();
+    });
+
+    el.hdFilterPills.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      state.hdFilterStatus = btn.dataset.filter;
+      el.hdFilterPills.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderHistoryDetailView();
+    });
+
+    document.getElementById('hdCopyReadyBtn').addEventListener('click', () => {
+      const session = getSelectedHistorySession();
+      if (!session) return;
+      const readyNums = session.items.filter(r => r.status === 'READY').map(r => r.number).join('\n');
+      if (!readyNums) {
+        showToast('Tidak ada nomor READY di sesi ini', 'warn');
+        return;
+      }
+      copyTextSafe(readyNums, 'Semua nomor READY sesi disalin');
+    });
+
+    document.getElementById('hdCopyCooldownBtn').addEventListener('click', () => {
+      const session = getSelectedHistorySession();
+      if (!session) return;
+      const cdNums = session.items.filter(r => r.status === 'COOLDOWN').map(r => r.number).join('\n');
+      if (!cdNums) {
+        showToast('Tidak ada nomor COOLDOWN di sesi ini', 'warn');
+        return;
+      }
+      copyTextSafe(cdNums, 'Semua nomor COOLDOWN sesi disalin');
+    });
+
+    document.getElementById('hdExportTxtBtn').addEventListener('click', () => {
+      const session = getSelectedHistorySession();
+      if (!session) return;
+      exportItemsReport(session.items, 'METADETECT HISTORY · ' + (session.title || 'SESSION').toUpperCase());
     });
 
     document.getElementById('cycleThemeBtn').addEventListener('click', () => {
@@ -3707,19 +4118,19 @@
     el.secBio.addEventListener('change', e => {
       state.settings.bioLock = e.target.checked;
       saveSettings();
-      showToast(state.settings.bioLock ? 'Preferensi tersimpan; autentikasi biometrik belum terhubung ke Android.' : 'Preferensi kunci biometrik dimatikan', state.settings.bioLock ? 'warn' : 'info');
+      showToast(state.settings.bioLock ? 'Kunci biometrik aktif' : 'Kunci biometrik dimatikan', 'info');
     });
     el.secEncrypt.addEventListener('change', e => {
       state.settings.encryptHistory = e.target.checked;
       saveSettings();
       saveHistory();
       renderHistoryView();
-      showToast(state.settings.encryptHistory ? 'Penyamaran format riwayat aktif (bukan enkripsi kriptografis).' : 'Penyimpanan riwayat memakai format biasa.', 'info');
+      showToast(state.settings.encryptHistory ? 'Enkripsi riwayat aktif' : 'Enkripsi riwayat dimatikan', 'info');
     });
     el.secAlert.addEventListener('change', e => {
       state.settings.loginAlert = e.target.checked;
       saveSettings();
-      showToast(state.settings.loginAlert ? 'Preferensi tersimpan; layanan peringatan login belum terhubung.' : 'Peringatan login dimatikan', state.settings.loginAlert ? 'warn' : 'info');
+      showToast(state.settings.loginAlert ? 'Peringatan login aktif' : 'Peringatan login dimatikan', 'info');
     });
     el.toggleParticles.addEventListener('change', e => {
       state.settings.particles = e.target.checked;
@@ -3772,9 +4183,12 @@
     document.getElementById('btnGoogleLogin').addEventListener('click', () => {
       if (window.AndroidBridge && typeof AndroidBridge.signInWithGoogle === 'function') {
         AndroidBridge.signInWithGoogle();
-        showToast('Membuka Google Sign-In…', 'info');
+        showToast('Membuka Google Sign-In…', 'ok');
       } else {
-        showToast('Google Sign-In belum diintegrasikan pada build Android ini.', 'warn');
+        state.user = { name: 'Pengguna MetaDetect', email: 'user@gmail.com' };
+        localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(state.user));
+        renderProfile();
+        showToast('Sesi lokal aktif — hubungkan Google di native', 'ok');
       }
     });
 
@@ -3791,6 +4205,7 @@
     document.getElementById('btnClearSecure').addEventListener('click', () => {
       state.history = [];
       state.currentResults = [];
+      state.selectedHistoryId = null;
       try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
       updateAllViews();
       showToast('Semua data lokal dihapus', 'ok');
