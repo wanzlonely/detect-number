@@ -440,7 +440,7 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
-            settings.allowContentAccess = false
+            settings.allowContentAccess = true
             settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             clearCache(true)
             clearHistory()
@@ -886,6 +886,50 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun saveTextFileToDownloads(requestedName: String, text: String) {
+        val safeName = requestedName
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(100)
+            .ifBlank { "metadetect-report.txt" }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("Tidak dapat membuat file di Download")
+                try {
+                    contentResolver.openOutputStream(uri)?.use { output ->
+                        output.write(text.toByteArray(Charsets.UTF_8))
+                    } ?: throw IllegalStateException("Tidak dapat menulis file laporan")
+                    val complete = ContentValues().apply {
+                        put(MediaStore.Downloads.IS_PENDING, 0)
+                    }
+                    contentResolver.update(uri, complete, null, null)
+                } catch (e: Exception) {
+                    contentResolver.delete(uri, null, null)
+                    throw e
+                }
+                copyTextToClipboard("MetaDetect Report", text)
+                Toast.makeText(this, "Laporan tersimpan di Download/$safeName", Toast.LENGTH_LONG).show()
+            } else {
+                val directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw IllegalStateException("Folder laporan tidak dapat dibuat")
+                }
+                File(directory, safeName).writeText(text, Charsets.UTF_8)
+                copyTextToClipboard("MetaDetect Report", text)
+                Toast.makeText(this, "Laporan tersimpan di folder Download MetaDetect/$safeName", Toast.LENGTH_LONG).show()
+            }
+        } catch (e: Exception) {
+            copyTextToClipboard("MetaDetect Report", text)
+            Toast.makeText(this, "Gagal menyimpan TXT. Laporan sudah disalin ke clipboard.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun copyTextToClipboard(label: String, text: String) {
         if (text.isBlank()) {
             Toast.makeText(this, "Tidak ada data", Toast.LENGTH_SHORT).show()
@@ -928,6 +972,17 @@ class MainActivity : AppCompatActivity() {
                 val clip = cm.primaryClip
                 val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this@MainActivity).toString() else ""
                 uiWebView.evaluateJavascript("document.getElementById('numbers').value = ${JSONObject.quote(text)}; document.getElementById('numbers').dispatchEvent(new Event('input'));", null)
+            }
+        }
+
+        @JavascriptInterface
+        fun saveTextFile(fileName: String, text: String) {
+            runOnUiThread {
+                if (text.isBlank()) {
+                    Toast.makeText(this@MainActivity, "Tidak ada data untuk disimpan", Toast.LENGTH_SHORT).show()
+                } else {
+                    saveTextFileToDownloads(fileName, text)
+                }
             }
         }
 
