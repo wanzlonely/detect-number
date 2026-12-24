@@ -1262,15 +1262,34 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this@MainActivity, "Berhasil masuk ke MetaDetect", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: GetCredentialCancellationException) {
-                dispatchAuthError("Login Google dibatalkan.")
+                Log.e(
+                    "MetaDetectAuth",
+                    "Google authorization was not completed. type=${e.javaClass.simpleName}, message=${e.message}",
+                    e
+                )
+                dispatchAuthError(
+                    "Google belum menyelesaikan otorisasi. Ini bukan selalu berarti kamu menekan batal. " +
+                        "Periksa OAuth Android: package com.wadetector.app dan SHA-1 sertifikat APK harus cocok."
+                )
             } catch (e: NoCredentialException) {
-                dispatchAuthError("Tidak ada akun Google yang tersedia di perangkat.")
+                Log.w("MetaDetectAuth", "Tidak ada kredensial Google yang tersedia", e)
+                dispatchAuthError(
+                    "Tidak ada akun Google yang dapat dipakai. Pastikan Google Play Services aktif dan akun Google sudah ditambahkan ke perangkat."
+                )
             } catch (e: GoogleIdTokenParsingException) {
-                Log.w("MetaDetectAuth", "Google ID token tidak dapat dibaca", e)
-                dispatchAuthError("Respons login Google tidak dapat dibaca.")
+                Log.e("MetaDetectAuth", "Google ID token tidak dapat dibaca", e)
+                dispatchAuthError("Respons identitas Google tidak valid. Coba lagi atau periksa konfigurasi OAuth.")
             } catch (e: GetCredentialException) {
-                Log.w("MetaDetectAuth", "Credential Manager gagal", e)
-                dispatchAuthError("Login Google gagal. Periksa Google Play Services dan konfigurasi OAuth.")
+                Log.e(
+                    "MetaDetectAuth",
+                    "Credential Manager error: ${e.javaClass.simpleName}: ${e.message}",
+                    e
+                )
+                val detail = e.message?.takeIf { it.isNotBlank() }?.take(150)
+                dispatchAuthError(
+                    "Google Sign-In gagal (${e.javaClass.simpleName}). " +
+                        (detail ?: "Periksa Google Play Services dan konfigurasi OAuth Android.")
+                )
             } catch (e: Exception) {
                 Log.e("MetaDetectAuth", "Google sign-in/backend error", e)
                 dispatchAuthError(e.message ?: "Login Google gagal.")
