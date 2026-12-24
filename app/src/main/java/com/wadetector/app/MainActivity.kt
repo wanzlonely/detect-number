@@ -26,7 +26,6 @@ import android.text.InputType
 import android.util.TypedValue
 import android.util.Base64
 import android.util.Log
-import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
