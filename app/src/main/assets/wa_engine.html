@@ -26,11 +26,17 @@ window.runDualBuild = function(id, phone, optionsStr) {
   }
   var opts = {};
   if (optionsStr) {
-    try {
-      opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {});
-    } catch (e) { opts = {}; }
+    try { opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {}); }
+    catch (e) { opts = {}; }
   }
-  var p = window.WADetector.buildDualPayloads(phone, opts);
+  // Original engine: buildDualPayloads(phone) only
+  // v4 engine: buildDualPayloads(phone, opts)
+  var p;
+  try {
+    p = window.WADetector.buildDualPayloads(phone, opts);
+  } catch (e1) {
+    p = window.WADetector.buildDualPayloads(phone);
+  }
   if (p && typeof p.then === "function") {
     p.then(function(res) {
       if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(res));
