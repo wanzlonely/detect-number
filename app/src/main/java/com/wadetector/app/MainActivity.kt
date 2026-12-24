@@ -560,7 +560,7 @@ class MainActivity : AppCompatActivity() {
             for (i in numbers.indices) {
                 if (!isActive) break
                 val raw = numbers[i]
-                statusText.text = "◐  MEMERIKSA \( {i + 1}/ \){numbers.size}  •  $raw"
+                statusText.text = "◐  MEMERIKSA ${i + 1}/${numbers.size}  •  $raw"
                 uiWebView.evaluateJavascript("window.onNativeScanProgress && window.onNativeScanProgress(${i + 1}, ${numbers.size}, ${JSONObject.quote(raw)});", null)
                 val result = checkSingleNumber(raw)
                 renderResultCard(raw, result, i)
@@ -568,7 +568,7 @@ class MainActivity : AppCompatActivity() {
                     delay(Random.nextLong(450, 950))
                 }
             }
-            statusText.text = "◈  SELESAI  •  \( {fullLogs.size}/ \){numbers.size} DIPROSES"
+            statusText.text = "◈  SELESAI  •  ${fullLogs.size}/${numbers.size} DIPROSES"
             uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(${fullLogs.size}, false);", null)
             btnStart.isEnabled = true
             btnStart.alpha = 1f
