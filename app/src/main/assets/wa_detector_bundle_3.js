@@ -21,123 +21,8 @@ var WADetector = (() => {
   var bridge_entry_exports = {};
   __export(bridge_entry_exports, {
     buildDualPayloads: () => buildDualPayloads,
-    parseDualResponse: () => parseDualResponse,
-    configureDetector: () => configureDetector,
-    getEngineInfo: () => getEngineInfo,
-    validatePhone: () => validatePhone
+    parseDualResponse: () => parseDualResponse
   });
-
-  // ===== ENGINE META (v4 major) =====
-  var ENGINE_VERSION = "4.1.0";
-  var ENGINE_BUILD = "2026.12.24-big";
-  var __runtimeCfg = {
-    version: "2.26.49.77",
-    iosVersion: "18.2",
-    device: null,
-    defaultCountry: "ID",
-    business: true,
-    rotateDevice: true,
-    rotateIos: true
-  };
-
-  var DEVICE_POOL = [
-    "iPhone_15_Pro",
-    "iPhone_15_Pro_Max",
-    "iPhone_16",
-    "iPhone_16_Pro",
-    "iPhone_16_Pro_Max",
-    "iPhone_14_Pro",
-    "iPhone_14_Pro_Max",
-    "iPhone_13_Pro"
-  ];
-
-  var IOS_VERSION_POOL = ["18.0", "18.1", "18.1.1", "18.2", "18.2.1", "18.3"];
-
-  // National number length ranges by country calling code (min, max) for accuracy
-  var NATIONAL_LEN = {
-    "1": [10, 10], "7": [10, 10], "20": [9, 10], "27": [9, 9],
-    "30": [10, 10], "31": [9, 9], "32": [8, 9], "33": [9, 9],
-    "34": [9, 9], "39": [9, 11], "44": [10, 10], "49": [10, 11],
-    "52": [10, 10], "55": [10, 11], "60": [9, 10], "61": [9, 9],
-    "62": [9, 12], "63": [10, 10], "65": [8, 8], "66": [9, 9],
-    "81": [10, 10], "82": [9, 10], "84": [9, 10], "86": [11, 11],
-    "90": [10, 10], "91": [10, 10], "92": [10, 10], "94": [9, 9],
-    "95": [8, 10], "98": [10, 10], "212": [9, 9], "234": [10, 10],
-    "351": [9, 9], "352": [9, 9], "353": [9, 9], "358": [9, 10],
-    "380": [9, 9], "852": [8, 8], "853": [8, 8], "855": [8, 9],
-    "856": [8, 10], "880": [10, 10], "886": [9, 9], "960": [7, 7],
-    "961": [7, 8], "966": [9, 9], "971": [9, 9], "972": [9, 9]
-  };
-
-  function pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
-
-  function configureDetector(cfg) {
-    if (!cfg || typeof cfg !== "object") return getEngineInfo();
-    if (cfg.version) __runtimeCfg.version = String(cfg.version).trim();
-    if (cfg.iosVersion) __runtimeCfg.iosVersion = String(cfg.iosVersion).trim();
-    if (cfg.device) __runtimeCfg.device = String(cfg.device).trim();
-    if (cfg.defaultCountry) __runtimeCfg.defaultCountry = String(cfg.defaultCountry).trim().toUpperCase();
-    if (typeof cfg.business === "boolean") __runtimeCfg.business = cfg.business;
-    if (typeof cfg.rotateDevice === "boolean") __runtimeCfg.rotateDevice = cfg.rotateDevice;
-    if (typeof cfg.rotateIos === "boolean") __runtimeCfg.rotateIos = cfg.rotateIos;
-    return getEngineInfo();
-  }
-
-  function getEngineInfo() {
-    return {
-      engineVersion: ENGINE_VERSION,
-      engineBuild: ENGINE_BUILD,
-      config: Object.assign({}, __runtimeCfg),
-      devicePoolSize: DEVICE_POOL.length,
-      features: [
-        "dual_probe_exist_code",
-        "wa_old_readonly",
-        "device_rotation",
-        "ios_rotation",
-        "national_len_validation",
-        "input_sanitization",
-        "confidence_scoring",
-        "configureDetector"
-      ]
-    };
-  }
-
-  function sanitizePhoneInput(raw) {
-    let s = String(raw || "");
-    // strip zero-width / bidi / control chars (security + accuracy)
-    s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD]/g, "");
-    s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
-    s = s.trim();
-    return s;
-  }
-
-  function validateNationalLength(cc, national) {
-    const rule = NATIONAL_LEN[String(cc)];
-    if (!rule) {
-      return { ok: national.length >= 4 && national.length <= 14, soft: "unknown_cc_len" };
-    }
-    const [mn, mx] = rule;
-    if (national.length < mn) return { ok: false, soft: "too_short_for_cc", expected: rule };
-    if (national.length > mx) return { ok: false, soft: "too_long_for_cc", expected: rule };
-    return { ok: true, soft: null, expected: rule };
-  }
-
-  function validatePhone(rawPhone) {
-    const cleaned = sanitizePhoneInput(rawPhone);
-    const parsed = parsePhoneNumber(cleaned, null, null, __runtimeCfg.defaultCountry);
-    if (!parsed || !parsed.valid) {
-      return { valid: false, error: parsed && parsed.error ? parsed.error : "invalid", input: cleaned };
-    }
-    const lenCheck = validateNationalLength(parsed.cc, parsed.in);
-    return {
-      valid: lenCheck.ok,
-      error: lenCheck.ok ? null : lenCheck.soft,
-      phone: parsed,
-      lengthCheck: lenCheck
-    };
-  }
 
   // src/countries.js
   var MCC_MAP = {
@@ -733,19 +618,9 @@ var WADetector = (() => {
         fallbackCc = ISO_TO_CC[upper] || String(defaultCountry).replace(/\D/g, "") || null;
       } else if (digits.startsWith("08") && digits.length >= 9 && digits.length <= 14) {
         fallbackCc = "62";
-      } else if (digits.startsWith("01") && digits.length >= 9 && digits.length <= 12) {
-        // MY/SG local mobile often 01x
-        fallbackCc = defaultCountry === "SG" || defaultCountry === "65" ? "65" : "60";
       }
       if (fallbackCc) {
         digits = fallbackCc + digits.slice(1);
-      }
-    }
-    // Bare Indonesian mobile without trunk 0: 8xxxxxxxxxx (10-12 digits)
-    if (!hasPlus && !digits.startsWith("62") && digits.startsWith("8") && digits.length >= 10 && digits.length <= 13) {
-      const dc = defaultCountry ? String(defaultCountry).toUpperCase() : "ID";
-      if (dc === "ID" || dc === "62" || !defaultCountry) {
-        digits = "62" + digits;
       }
     }
     for (let len = 3; len >= 1; len--) {
@@ -2350,20 +2225,19 @@ var WADetector = (() => {
     48,
     45
   ]);
-  var DEFAULT_WA_BUSINESS_VERSION = "2.26.49.77";
+  var DEFAULT_WA_BUSINESS_VERSION = "2.26.42.77";
   var VERSION_CACHE_TTL_MS = 30 * 60 * 1e3;
-  function buildUserAgent(version = DEFAULT_WA_BUSINESS_VERSION, platform = "smb_ios", device = null, iosVer = null) {
-    const ios = iosVer || __runtimeCfg.iosVersion || "18.2";
+  function buildUserAgent(version = DEFAULT_WA_BUSINESS_VERSION, platform = "smb_ios", device = null) {
     if (platform === "ios" || platform === "personal_ios") {
       const dev2 = device || "iPhone_15_Pro";
-      return `WhatsApp/${version} iOS/${ios} Device/${dev2}`;
+      return `WhatsApp/${version} iOS/18.1 Device/${dev2}`;
     }
     if (platform === "smba" || platform === "business_android") {
       const dev2 = device || "Samsung-SM-S928B";
       return `WhatsApp/${version} SMBA/14 Device/${dev2}`;
     }
     const dev = device || "iPhone_15_Pro";
-    return `WhatsApp/${version} SMB iOS/${ios} Device/${dev}`;
+    return `WhatsApp/${version} SMB iOS/18.1 Device/${dev}`;
   }
   function randomBytes(length) {
     const buf = new Uint8Array(length);
@@ -2910,78 +2784,38 @@ var WADetector = (() => {
   }
 
   // bridge_entry.js
-  async function buildDualPayloads(inputPhone, options) {
-    const opts = (options && typeof options === "object") ? options : {};
-    const cleaned = sanitizePhoneInput(inputPhone);
-    if (!cleaned) {
-      return { success: false, error: "Nomor kosong", error_code: "EMPTY_INPUT" };
-    }
-
-    const defaultCc = opts.defaultCountry || __runtimeCfg.defaultCountry || "ID";
-    const parsed = parsePhoneNumber(cleaned, opts.cc || null, opts.in || null, defaultCc);
+  async function buildDualPayloads(inputPhone) {
+    const parsed = parsePhoneNumber(inputPhone);
     if (!parsed || !parsed.valid) {
-      return {
-        success: false,
-        error: (parsed && parsed.error) || "Format nomor tidak valid",
-        error_code: "INVALID_FORMAT",
-        input: cleaned
-      };
+      return { success: false, error: "Format nomor tidak valid" };
     }
-
-    const lenCheck = validateNationalLength(parsed.cc, parsed.in);
-    // Soft fail: still allow probe but flag accuracy risk
-    const accuracyFlags = [];
-    if (!lenCheck.ok) accuracyFlags.push(lenCheck.soft || "len_mismatch");
-
-    // Reject obvious non-mobile patterns for ID (accuracy)
-    if (parsed.cc === "62") {
-      const n = parsed.in;
-      // Indonesian mobile typically starts with 8
-      if (!n.startsWith("8")) accuracyFlags.push("id_not_mobile_prefix");
-    }
-
-    const platform = opts.platform || "smb_ios";
-    const version = opts.version || __runtimeCfg.version || DEFAULT_WA_BUSINESS_VERSION;
-    const isBusiness = opts.business !== undefined ? !!opts.business : __runtimeCfg.business;
-
-    let device = opts.device || __runtimeCfg.device;
-    if (!device && __runtimeCfg.rotateDevice) device = pickRandom(DEVICE_POOL);
-    if (!device) device = "iPhone_15_Pro";
-
-    let iosVer = opts.iosVersion || __runtimeCfg.iosVersion;
-    if (__runtimeCfg.rotateIos && !opts.iosVersion) iosVer = pickRandom(IOS_VERSION_POOL);
-
-    const userAgent = buildUserAgent(version, platform, device, iosVer);
+    const platform = "smb_ios";
+    const version = DEFAULT_WA_BUSINESS_VERSION;
+    const userAgent = buildUserAgent(version, platform, "iPhone_15_Pro");
     const session = createRegistrationSession(parsed.cc, parsed.in, {
       platform,
-      lg: parsed.lg || "en",
-      lc: parsed.iso || "US",
-      mcc: parsed.mcc || "310",
-      mnc: parsed.mnc || "001"
+      lg: parsed.lg || "id",
+      lc: parsed.iso || "ID",
+      mcc: parsed.mcc || "510",
+      mnc: parsed.mnc || "010"
     });
-    const waToken = computeWAMobileToken(version, parsed.in, isBusiness);
-
-    // cellular_strength randomized 1-5 (looks less synthetic)
-    const cellStrength = String(1 + Math.floor(Math.random() * 5));
+    const waToken = computeWAMobileToken(version, parsed.in, true);
     const commonExtraPairs = [
       ["hasinrc", "1"],
-      ["sim_mcc", parsed.mcc || "310"],
-      ["sim_mnc", String(parsed.mnc || "001").padStart(3, "0")],
+      ["sim_mcc", parsed.mcc || "510"],
+      ["sim_mnc", String(parsed.mnc || "010").padStart(3, "0")],
       ["jailbroken", "0"],
-      ["cellular_strength", cellStrength]
+      ["cellular_strength", "1"]
     ];
-
-    // HARD LOCK: method=wa_old is read-only probe — never triggers SMS/Voice OTP delivery
     const codeExtraPairs = [
       ["method", "wa_old"],
+      // HARD LOCK: read-only probe, never triggers SMS/Voice OTP
       ...commonExtraPairs
     ];
-
     const plaintextExist = serializeSessionQuery(session, waToken, commonExtraPairs);
     const encExist = await encryptWAQuery(plaintextExist);
     const plaintextCode = serializeSessionQuery(session, waToken, codeExtraPairs);
     const encCode = await encryptWAQuery(plaintextCode);
-
     return {
       success: true,
       userAgent,
@@ -2993,19 +2827,7 @@ var WADetector = (() => {
         url: "https://v.whatsapp.net/v2/code",
         body: `ENC=${encCode}`
       },
-      phoneInfo: Object.assign({}, parsed, {
-        accuracyFlags,
-        lengthCheck: lenCheck
-      }),
-      meta: {
-        engineVersion: ENGINE_VERSION,
-        version,
-        device,
-        iosVersion: iosVer,
-        platform,
-        business: isBusiness,
-        tokenMode: isBusiness ? "business" : "personal"
-      }
+      phoneInfo: parsed
     };
   }
 
@@ -3053,22 +2875,9 @@ var WADetector = (() => {
       }
     }
 
-    // Confidence score (0-100) based on signal quality
-    let confidence = 55;
-    if (diag.success) confidence += 15;
-    if (state && state !== "UNKNOWN") confidence += 10;
-    if (diag.flags && typeof diag.flags.otp_ready === "boolean") confidence += 8;
-    if (diag.cooldowns && (diag.cooldowns.sms || diag.cooldowns.retry_after)) confidence += 5;
-    if (diag.account_security && diag.account_security.masked_email) confidence += 4;
-    if (diag.account_security && diag.account_security.wa_old_device_name) confidence += 4;
-    if (isBanned || isSecurityBlock || isUnofficialAppBlock) confidence += 6;
-    if (state === "UNKNOWN") confidence -= 20;
-    if (state === "ERROR") confidence = Math.min(confidence, 25);
-    confidence = Math.max(0, Math.min(100, confidence));
-
     return {
       success: true,
-      phone: diag.phone?.e164 || (phoneInfo && phoneInfo.full ? "+" + phoneInfo.full : "") || "",
+      phone: diag.phone?.e164 || phoneInfo?.full || "",
       country: diag.phone?.country_name || phoneInfo?.country_name || "-",
       state,
       isReady,
@@ -3082,23 +2891,14 @@ var WADetector = (() => {
       cooldownLabel,
       cooldownSeconds: smsCooldown,
       maskedEmail: diag.account_security?.masked_email || null,
-      deviceName: diag.account_security?.wa_old_device_name || null,
-      confidence,
-      confidenceLabel: confidence >= 80 ? "high" : confidence >= 55 ? "medium" : "low",
-      flags: diag.flags || {},
-      eligibility: diag.eligibility || {},
       rawStatus: diag.status,
-      rawReason: diag.reason,
-      engineVersion: ENGINE_VERSION
+      rawReason: diag.reason
     };
   }
   if (typeof window !== "undefined") {
     window.WADetector = {
       buildDualPayloads,
       parseDualResponse,
-      configureDetector,
-      getEngineInfo,
-      validatePhone,
       buildExistPayload: buildDualPayloads,
       parseResponse: function(phoneInfo, rawText) {
         return parseDualResponse(phoneInfo, rawText, null);
