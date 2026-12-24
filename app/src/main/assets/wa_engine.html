@@ -11,6 +11,9 @@ window.setEngineConfig = function(configStr) {
   try {
     var cfg = typeof configStr === "string" ? JSON.parse(configStr) : (configStr || {});
     window.__waEngineCfg = cfg;
+    if (window.WADetector && window.WADetector.configureDetector) {
+      window.WADetector.configureDetector(cfg);
+    }
   } catch (e) {
     window.__waEngineCfg = {};
   }
@@ -21,7 +24,13 @@ window.runDualBuild = function(id, phone, optionsStr) {
     if (window.AndroidBridge) AndroidBridge.onError(id, "Engine dual-probe belum siap");
     return;
   }
-  var p = window.WADetector.buildDualPayloads(phone);
+  var opts = {};
+  if (optionsStr) {
+    try {
+      opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {});
+    } catch (e) { opts = {}; }
+  }
+  var p = window.WADetector.buildDualPayloads(phone, opts);
   if (p && typeof p.then === "function") {
     p.then(function(res) {
       if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(res));
