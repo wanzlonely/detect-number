@@ -1718,7 +1718,7 @@
       </div>
       <div id="scanResultsList" class="result-list" aria-live="polite" aria-relevant="additions">
         <div class="empty-state glass-card">
-          <div class="empty-icon">' + ICONS.emptyPrism + '</div>
+          <div class="empty-icon">◈</div>
           <p>Belum ada hasil. Hasil setiap nomor akan muncul di sini saat pemindaian berjalan.</p>
         </div>
       </div>
@@ -2262,7 +2262,11 @@
     if (!el.historyList) return;
     el.historyList.innerHTML = '';
     state.history = (Array.isArray(state.history) ? state.history : [])
-      .filter(session => session && Array.isArray(session.items));
+      .filter(session => session && Array.isArray(session.items))
+      .map(session => ({
+        ...session,
+        items: session.items.filter(item => item && typeof item === 'object')
+      }));
     if (!state.history.length) {
       el.historyList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Riwayat sesi kosong. Jalankan pemindaian baru pada tab Scan.</p></div>';
       return;
