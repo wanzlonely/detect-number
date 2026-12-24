@@ -251,7 +251,7 @@
     inset: 0;
     border: 1px solid rgba(139, 174, 255, 0.34);
     border-radius: 50%;
-    animation: orbitSpin 16s linear infinite;
+    animation: heroBreath 16s linear infinite;
   }
   .orbit-ring::before,
   .orbit-ring::after {
@@ -1089,7 +1089,7 @@
     transform: translateX(-50%);
     width: min(444px, calc(100% - 28px));
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     padding: 7px;
     border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 25px;
@@ -1347,6 +1347,62 @@
     border-color: rgba(200,200,255,0.4);
   }
 
+
+  .orbit-wrap {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 92px;
+    height: 92px;
+  }
+  .orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(121, 199, 255, 0.28);
+    box-shadow: 0 0 28px rgba(109, 242, 192, 0.18), inset 0 0 22px rgba(129, 115, 248, 0.14);
+    animation: heroBreath 4.5s ease-in-out infinite;
+  }
+  .orbit-ring::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    animation: heroBreath 4.5s ease-in-out infinite reverse;
+  }
+  .orbit-ring::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(109,242,192,0.6) 50deg, transparent 90deg, rgba(121,199,255,0.45) 210deg, transparent 270deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    animation: heroSweep 7s linear infinite;
+  }
+  .orbit-core {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 46px; height: 46px;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(129,115,248,0.28));
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 10px 30px rgba(83, 111, 242, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+    animation: heroCoreFloat 3.2s ease-in-out infinite;
+  }
+  @keyframes heroSweep { to { transform: rotate(360deg); } }
+  @keyframes heroBreath {
+    0%, 100% { transform: scale(1); opacity: 0.88; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+  @keyframes heroCoreFloat {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, calc(-50% - 4px)) scale(1.05); }
+  }
+
 </style>
 </head>
 <body>
@@ -1378,7 +1434,7 @@
         </div>
         <div>
           <h1>MetaDetect</h1>
-          <small>Number intelligence · v2</small>
+          <small>WhatsApp number engine</small>
         </div>
       </div>
       <button type="button" class="cmd-btn" id="openCmdBtn" aria-label="Quick Command" title="Quick Command (Ctrl+K)">
@@ -1521,50 +1577,7 @@
     </section>
 
     <!-- VIEW 2: RESULTS -->
-    <section class="view" id="view-results" aria-label="Results">
-      <div class="section-head" style="margin-top: 4px;">
-        <h3>Detailed results</h3>
-        <span class="micro-label" id="resultsTotalLabel">0 RECORDS</span>
-      </div>
-
-      <div class="toolbar-card glass-card">
-        <div class="search-wrap">
-          <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" style="color: var(--muted);">
-            <circle cx="11" cy="11" r="6.8" stroke="currentColor" stroke-width="1.65"/>
-            <path d="M16.2 16.2L20.5 20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M11 8.5V13.5M8.5 11H13.5" stroke="#79C7FF" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <input type="text" id="resultSearchInput" placeholder="Cari nomor atau kode negara (ID, MY, SG, US, GB)…">
-        </div>
-
-        <div class="filter-pills" id="filterPills">
-          <button type="button" class="filter-pill active" data-filter="ALL">All <b id="cntAll">0</b></button>
-          <button type="button" class="filter-pill" data-filter="READY">Ready <b id="cntReady">0</b></button>
-          <button type="button" class="filter-pill" data-filter="COOLDOWN">Cooldown <b id="cntCooldown">0</b></button>
-          <button type="button" class="filter-pill" data-filter="OTHER">Other <b id="cntOther">0</b></button>
-        </div>
-
-        <div class="export-row">
-          <button type="button" class="secondary-btn" id="copyReadyBtn">
-            <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.65" fill="rgba(255,255,255,0.06)"/>
-              <path d="M16 8V5.5C16 4.67 15.33 4 14.5 4H5.5C4.67 4 4 4.67 4 5.5V14.5C4 15.33 4.67 16 5.5 16H8" stroke="currentColor" stroke-width="1.65"/>
-              <path d="M11.3 14.2L13.1 16L16.8 12.2" stroke="#6DF2C0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>Copy All Ready</span>
-          </button>
-          <button type="button" class="secondary-btn" id="exportTxtBtn">
-            <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M12 15V4M12 4L8.2 7.8M12 4L15.8 7.8" stroke="#79C7FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M4.5 14.5V18C4.5 19.1 5.4 20 6.5 20H17.5C18.6 20 19.5 19.1 19.5 18V14.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-            </svg>
-            <span>Export .txt</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="result-list" id="fullResultsList"></div>
-    </section>
+    
 
     <!-- VIEW 3: HISTORY -->
     <section class="view" id="view-history" aria-label="History">
@@ -1590,7 +1603,9 @@
         <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#8173f8,#69baff);display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff">G</div>
         <h3 style="margin:0 0 6px;font-size:18px">Masuk ke MetaDetect</h3>
         <p style="color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5">Login Google untuk sinkronisasi, proteksi sesi, dan fitur keamanan akun.</p>
-        <button type="button" id="btnGoogleLogin" class="scan-btn" style="width:100%;justify-content:center">Lanjutkan dengan Google</button>
+        <button type="button" id="btnGoogleLogin" class="scan-btn" style="width:100%;justify-content:center" style="display:flex;align-items:center;justify-content:center;gap:10px">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.3 4.1-4.1 5.5l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.5-.4-3.5z"/></svg>
+          Masuk dengan Google</button>
       </div>
       <div id="profileUser" style="display:none">
         <div class="glass-card" style="padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:14px">
@@ -1651,18 +1666,7 @@
       </b>
       <span>Scan</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="results" data-index="1">
-      <b>
-        <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
-          <rect x="4" y="4.5" width="16" height="4" rx="1.5" stroke="currentColor" stroke-width="1.65" fill="rgba(255,255,255,0.06)"/>
-          <rect x="4" y="10.5" width="16" height="4" rx="1.5" stroke="#79C7FF" stroke-width="1.65" fill="rgba(121,199,255,0.14)"/>
-          <rect x="4" y="16.5" width="10" height="3.5" rx="1.5" stroke="currentColor" stroke-width="1.65"/>
-          <circle cx="17.5" cy="18.2" r="1.6" fill="#6DF2C0"/>
-        </svg>
-      </b>
-      <span>Results</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="history" data-index="2">
+    <button type="button" class="nav-btn" data-tab="history" data-index="1">
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
           <path d="M4.2 12A7.8 7.8 0 1 1 6.5 17.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1672,7 +1676,7 @@
       </b>
       <span>History</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="profile" data-index="3">
+    <button type="button" class="nav-btn" data-tab="profile" data-index="2">
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
           <path d="M4 7H12.5M17.5 7H20M4 17H6.5M11.5 17H20" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1815,7 +1819,8 @@
     cntReady: document.getElementById('cntReady'),
     cntCooldown: document.getElementById('cntCooldown'),
     cntOther: document.getElementById('cntOther'),
-    fullResultsList: document.getElementById('fullResultsList'),
+    fullResultsList: document.getElementById('fullResultsList') || document.getElementById('scanResultsList'),
+    scanResultsList: document.getElementById('scanResultsList'),
     historyList: document.getElementById('historyList'),
     navPillBg: document.getElementById('navPillBg'),
     cmdModal: document.getElementById('cmdModal'),
@@ -1953,21 +1958,25 @@
   }
 
   function updateAllViews() {
+    try { renderResultsView(); } catch (e) {}
+
     const ready = state.currentResults.filter(r => r.status === 'READY').length;
     const cooldown = state.currentResults.filter(r => r.status === 'COOLDOWN').length;
     const other = state.currentResults.filter(r => r.status === 'OTHER').length;
     animateCounter(el.statReady, 'ready', ready);
     animateCounter(el.statCooldown, 'cooldown', cooldown);
     animateCounter(el.statOther, 'other', other);
-    el.cntAll.textContent = String(state.currentResults.length);
-    el.cntReady.textContent = String(ready);
-    el.cntCooldown.textContent = String(cooldown);
-    el.cntOther.textContent = String(other);
-    renderRecentPreview();
-    renderResultsView();
+    if (el.cntAll) el.cntAll.textContent = String(state.currentResults.length);
+    if (el.cntReady) el.cntReady.textContent = String(ready);
+    if (el.cntCooldown) el.cntCooldown.textContent = String(cooldown);
+    if (el.cntOther) el.cntOther.textContent = String(other);
+    try { renderRecentPreview(); } catch (e) {}
+    var _meta = document.getElementById('scanResultsMeta');
+    if (_meta) _meta.textContent = String((state.currentResults || []).length);
+    try { renderHistoryView(); } catch (e) {}
   }
 
-  
+
   function openNumberDetail(item) {
     var sheet = document.getElementById('detailSheet');
     var backdrop = document.getElementById('detailBackdrop');
@@ -2068,6 +2077,9 @@
   }
 
   function renderResultsView() {
+    var listEl = el.fullResultsList || el.scanResultsList || document.getElementById('scanResultsList');
+    if (!listEl) return;
+
     const query = state.searchQuery.trim().toLowerCase();
     const filtered = state.currentResults.filter(item => {
       const matchStatus = state.filterStatus === 'ALL' || item.status === state.filterStatus;
@@ -2079,12 +2091,12 @@
       return matchStatus && matchQuery;
     });
     el.resultsTotalLabel.textContent = filtered.length + ' RECORDS';
-    el.fullResultsList.innerHTML = '';
+    listEl.innerHTML = '';
     if (!filtered.length) {
-      el.fullResultsList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Tidak ada nomor yang cocok. Jalankan scan dari tab Scan.</p></div>';
+      listEl.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Tidak ada nomor yang cocok. Jalankan scan dari tab Scan.</p></div>';
       return;
     }
-    filtered.forEach((item, idx) => el.fullResultsList.appendChild(createResultCardElement(item, idx)));
+    filtered.forEach((item, idx) => listEl.appendChild(createResultCardElement(item, idx)));
   }
 
   function renderHistoryView() {
@@ -2331,10 +2343,10 @@
   }
 
   function applySettingsToUI() {
-    el.toggleOrbs.checked = state.settings.orbs;
-    el.toggleMasking.checked = state.settings.masking;
-    el.toggleFastScan.checked = state.settings.fastScan;
-    el.toggleGlare.checked = state.settings.glare;
+    if (el.toggleOrbs) el.toggleOrbs.checked = !!state.settings.orbs;
+    if (el.toggleMasking) el.toggleMasking.checked = !!state.settings.masking;
+    if (el.toggleFastScan) el.toggleFastScan.checked = !!state.settings.fastScan;
+    if (el.toggleGlare) el.toggleGlare.checked = !!state.settings.glare;
     document.body.classList.toggle('no-orbs', !state.settings.orbs);
     document.body.classList.toggle('no-glare', !state.settings.glare);
   }
@@ -2409,12 +2421,12 @@
     });
     el.startScanBtn.addEventListener('click', runScan);
 
-    el.resultSearchInput.addEventListener('input', e => {
+    el.resultSearchInput && el.resultSearchInput.addEventListener('input', e => {
       state.searchQuery = e.target.value;
       renderResultsView();
     });
 
-    el.filterPills.addEventListener('click', e => {
+    el.filterPills && el.filterPills.addEventListener('click', e => {
       const btn = e.target.closest('.filter-pill');
       if (!btn) return;
       state.filterStatus = btn.dataset.filter;
@@ -2423,7 +2435,7 @@
       renderResultsView();
     });
 
-    document.getElementById('copyReadyBtn').addEventListener('click', () => {
+    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('copyReadyBtn')).addEventListener('click', () => {
       if (hasAndroidBridge() && typeof AndroidBridge.copyReady === 'function') {
         try { AndroidBridge.copyReady(); showToast('Semua nomor READY disalin', 'ok'); return; } catch (e) {}
       }
@@ -2432,27 +2444,27 @@
       copyTextSafe(readyNums, 'Semua nomor READY disalin');
     });
 
-    document.getElementById('exportTxtBtn').addEventListener('click', exportReportTxt);
+    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('exportTxtBtn')).addEventListener('click', exportReportTxt);
 
-    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('clearHistoryBtn')).addEventListener('click', () => {
       state.history = [];
       saveHistory();
       renderHistoryView();
       showToast('Seluruh riwayat sesi dihapus', 'info');
     });
 
-    el.toggleOrbs.addEventListener('change', e => {
+    el.toggleOrbs && el.toggleOrbs.addEventListener('change', e => {
       state.settings.orbs = e.target.checked; saveSettings(); applySettingsToUI();
     });
-    el.toggleMasking.addEventListener('change', e => {
+    el.toggleMasking && el.toggleMasking.addEventListener('change', e => {
       state.settings.masking = e.target.checked; saveSettings(); updateAllViews();
       showToast(state.settings.masking ? 'Masking nomor aktif' : 'Nomor penuh ditampilkan', 'info');
     });
-    el.toggleFastScan.addEventListener('change', e => {
+    el.toggleFastScan && el.toggleFastScan.addEventListener('change', e => {
       state.settings.fastScan = e.target.checked; saveSettings();
       showToast(state.settings.fastScan ? 'Mode cepat (engine mengatur jeda)' : 'Mode standar', 'info');
     });
-    el.toggleGlare.addEventListener('change', e => {
+    el.toggleGlare && el.toggleGlare.addEventListener('change', e => {
       state.settings.glare = e.target.checked; saveSettings(); applySettingsToUI();
     });
 
@@ -2472,7 +2484,7 @@
     el.cmdModal.addEventListener('click', e => { if (e.target === el.cmdModal) closeCmdModal(); });
     document.getElementById('cmdCopyReady').addEventListener('click', () => { closeCmdModal(); document.getElementById('copyReadyBtn').click(); });
     document.getElementById('cmdExportTxt').addEventListener('click', () => { closeCmdModal(); exportReportTxt(); });
-    document.getElementById('cmdOpenSettings').addEventListener('click', () => { closeCmdModal(); switchTab('settings', 3); });
+    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('cmdOpenSettings')).addEventListener('click', () => { closeCmdModal(); switchTab('profile', 2); });
 
     window.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
