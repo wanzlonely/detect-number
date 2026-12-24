@@ -101,6 +101,7 @@ class MainActivity : AppCompatActivity() {
             .build()
     }
 
+    // ── palette ──────────────────────────────────────────────
     private val C_BG = "#0A0C10"
     private val C_SURFACE = "#12161C"
     private val C_SURFACE2 = "#161B22"
@@ -129,8 +130,12 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    // ── helpers ──────────────────────────────────────────────
     private fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    private fun sp(v: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
 
     private fun rounded(fill: String, stroke: String, radius: Int = 12, strokeW: Int = 1): GradientDrawable =
         GradientDrawable().apply {
@@ -150,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    /** Magnetic-style press: scale down on touch, spring back */
     private fun attachMagnetic(view: View, pressScale: Float = 0.94f) {
         view.setOnTouchListener { v, e ->
             when (e.action) {
@@ -202,6 +208,7 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
+    // ── UI ───────────────────────────────────────────────────
     private fun setupUi() {
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor(C_BG))
@@ -215,6 +222,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        // Sticky header
         stickyHeader = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(C_BG))
@@ -257,6 +265,7 @@ class MainActivity : AppCompatActivity() {
         headerRow.addView(btnConfig)
         stickyHeader.addView(headerRow)
 
+        // Stats chips (spotlight style)
         statsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(12), 0, 0)
@@ -273,6 +282,7 @@ class MainActivity : AppCompatActivity() {
 
         column.addView(stickyHeader)
 
+        // Scrollable body
         scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
@@ -289,6 +299,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(8), dp(16), dp(80))
         }
 
+        // Input card (tilt/spotlight surface)
         val inputCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(C_SURFACE, C_BORDER, 14)
@@ -324,6 +335,7 @@ class MainActivity : AppCompatActivity() {
         inputCard.addView(inputPhones)
         body.addView(inputCard)
 
+        // Action buttons
         val btnRow1 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(12), 0, dp(6))
@@ -337,7 +349,9 @@ class MainActivity : AppCompatActivity() {
         btnStop = makeBtn("⊘  STOP", "#1A1316", C_BAD, "#592522").apply {
             isEnabled = false
             alpha = 0.45f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(0)
+            }
             setOnClickListener { stopBatchCheck() }
         }
         btnRow1.addView(btnStart)
@@ -392,6 +406,7 @@ class MainActivity : AppCompatActivity() {
         column.addView(scrollView)
         root.addView(column)
 
+        // Back-to-top FAB
         fabTop = TextView(this).apply {
             text = "↑"
             gravity = Gravity.CENTER
@@ -405,7 +420,9 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.BOTTOM or Gravity.END
                 setMargins(0, 0, dp(18), dp(18))
             }
-            setOnClickListener { scrollView.smoothScrollTo(0, 0) }
+            setOnClickListener {
+                scrollView.smoothScrollTo(0, 0)
+            }
             attachMagnetic(this, 0.9f)
         }
         root.addView(fabTop)
@@ -441,6 +458,7 @@ class MainActivity : AppCompatActivity() {
         btnCopyReady.text = "✧  READY ($countReady)"
     }
 
+    // ── engine ───────────────────────────────────────────────
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupHiddenEngine() {
         webView = WebView(this).apply {
@@ -481,6 +499,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // ── scan flow ────────────────────────────────────────────
     private fun startBatchCheck() {
         if (!engineReady) {
             Toast.makeText(this, "Engine belum siap", Toast.LENGTH_SHORT).show()
@@ -657,14 +676,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ── result cards (spotlight + scroll reveal) ─────────────
     private fun renderResultCard(rawInput: String, data: JSONObject, index: Int) {
-        val phone = data.optString("phone", rawInput)
-        val state = data.optString("state", "UNKNOWN")
-        val desc = data.optString("description", "")
-        val country = data.optString("country", "-")
-        val cdFmt = data.optString("cooldownFormatted", "0s")
+        fun jsStr(key: String, fallback: String = ""): String {
+            if (!data.has(key) || data.isNull(key)) return fallback
+            val v = data.optString(key, fallback).trim()
+            return if (v.isEmpty() || v == "null" || v == "undefined") fallback else v
+        }
+        val phone = jsStr("phone", rawInput)
+        val state = jsStr("state", "UNKNOWN")
+        val desc = jsStr("description", "")
+        val country = jsStr("country", "-").let { if (it == "-" || it.isEmpty()) "" else it }
+        val cdFmt = jsStr("cooldownFormatted", "0s")
         val cdSec = data.optInt("cooldownSeconds", 0)
-        val email = data.optString("maskedEmail", "")
+        val email = jsStr("maskedEmail", "")
         val isReady = data.optBoolean("isReady", false)
         val isCooldown = data.optBoolean("isCooldown", false)
 
@@ -690,11 +715,12 @@ class MainActivity : AppCompatActivity() {
         updateStats()
 
         val metaParts = mutableListOf<String>()
-        if (country.isNotEmpty() && country != "-") metaParts.add(country)
-        if (cdSec > 0) metaParts.add("CD $cdFmt")
+        if (country.isNotEmpty()) metaParts.add(country)
+        if (cdSec > 0 && cdFmt.isNotEmpty() && cdFmt != "0s") metaParts.add("CD $cdFmt")
         if (email.isNotEmpty()) metaParts.add(email)
         val metaLine = metaParts.joinToString("  ·  ")
 
+        // Spotlight card: left accent bar + elevated surface
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = rounded(C_SURFACE, C_BORDER, 12)
@@ -704,6 +730,7 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(10) }
+            // subtle tilt on press
             setOnTouchListener { v, e ->
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> {
@@ -737,8 +764,22 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
+        val stateLabel = when (state) {
+            "AVAILABLE_READY" -> "READY"
+            "REGISTERED_ON_DEVICE" -> "ACTIVE"
+            "IN_COOLDOWN" -> "COOLDOWN"
+            "RATE_LIMITED_COOLDOWN" -> "RATE LIMIT"
+            "TEMP_LOCKED_COOLDOWN" -> "TEMP LOCK"
+            "BANNED" -> "BANNED"
+            "SECURITY_BLOCK" -> "SECURITY"
+            "CLONE_OR_UNOFFICIAL_APP_BLOCK" -> "UNOFFICIAL"
+            "NO_ROUTES" -> "NO ROUTES"
+            "INVALID_NUMBER", "INVALID_INPUT" -> "INVALID"
+            "ERROR" -> "ERROR"
+            else -> state.replace('_', ' ')
+        }
         val badge = TextView(this).apply {
-            text = "$symbol  $state"
+            text = "$symbol  $stateLabel"
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor(accent))
