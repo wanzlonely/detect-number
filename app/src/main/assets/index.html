@@ -2739,6 +2739,7 @@
     <span id="toastMsg">Notifikasi</span>
   </div>
 
+<script src="wa_detector_bundle_3.js"></script>
 <script>
 (() => {
   'use strict';
@@ -3635,9 +3636,9 @@
 
   function runScan() {
     if (state.isScanning) return;
-    const lines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const lines = extractPhoneNumbers(el.numbers.value);
     if (!lines.length) {
-      showToast('Masukkan nomor telepon dahulu', 'warn');
+      showToast('Tidak ada nomor telepon yang terdeteksi. Periksa input atau format negara.', 'warn');
       el.numbers.focus();
       return;
     }
@@ -3646,12 +3647,13 @@
       el.engineStatusText.textContent = 'METADETECT · BUKA VIA APK';
       return;
     }
+    // Kirim teks per baris, bukan JSON.stringify(array). Android membaca input melalui lines().
     state.currentResults = [];
     updateAllViews();
     setScanningUI(true);
     el.progressLabel.textContent = 'Menghubungkan engine Android…';
     try {
-      AndroidBridge.startBatchCheck(JSON.stringify(lines));
+      AndroidBridge.startBatchCheck(lines.join('\n'));
     } catch (e) {
       setScanningUI(false);
       showToast('Gagal memulai engine: ' + e, 'warn');
@@ -3693,40 +3695,110 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function updateLineCounter() {
-    const rawLines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const seen = new Set();
-    let dupes = 0;
-    rawLines.forEach(line => {
-      const norm = line.replace(/[\s\-().]/g, '');
-      if (seen.has(norm)) dupes++;
-      else seen.add(norm);
+  // Convert decimal numerals used by Arabic, Persian, Indic and full-width keyboards.
+  const PHONE_DIGIT_ZEROES = [
+    0x0660, 0x06F0, 0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0B66, 0x0BE6,
+    0x0C66, 0x0CE6, 0x0D66, 0x0DE6, 0x0E50, 0x0ED0, 0x0F20, 0x1040,
+    0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50,
+    0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0,
+    0xAA50, 0xABF0, 0xFF10, 0x104A0, 0x10D30, 0x11066, 0x110F0,
+    0x11136, 0x111D0, 0x112F0, 0x11450, 0x114D0, 0x11650, 0x116C0,
+    0x11730, 0x118E0, 0x11950, 0x11C50, 0x11D50, 0x11DA0, 0x16A60,
+    0x16AC0, 0x16B50
+  ];
+
+  function toAsciiPhoneDigits(value) {
+    return Array.from(String(value || '')).map(ch => {
+      const cp = ch.codePointAt(0);
+      for (const zero of PHONE_DIGIT_ZEROES) {
+        if (cp >= zero && cp <= zero + 9) return String(cp - zero);
+      }
+      return ch;
+    }).join('');
+  }
+
+  function extractPhoneNumbers(sourceText) {
+    const source = toAsciiPhoneDigits(sourceText).replace(/\u00A0/g, ' ');
+    const found = [];
+
+    source.split(/\r?\n/).forEach(rawLine => {
+      let line = rawLine.trim();
+      if (!line) return;
+
+      // Remove common row numbering and textual metadata, not digits inside a phone candidate.
+      line = line.replace(/^\s*(?:no\.?\s*|#\s*)?\d{1,4}\s*[:.)\-]\s*(?=[+\d])/i, '');
+      line = line.replace(/(?:https?:\/\/)?(?:www\.)?wa\.me\//gi, ' ');
+      line = line.replace(/\([^)]*[A-Za-z][^)]*\)/g, ' ');
+      line = line.replace(/\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4}\b/gi, ' ');
+      line = line.replace(/\s+(?=(?:\+|00)\s*\d)/g, '\n');
+
+      // Commas, semicolons, tabs and bullets commonly separate CSV/contact columns.
+      const segments = line.split(/[;,|\t•·]+/);
+      const lineFound = [];
+
+      segments.forEach(segment => {
+        const matches = segment.match(/(?<!\d)(?:\+|00)?\d(?:[\s().-]*\d){6,14}(?!\d)/g) || [];
+        matches.forEach(candidate => {
+          let digits = candidate.replace(/\D/g, '');
+          if (digits.startsWith('00')) digits = digits.slice(2);
+          if (digits.length < 7 || digits.length > 15) return;
+
+          // Validate international numbers against the project's global calling-code map.
+          // Unknown/local formats are retained as digits rather than silently discarded.
+          const isExplicitInternational = candidate.trim().startsWith('+') || candidate.trim().startsWith('00');
+          if (isExplicitInternational && window.WADetector && typeof WADetector.validatePhone === 'function') {
+            try {
+              const checked = WADetector.validatePhone(candidate.trim());
+              if (checked && checked.valid && checked.phone && checked.phone.full) {
+                digits = String(checked.phone.full).replace(/\D/g, '');
+              }
+            } catch (_) {}
+          }
+          if (digits.length >= 7 && digits.length <= 15) lineFound.push(digits);
+        });
+      });
+
+      // Preserve numeric rows even when a country-specific rule cannot validate them.
+      if (!lineFound.length) {
+        const digitsOnly = line.replace(/\D/g, '');
+        if (digitsOnly.length >= 7) lineFound.push(digitsOnly);
+      }
+
+      found.push(...lineFound);
     });
-    el.lineCounter.textContent = seen.size + (seen.size === 1 ? ' VALID LINE' : ' VALID LINES');
+
+    return found;
+  }
+
+  function updateLineCounter() {
+    const numbers = extractPhoneNumbers(el.numbers.value);
+    const counts = new Map();
+    numbers.forEach(number => counts.set(number, (counts.get(number) || 0) + 1));
+    const duplicates = numbers.reduce((total, number) => total + (counts.get(number) > 1 ? 1 : 0), 0);
+    el.lineCounter.textContent = numbers.length + (numbers.length === 1 ? ' VALID LINE' : ' VALID LINES');
     if (el.dupeHint) {
-      el.dupeHint.textContent = dupes > 0 ? `${dupes} DUPLIKAT TERDETEKSI` : 'MULTI-LINE INPUT';
+      el.dupeHint.textContent = duplicates > 0
+        ? duplicates + ' DUPLIKAT DIPERTAHANKAN'
+        : 'NOMOR TELEPON SAJA · ANGKA';
     }
   }
 
   function cleanAndDedupeLines() {
-    const rawLines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    if (!rawLines.length) {
-      showToast('Workspace masih kosong', 'info');
+    const numbers = extractPhoneNumbers(el.numbers.value);
+    if (!numbers.length) {
+      showToast('Nomor tidak terdeteksi; isi workspace tidak diubah.', 'warn');
       return;
     }
-    const seen = new Set();
-    const unique = [];
-    rawLines.forEach(line => {
-      const norm = line.replace(/[\s\-().]/g, '');
-      if (!seen.has(norm)) {
-        seen.add(norm);
-        unique.push(line);
-      }
-    });
-    const removed = rawLines.length - unique.length;
-    el.numbers.value = unique.join('\n');
+    const counts = new Map();
+    numbers.forEach(number => counts.set(number, (counts.get(number) || 0) + 1));
+    const duplicateRows = numbers.filter(number => counts.get(number) > 1).length;
+    // Keep duplicates: cleaning removes surrounding text/formatting only, never valid number rows.
+    el.numbers.value = numbers.join('\n');
     updateLineCounter();
-    showToast(removed > 0 ? `${removed} nomor duplikat dihapus` : 'Daftar nomor sudah rapi', 'ok');
+    showToast(
+      numbers.length + ' nomor dirapikan' + (duplicateRows ? ' · ' + duplicateRows + ' duplikat tetap disimpan' : ''),
+      'ok'
+    );
   }
 
   function applyTheme(themeName) {
@@ -3972,13 +4044,24 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const text = String(ev.target.result || '').trim();
-        if (text) {
+        const text = String(ev.target.result || '');
+        const extracted = extractPhoneNumbers(text);
+        if (extracted.length) {
+          const existing = extractPhoneNumbers(el.numbers.value);
+          el.numbers.value = existing.concat(extracted).join('\n');
+          updateLineCounter();
+          showToast(extracted.length + ' nomor diambil dari file; duplikat tetap dipertahankan.', 'ok');
+        } else {
+          // Keep the source text visible if no phone candidate can be identified.
           el.numbers.value = (el.numbers.value ? el.numbers.value.trim() + '\n' : '') + text;
           updateLineCounter();
-          showToast('File berhasil dimuat ke workspace', 'ok');
+          showToast('Nomor belum terdeteksi. Isi file tetap dipertahankan untuk pemeriksaan manual.', 'warn');
         }
         importFileInput.value = '';
+      };
+      reader.onerror = () => {
+        importFileInput.value = '';
+        showToast('File gagal dibaca. File asli tidak diubah.', 'warn');
       };
       reader.readAsText(file);
     });
@@ -3996,9 +4079,17 @@
         if (navigator.clipboard && navigator.clipboard.readText) {
           const clip = await navigator.clipboard.readText();
           if (clip && clip.trim()) {
-            el.numbers.value = (el.numbers.value ? el.numbers.value.trim() + '\n' : '') + clip.trim();
-            updateLineCounter();
-            showToast('Nomor ditempel dari clipboard', 'ok');
+            const extracted = extractPhoneNumbers(clip);
+            const existing = extractPhoneNumbers(el.numbers.value);
+            if (extracted.length) {
+              el.numbers.value = existing.concat(extracted).join('\n');
+              updateLineCounter();
+              showToast(extracted.length + ' nomor ditempel dan dirapikan.', 'ok');
+            } else {
+              el.numbers.value = (el.numbers.value ? el.numbers.value.trim() + '\n' : '') + clip.trim();
+              updateLineCounter();
+              showToast('Tidak menemukan pola nomor; teks ditempel tanpa dihapus.', 'warn');
+            }
             return;
           }
         }
