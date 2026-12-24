@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#080a12">
 <title>MetaDetect — Liquid Glass UI</title>
+<meta name="app-build" content="v2.1-real-179809589860">
 <style>
   :root {
     color-scheme: dark;
@@ -586,9 +587,10 @@
   .result-card {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 14px 14px 17px;
-    border-radius: 21px;
+    gap: 14px;
+    padding: 18px 16px 18px 18px;
+    border-radius: 24px;
+    min-height: 88px;
     cursor: pointer;
     transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease;
     animation: cardAppear 0.4s var(--ease-spring) both;
@@ -638,10 +640,10 @@
   .status-spine {
     position: absolute;
     left: 0;
-    top: 11px;
-    bottom: 11px;
-    width: 4px;
-    border-radius: 0 5px 5px 0;
+    top: 14px;
+    bottom: 14px;
+    width: 5px;
+    border-radius: 0 6px 6px 0;
     z-index: 2;
   }
   .is-ready .status-spine {
@@ -690,9 +692,9 @@
   .iso-badge {
     position: relative;
     z-index: 2;
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -717,9 +719,9 @@
   }
   .result-phone {
     font-family: var(--font-mono);
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: -0.2px;
+    font-size: 15.5px;
+    font-weight: 650;
+    letter-spacing: -0.25px;
     color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
@@ -728,10 +730,12 @@
   .result-meta {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
-    margin-top: 3.5px;
+    margin-top: 6px;
+    line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -740,27 +744,39 @@
   .meta-status-text.cooldown { color: #ffdc9e; font-weight: 600; font-variant-numeric: tabular-nums; }
   .meta-status-text.other { color: #ffadc2; font-weight: 500; }
 
+  .result-extra {
+    position: relative;
+    z-index: 2;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #8b95b0;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
   /* Animated Status Pill Badges */
   .status-tag {
     position: relative;
     z-index: 2;
     overflow: hidden;
     font-family: var(--font-mono);
-    font-size: 9.8px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.75px;
-    padding: 7px 10px;
-    border-radius: 12px;
+    letter-spacing: 0.85px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    min-width: 108px;
+    justify-content: center;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
   }
   .status-tag.ready {
-    background: linear-gradient(135deg, rgba(109, 242, 192, 0.28), rgba(16, 185, 129, 0.12));
-    color: #a6ffe0;
-    border: 1px solid rgba(109, 242, 192, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(109, 242, 192, 0.24);
+    background: linear-gradient(135deg, rgba(109, 242, 192, 0.38), rgba(16, 185, 129, 0.18));
+    color: #b8ffe8;
+    border: 1px solid rgba(109, 242, 192, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(109, 242, 192, 0.32);
   }
   .status-tag.ready::after {
     content: "";
@@ -780,10 +796,10 @@
   }
 
   .status-tag.cooldown {
-    background: linear-gradient(135deg, rgba(255, 198, 109, 0.28), rgba(245, 158, 11, 0.12));
-    color: #ffe3ad;
-    border: 1px solid rgba(255, 198, 109, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(255, 198, 109, 0.24);
+    background: linear-gradient(135deg, rgba(255, 198, 109, 0.4), rgba(245, 158, 11, 0.18));
+    color: #ffe9c0;
+    border: 1px solid rgba(255, 198, 109, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 198, 109, 0.34);
     animation: cooldownGlow 2.2s ease-in-out infinite;
   }
   @keyframes cooldownGlow {
@@ -792,10 +808,10 @@
   }
 
   .status-tag.other {
-    background: linear-gradient(135deg, rgba(255, 123, 155, 0.28), rgba(244, 63, 94, 0.12));
-    color: #ffb8ca;
-    border: 1px solid rgba(255, 123, 155, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(255, 123, 155, 0.24);
+    background: linear-gradient(135deg, rgba(255, 123, 155, 0.38), rgba(244, 63, 94, 0.16));
+    color: #ffc4d2;
+    border: 1px solid rgba(255, 123, 155, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 123, 155, 0.3);
   }
 
   /* Results Toolbar & Filters */
@@ -1395,13 +1411,6 @@
               </svg>
               <span>Paste</span>
             </button>
-            <button type="button" class="action-pill" id="sampleBtn">
-              <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2.6L14.2 9.1L20.7 11.3L14.2 13.5L12 20L9.8 13.5L3.3 11.3L9.8 9.1L12 2.6Z" stroke="#A78BFA" stroke-width="1.65" stroke-linejoin="round" fill="rgba(167,139,250,0.2)"/>
-                <circle cx="19" cy="18.8" r="1.5" fill="#6DF2C0"/>
-              </svg>
-              <span>Load Sample</span>
-            </button>
             <button type="button" class="action-pill" id="clearBtn">
               <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <path d="M5 7H19M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7M7.2 7L8 19.2C8.05 19.93 8.66 20.5 9.4 20.5H14.6C15.34 20.5 15.95 19.93 16 19.2L16.8 7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1645,17 +1654,6 @@
         </button>
       </div>
       <div class="cmd-list">
-        <button type="button" class="cmd-item" id="cmdLoadSample">
-          <div class="cmd-icon">
-            <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2.6L14.2 9.1L20.7 11.3L14.2 13.5L12 20L9.8 13.5L3.3 11.3L9.8 9.1L12 2.6Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" fill="rgba(167,139,250,0.2)"/>
-            </svg>
-          </div>
-          <div>
-            <strong>Load Sample Batch</strong>
-            <small>Isi 6 nomor uji (+62, +60, +65, +1, +44) ke workspace</small>
-          </div>
-        </button>
         <button type="button" class="cmd-item" id="cmdCopyReady">
           <div class="cmd-icon" style="background: rgba(109,242,192,0.14); border-color: rgba(109,242,192,0.34); color: var(--mint);">
             <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -1708,15 +1706,6 @@
 
   const STORAGE_KEY_HISTORY = 'metadetect_v2_history';
   const STORAGE_KEY_SETTINGS = 'metadetect_v2_settings';
-
-  const SAMPLE_NUMBERS = [
-    '+62 812-8890-4410',
-    '+62 857-3321-7790',
-    '+60 12-449-8821',
-    '+65 9182-6640',
-    '+1 415-890-3319',
-    '+44 7700-900412'
-  ];
 
   const DEFAULT_SETTINGS = {
     orbs: true,
@@ -1836,6 +1825,12 @@
     let detail = d.description || d.detail || d.state || '';
     if (isReady && !detail) detail = 'Active carrier · verified';
 
+    // Extra detail fields from engine for richer cards
+    const extraBits = [];
+    if (d.maskedEmail) extraBits.push(String(d.maskedEmail));
+    if (d.state && d.state !== detail && !isCooldown) extraBits.push(String(d.state).replace(/_/g, ' '));
+    if (d.cooldownFormatted && isCooldown) extraBits.push('CD ' + d.cooldownFormatted);
+
     const item = {
       id: 'res_' + Date.now() + '_' + index,
       number: phone,
@@ -1843,13 +1838,14 @@
       country: country,
       status: status,
       detail: detail,
+      extra: extraBits.join(' · '),
       raw: d
     };
 
     if (isCooldown) {
       const cdSec = Number(d.cooldownSeconds || 0);
       const cdFmt = d.cooldownFormatted || '';
-      item.detail = (cdFmt && cdFmt !== '0s') ? ('Sisa ' + cdFmt) : (detail || 'Rate-limit cooldown');
+      item.detail = (cdFmt && cdFmt !== '0s') ? ('Sisa waktu ' + cdFmt) : (detail || 'Rate-limit cooldown');
       item.cooldownEnd = Date.now() + Math.max(cdSec, 30) * 1000;
     }
     return item;
@@ -1933,12 +1929,17 @@
       floorTrackHtml = '<div class="cooldown-floor-track"><div class="cooldown-floor-fill"></div></div>';
     }
 
+    const extraLine = item.extra
+      ? '<div class="result-extra">' + escapeHtml(item.extra) + '</div>'
+      : '';
+
     card.innerHTML =
       '<span class="status-spine" aria-hidden="true"></span>' +
       '<div class="iso-badge">' + escapeHtml(item.iso) + '</div>' +
       '<div class="result-info">' +
         '<div class="result-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
-        '<div class="result-meta"><span>' + escapeHtml(item.country) + '</span><span>·</span>' + detailHtml + '</div>' +
+        '<div class="result-meta"><span>' + escapeHtml(item.country || 'Unknown') + '</span><span>·</span>' + detailHtml + '</div>' +
+        extraLine +
       '</div>' +
       '<span class="status-tag ' + tagClass + '">' + tagSvg + '<span>' + tagLabel + '</span></span>' +
       floorTrackHtml;
@@ -1953,7 +1954,7 @@
     el.recentPreviewList.innerHTML = '';
     const slice = state.currentResults.slice(0, 5);
     if (!slice.length) {
-      el.recentPreviewList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Belum ada hasil. Masukkan nomor lalu mulai pemindaian (engine Android).</p></div>';
+      el.recentPreviewList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Belum ada hasil. Masukkan nomor lalu mulai pemindaian.</p></div>';
       el.previewMeta.textContent = 'IDLE';
       return;
     }
@@ -2089,6 +2090,20 @@
 
   // ── Real engine callbacks from MainActivity.kt ──
   window.onNativeScanStarted = function (total) {
+    // Archive previous session so Results/History keep full detail of prior numbers
+    if (state.currentResults.length > 0) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      state.history.unshift({
+        id: 'sess_auto_' + Date.now(),
+        title: 'Scan sebelumnya (' + state.currentResults.length + ' nomor)',
+        timestamp: 'Hari ini · ' + hh + ':' + mm,
+        items: state.currentResults.map(x => Object.assign({}, x))
+      });
+      saveHistory();
+      renderHistoryView();
+    }
     state.currentResults = [];
     updateAllViews();
     setScanningUI(true);
@@ -2129,7 +2144,7 @@
     if (state.isScanning) return;
     const lines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     if (!lines.length) {
-      showToast('Masukkan nomor atau tekan Load Sample dahulu', 'warn');
+      showToast('Masukkan nomor telepon dahulu', 'warn');
       el.numbers.focus();
       return;
     }
@@ -2181,13 +2196,6 @@
   function updateLineCounter() {
     const count = el.numbers.value.split(/\r?\n/).filter(line => line.trim().length > 0).length;
     el.lineCounter.textContent = count + (count === 1 ? ' LINE' : ' LINES');
-  }
-
-  function loadSampleToWorkspace() {
-    el.numbers.value = SAMPLE_NUMBERS.join('\n');
-    updateLineCounter();
-    switchTab('scan', 0);
-    showToast('6 nomor contoh dimuat ke workspace', 'ok');
   }
 
   function openCmdModal() {
@@ -2273,8 +2281,6 @@
         showToast('Tempel manual di kotak input', 'info');
       }
     });
-
-    document.getElementById('sampleBtn').addEventListener('click', loadSampleToWorkspace);
     document.getElementById('clearBtn').addEventListener('click', () => {
       el.numbers.value = '';
       updateLineCounter();
@@ -2343,8 +2349,6 @@
     document.getElementById('openCmdBtn').addEventListener('click', openCmdModal);
     document.getElementById('closeCmdBtn').addEventListener('click', closeCmdModal);
     el.cmdModal.addEventListener('click', e => { if (e.target === el.cmdModal) closeCmdModal(); });
-
-    document.getElementById('cmdLoadSample').addEventListener('click', () => { closeCmdModal(); loadSampleToWorkspace(); });
     document.getElementById('cmdCopyReady').addEventListener('click', () => { closeCmdModal(); document.getElementById('copyReadyBtn').click(); });
     document.getElementById('cmdExportTxt').addEventListener('click', () => { closeCmdModal(); exportReportTxt(); });
     document.getElementById('cmdOpenSettings').addEventListener('click', () => { closeCmdModal(); switchTab('settings', 3); });
