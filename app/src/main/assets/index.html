@@ -1080,6 +1080,34 @@
     margin-bottom: 8px;
   }
 
+  /* Live results workspace */
+  .results-section-head { margin-top: 26px; }
+  .results-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 2px 12px;
+  }
+  .results-search {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 15px;
+    outline: none;
+    background: rgba(255,255,255,.055);
+    color: var(--ink);
+    font: 12px/1.4 var(--font-sans);
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .results-search::placeholder { color: #77819d; }
+  .results-search:focus {
+    border-color: rgba(167,139,250,.58);
+    background: rgba(255,255,255,.075);
+    box-shadow: 0 0 0 3px rgba(167,139,250,.1);
+  }
+  .results-toolbar .filter-pills { padding-bottom: 2px; }
+
   /* Floating Glass Navigation Dock */
   .nav-dock {
     position: fixed;
@@ -1253,9 +1281,10 @@
   .toast {
     position: fixed;
     z-index: 60;
-    top: 18px;
+    top: auto;
+    bottom: calc(100px + env(safe-area-inset-bottom));
     left: 50%;
-    transform: translate(-50%, -22px);
+    transform: translate(-50%, 18px);
     opacity: 0;
     pointer-events: none;
     padding: 10px 16px;
@@ -1666,7 +1695,33 @@
         </svg>
       </button>
 
-      <!-- Recent Preview -->
+      <!-- Live scan results -->
+      <div class="section-head results-section-head">
+        <h3>Hasil pemindaian</h3>
+        <span class="micro-label" id="resultsTotalLabel">0 RECORDS</span>
+      </div>
+      <div class="results-toolbar">
+        <input
+          type="search"
+          id="resultSearchInput"
+          class="results-search"
+          placeholder="Cari nomor, negara, atau status…"
+          autocomplete="off"
+          aria-label="Cari hasil pemindaian"
+        />
+        <div class="filter-pills" id="filterPills" role="group" aria-label="Filter hasil pemindaian">
+          <button type="button" class="filter-pill active" data-filter="ALL">Semua <b id="cntAll">0</b></button>
+          <button type="button" class="filter-pill" data-filter="READY">Ready <b id="cntReady">0</b></button>
+          <button type="button" class="filter-pill" data-filter="COOLDOWN">Cooldown <b id="cntCooldown">0</b></button>
+          <button type="button" class="filter-pill" data-filter="OTHER">Lainnya <b id="cntOther">0</b></button>
+        </div>
+      </div>
+      <div id="scanResultsList" class="result-list" aria-live="polite" aria-relevant="additions">
+        <div class="empty-state glass-card">
+          <div class="empty-icon">' + ICONS.emptyPrism + '</div>
+          <p>Belum ada hasil. Hasil setiap nomor akan muncul di sini saat pemindaian berjalan.</p>
+        </div>
+      </div>
     </section>
 
     <!-- VIEW 2: RESULTS -->
@@ -2020,7 +2075,11 @@
     }
     try {
       const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || 'null');
-      if (Array.isArray(savedHistory)) state.history = savedHistory;
+      if (Array.isArray(savedHistory)) {
+        state.history = savedHistory
+          .filter(session => session && Array.isArray(session.items))
+          .slice(0, 20);
+      }
     } catch (e) {
       state.history = [];
     }
@@ -2173,42 +2232,53 @@
     var listEl = el.fullResultsList || el.scanResultsList || document.getElementById('scanResultsList');
     if (!listEl) return;
 
-    const query = state.searchQuery.trim().toLowerCase();
+    const query = String(state.searchQuery || '').trim().toLowerCase();
     const filtered = state.currentResults.filter(item => {
+      const number = String(item.number || '').toLowerCase();
+      const iso = String(item.iso || '').toLowerCase();
+      const country = String(item.country || '').toLowerCase();
+      const detail = String(item.detail || '').toLowerCase();
       const matchStatus = state.filterStatus === 'ALL' || item.status === state.filterStatus;
       const matchQuery = !query ||
-        item.number.toLowerCase().includes(query) ||
-        item.iso.toLowerCase().includes(query) ||
-        (item.country || '').toLowerCase().includes(query) ||
-        (item.detail || '').toLowerCase().includes(query);
+        number.includes(query) ||
+        iso.includes(query) ||
+        country.includes(query) ||
+        detail.includes(query);
       return matchStatus && matchQuery;
     });
-    el.resultsTotalLabel.textContent = filtered.length + ' RECORDS';
+    if (el.resultsTotalLabel) el.resultsTotalLabel.textContent = filtered.length + ' RECORDS';
     listEl.innerHTML = '';
     if (!filtered.length) {
-      listEl.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Tidak ada nomor yang cocok. Jalankan scan dari tab Scan.</p></div>';
+      const emptyMessage = state.currentResults.length
+        ? 'Tidak ada hasil yang cocok dengan pencarian atau filter ini.'
+        : 'Belum ada hasil. Masukkan nomor lalu mulai pemindaian; hasil akan muncul satu per satu di sini.';
+      listEl.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>' + emptyMessage + '</p></div>';
       return;
     }
     filtered.forEach((item, idx) => listEl.appendChild(createResultCardElement(item, idx)));
   }
 
   function renderHistoryView() {
+    if (!el.historyList) return;
     el.historyList.innerHTML = '';
+    state.history = (Array.isArray(state.history) ? state.history : [])
+      .filter(session => session && Array.isArray(session.items));
     if (!state.history.length) {
       el.historyList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Riwayat sesi kosong. Jalankan pemindaian baru pada tab Scan.</p></div>';
       return;
     }
     state.history.forEach((session, idx) => {
-      const ready = session.items.filter(i => i.status === 'READY').length;
-      const cooldown = session.items.filter(i => i.status === 'COOLDOWN').length;
-      const other = session.items.filter(i => i.status === 'OTHER').length;
+      const items = session.items;
+      const ready = items.filter(i => i && i.status === 'READY').length;
+      const cooldown = items.filter(i => i && i.status === 'COOLDOWN').length;
+      const other = items.filter(i => i && i.status === 'OTHER').length;
       const card = document.createElement('div');
       card.className = 'history-card glass-card';
       card.style.animationDelay = (idx * 0.05) + 's';
       card.innerHTML =
         '<div class="history-top"><div>' +
-          '<div class="history-title">' + escapeHtml(session.title) + '</div>' +
-          '<div class="history-time">' + escapeHtml(session.timestamp) + ' · ' + session.items.length + ' nomor</div>' +
+          '<div class="history-title">' + escapeHtml(session.title || 'Sesi pemindaian') + '</div>' +
+          '<div class="history-time">' + escapeHtml(session.timestamp || '') + ' · ' + items.length + ' nomor</div>' +
         '</div><span class="micro-label" style="display:inline-flex;align-items:center;gap:4px;">' + ICONS.savedVault + ' SAVED</span></div>' +
         '<div class="history-badges">' +
           '<span class="mini-badge mint">' + ICONS.readyMini + ' Ready: ' + ready + '</span>' +
@@ -2216,11 +2286,11 @@
           '<span class="mini-badge rose">' + ICONS.otherMini + ' Other: ' + other + '</span>' +
         '</div>' +
         '<div class="history-numbers" style="margin-top:10px;display:flex;flex-direction:column;gap:6px">' +
-          session.items.slice(0, 5).map(function(it, ii) {
+          items.slice(0, 5).map(function(it, ii) {
             return '<button type="button" class="history-num-btn" data-sess="' + idx + '" data-item="' + ii + '" style="text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#e8ecff;font:12px var(--font-mono)">' +
               escapeHtml(formatPhoneForUI(it.number)) + ' · <span style="color:' + (it.status==='READY'?'#6df2c0':it.status==='COOLDOWN'?'#ffc66d':'#ff7b9b') + '">' + escapeHtml(it.status) + '</span></button>';
           }).join('') +
-          (session.items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (session.items.length - 5) + ' lainnya — buka sesi</div>' : '') +
+          (items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (items.length - 5) + ' lainnya — buka sesi</div>' : '') +
         '</div>' +
         '<div class="history-actions">' +
           '<button type="button" class="secondary-btn load-session-btn">' + ICONS.inspectEye + '<span>Restore to Results</span></button>' +
@@ -2366,8 +2436,7 @@
   };
 
   window.onNativeEngineReady = function () {
-    el.engineStatusText.textContent = 'METADETECT · SIAP';
-    showToast('Engine Android siap', 'ok');
+    if (el.engineStatusText) el.engineStatusText.textContent = 'METADETECT · SIAP';
   };
 
   // ── Start scan: REAL engine only ──
@@ -2414,14 +2483,19 @@
   }
 
   function switchTab(tabName, index) {
+    const targetView = document.getElementById('view-' + tabName);
+    if (!targetView) {
+      console.warn('Tab tidak ditemukan:', tabName);
+      return;
+    }
     state.activeTab = tabName;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    const targetView = document.getElementById('view-' + tabName);
-    if (targetView) targetView.classList.add('active');
+    targetView.classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
     if (el.navPillBg) el.navPillBg.style.transform = 'translateX(' + (index * 100) + '%)';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function updateLineCounter() {
@@ -2564,7 +2638,8 @@
       state.settings.glare = e.target.checked; saveSettings(); applySettingsToUI();
     });
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+    const resetDemoBtn = document.getElementById('resetDemoBtn');
+    if (resetDemoBtn) resetDemoBtn.addEventListener('click', () => {
       state.settings = { ...DEFAULT_SETTINGS };
       saveSettings();
       applySettingsToUI();
