@@ -80,7 +80,7 @@ let results=[],hist=[],scanning=false;
 const samples=['+62 812-8890-4410','+62 857-3321-7790','+60 12-449-8821','+65 9182-6640','+1 415-890-3319','+44 7700-900412'];
 const toast=s=>{const t=$('toast');t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
 const bridge=()=>!!(window.AndroidBridge&&AndroidBridge.startBatchCheck);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
+const esc=s=>{const t=document.createElement('span');t.textContent=String(s??'');return t.innerHTML};
 function card(r){
   const d=document.createElement('div');d.className='result';
   const tc=r.status==='READY'?'':r.status==='COOLDOWN'?'w':'o';
