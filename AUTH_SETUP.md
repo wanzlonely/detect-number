@@ -48,12 +48,22 @@ Jangan memakai URL preview yang berubah-ubah sebagai endpoint produksi. Gunakan 
 
 ## Google OAuth Android
 
-Di Google Cloud Console, konfigurasi:
-- Web application OAuth Client ID untuk server client ID di Credential Manager dan GOOGLE_WEB_CLIENT_ID.
-- Android OAuth Client dengan package com.wadetector.app.
-- SHA-1 sertifikat signing debug dan release yang benar. APK yang ditandatangani dengan sertifikat berbeda membutuhkan fingerprint masing-masing.
+Di Google Cloud Console, buat dua OAuth Client ID dalam project Google Cloud yang sama:
 
-WEB_CLIENT_ID di MainActivity.kt harus sama dengan GOOGLE_WEB_CLIENT_ID di Vercel. Jangan pernah menaruh OAuth client secret di aplikasi Android.
+1. **Web application**: ID-nya harus sama dengan WEB_CLIENT_ID di aplikasi dan GOOGLE_WEB_CLIENT_ID di Vercel.
+2. **Android**: package name harus tepat `com.wadetector.app`, dan SHA-1 harus sama dengan sertifikat APK yang dipasang.
+
+CI menggunakan signing key yang tetap. Simpan file keystore secara pribadi, lalu buat GitHub Actions repository secrets:
+- `METADETECT_KEYSTORE_BASE64`: isi base64 satu baris dari file `metadetect-ci-debug.p12`.
+- `METADETECT_KEYSTORE_PASSWORD`: isi file `KEYSTORE_PASSWORD.txt` di paket signing key.
+- `METADETECT_KEY_ALIAS`: `metadetect-ci`.
+- `METADETECT_KEY_PASSWORD`: isi file `KEY_PASSWORD.txt` (PKCS12 memakai password yang sama dengan keystore).
+
+Jangan commit file keystore atau password ke repository publik. Workflow akan gagal sebelum build bila signing secrets belum lengkap, agar tidak menghasilkan APK dengan SHA-1 acak.
+
+Setelah menambahkan secrets, jalankan ulang workflow **Build Android APK**. SHA-1 sertifikat APK juga dicetak pada langkah **Verify APK signing certificate** dan disertakan di artifact.
+
+Jangan pernah menaruh Google OAuth client secret di aplikasi Android.
 
 ## API endpoints
 
