@@ -3,24 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#080a12">
-<title>MetaDetect — Liquid Glass UI</title>
-<meta name="app-build" content="v2.1-real-179809589860">
+<meta name="theme-color" content="#070914">
+<title>MetaDetect — Spatial Kinetic UI</title>
+<meta name="app-build" content="v2.6-kinetic-179809589999">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #080a12;
-    --ink: #f5f6ff;
+    --bg: #060812;
+    --ink: #f5f7ff;
     --muted: #939db8;
     --violet: #a78bfa;
     --blue: #79c7ff;
     --mint: #6df2c0;
     --amber: #ffc66d;
     --rose: #ff7b9b;
+    --accent-primary: #a78bfa;
+    --accent-secondary: #79c7ff;
+    --accent-tertiary: #6df2c0;
+    --accent-rgb: 167, 139, 250;
+    --accent-glow: rgba(167, 139, 250, 0.3);
+    --surface-border: rgba(191, 205, 255, 0.16);
+    --space-section: 22px;
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
     --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
     --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  body[data-theme="emerald"] {
+    --accent-primary: #6df2c0;
+    --accent-secondary: #58b8ff;
+    --accent-tertiary: #a78bfa;
+    --accent-rgb: 109, 242, 192;
+    --accent-glow: rgba(109, 242, 192, 0.28);
+  }
+  body[data-theme="cobalt"] {
+    --accent-primary: #79c7ff;
+    --accent-secondary: #6366f1;
+    --accent-tertiary: #6df2c0;
+    --accent-rgb: 121, 199, 255;
+    --accent-glow: rgba(121, 199, 255, 0.3);
+  }
+  body[data-theme="amber"] {
+    --accent-primary: #ffc66d;
+    --accent-secondary: #ff8c69;
+    --accent-tertiary: #a78bfa;
+    --accent-rgb: 255, 198, 109;
+    --accent-glow: rgba(255, 198, 109, 0.28);
   }
 
   * {
@@ -32,22 +62,35 @@
     margin: 0;
     padding: 0;
     min-height: 100dvh;
-    background:
-      radial-gradient(ellipse at 18% 0%, #202850 0%, transparent 45%),
-      radial-gradient(ellipse at 92% 68%, #241642 0%, transparent 44%),
-      var(--bg);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 14% -5%, var(--accent-glow), transparent 46%),
+      radial-gradient(ellipse at 94% 62%, rgba(92, 54, 168, 0.2), transparent 44%),
+      linear-gradient(180deg, #070914 0%, #060812 72%, #090c1a 100%);
     color: var(--ink);
     font: 15px/1.45 var(--font-sans);
     overflow-x: hidden;
   }
 
-  /* Ambient Liquid Orbs */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.45s ease;
+  }
+  body.no-particles #fxCanvas {
+    opacity: 0;
+  }
+
   .ambient {
     position: fixed;
     inset: -20%;
     pointer-events: none;
-    filter: blur(48px);
-    opacity: 0.52;
+    filter: blur(56px);
+    opacity: 0.48;
     z-index: 0;
     transition: opacity 0.45s ease;
   }
@@ -57,33 +100,35 @@
   .orb {
     position: absolute;
     border-radius: 50%;
-    background: linear-gradient(135deg, #7c6bff, #61c7ff 55%, #c9a5ff);
-    animation: orbDrift 16s ease-in-out infinite alternate;
+    background: conic-gradient(from 45deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary), var(--accent-primary));
+    animation: auroraMorph 18s ease-in-out infinite alternate;
   }
-  .orb.a { width: 290px; height: 290px; top: 8%; left: -4%; opacity: 0.24; }
-  .orb.b { width: 230px; height: 230px; right: 2%; top: 44%; opacity: 0.19; animation-delay: -6s; }
-  .orb.c { width: 190px; height: 190px; left: 38%; bottom: 2%; opacity: 0.16; animation-delay: -11s; }
+  .orb.a { width: 310px; height: 310px; top: 4%; left: -6%; opacity: 0.24; }
+  .orb.b { width: 250px; height: 250px; right: -2%; top: 42%; opacity: 0.19; animation-delay: -6s; }
+  .orb.c { width: 210px; height: 210px; left: 34%; bottom: 0%; opacity: 0.16; animation-delay: -11s; }
 
-  @keyframes orbDrift {
-    to { transform: translate(60px, -48px) scale(1.18); }
+  @keyframes auroraMorph {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate(45px, -32px) rotate(90deg) scale(1.16); }
+    100% { transform: translate(-24px, 28px) rotate(180deg) scale(1.06); }
   }
 
-  /* Glass Surface & Specular Glare */
   .glass-card {
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.17);
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025));
+    border: 1px solid var(--surface-border);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(16, 22, 42, 0.56) 55%, rgba(255, 255, 255, 0.025));
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    box-shadow: var(--glass-rim), 0 18px 44px rgba(0, 0, 0, 0.36);
+    box-shadow: var(--glass-rim), 0 18px 44px rgba(0, 0, 0, 0.38);
+    will-change: transform;
   }
   .glass-card::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.14), transparent 70%);
+    background: radial-gradient(250px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.16), transparent 68%);
     opacity: 0;
     transition: opacity 0.25s ease;
     z-index: 1;
@@ -93,53 +138,105 @@
     opacity: 1;
   }
 
-  /* Main App Container */
+  .tap-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(var(--accent-rgb), 0.22) 45%, transparent 72%);
+    animation: rippleBurst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 5;
+  }
+  @keyframes rippleBurst {
+    to {
+      transform: translate(-50%, -50%) scale(2.8);
+      opacity: 0;
+    }
+  }
+
   .app {
     position: relative;
     z-index: 2;
     max-width: 480px;
     margin: 0 auto;
-    padding: 20px 18px 112px;
+    padding: max(18px, env(safe-area-inset-top)) 16px calc(114px + env(safe-area-inset-bottom));
   }
 
-  /* Top Header */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 4px 2px 22px;
+    margin: 3px 2px 18px;
+    gap: 10px;
   }
   .brand {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
   .logo-box {
+    position: relative;
     width: 46px;
     height: 46px;
-    border-radius: 17px;
+    border-radius: 16px;
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(139, 170, 255, 0.07));
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: var(--glass-rim), 0 10px 30px rgba(139, 117, 255, 0.22);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(139, 170, 255, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow: var(--glass-rim), 0 10px 30px var(--accent-glow);
     backdrop-filter: blur(20px);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .logo-box::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: conic-gradient(from 0deg, transparent 0%, rgba(255, 255, 255, 0.25) 18%, transparent 36%);
+    animation: logoSheenSpin 6s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes logoSheenSpin {
+    to { transform: rotate(360deg); }
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
   }
   .brand h1 {
     margin: 0;
     font-size: 18px;
     font-weight: 700;
-    letter-spacing: -0.45px;
+    letter-spacing: -0.6px;
+  }
+  .build-pill {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
   .brand small {
     display: block;
     color: var(--muted);
     font-size: 11px;
   }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .cmd-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+    width: 41px;
+    height: 41px;
+    border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(255, 255, 255, 0.06);
     color: #e4eaff;
@@ -147,60 +244,123 @@
     place-items: center;
     cursor: pointer;
     backdrop-filter: blur(18px);
-    transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    transition: transform 0.25s var(--ease-elastic), border-color 0.2s ease, background 0.2s ease;
   }
   .cmd-btn:hover {
-    border-color: rgba(167, 139, 250, 0.5);
-    background: rgba(167, 139, 250, 0.14);
+    border-color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.11);
+    transform: translateY(-1px);
   }
   .cmd-btn:active {
-    transform: scale(0.93);
+    transform: scale(0.9);
+  }
+  .theme-orb-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    box-shadow: 0 0 12px var(--accent-glow);
+    transition: transform 0.35s var(--ease-elastic);
+  }
+  .cmd-btn:hover .theme-orb-dot {
+    transform: scale(1.18) rotate(45deg);
   }
 
-  /* Views */
   .view {
     display: none;
-    animation: viewFade 0.35s var(--ease-spring) both;
+    animation: spatialViewIn 0.38s var(--ease-spring) both;
   }
   .view.active {
     display: block;
   }
-  @keyframes viewFade {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes spatialViewIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
   }
 
-  /* Hero Orbital Card */
   .hero {
+    min-height: 208px;
     border-radius: 28px;
-    padding: 22px;
+    padding: 21px 20px 18px;
     margin-bottom: 16px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 55%, rgba(141, 141, 255, 0.11));
+    isolation: isolate;
+    perspective: 750px;
+    background:
+      linear-gradient(125deg, rgba(21, 30, 61, 0.86), rgba(14, 18, 38, 0.72) 58%, rgba(38, 27, 68, 0.62)),
+      radial-gradient(circle at 88% 18%, var(--accent-glow), transparent 48%);
+    transition: transform 0.18s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .hero.scanning {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    box-shadow: var(--glass-rim), 0 20px 50px var(--accent-glow);
   }
   .hero-glow {
     position: absolute;
-    width: 210px;
-    height: 210px;
+    width: 220px;
+    height: 220px;
     border-radius: 50%;
-    right: -70px;
-    top: -85px;
-    background: radial-gradient(circle, rgba(123, 140, 255, 0.34), transparent 70%);
+    right: -65px;
+    top: -80px;
+    background: radial-gradient(circle, var(--accent-glow), transparent 70%);
     pointer-events: none;
-    animation: heroPulse 5s ease-in-out infinite;
+    animation: heroPulse 4.5s ease-in-out infinite;
   }
   @keyframes heroPulse {
-    50% { transform: scale(1.18); opacity: 0.65; }
+    50% { transform: scale(1.22); opacity: 0.72; }
+  }
+  .hero-grid-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(rgba(132, 160, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(132, 160, 255, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(circle at 82% 45%, #000 15%, transparent 78%);
+  }
+  .hero-scanline {
+    position: absolute;
+    inset: -45% 0 auto;
+    height: 45%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(var(--accent-rgb), 0.14), transparent);
+    animation: heroScanSweep 5.5s ease-in-out infinite;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 4;
+    max-width: 64%;
   }
   .engine-pill {
-    position: relative;
-    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 10.5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(109, 242, 192, 0.08);
+    border: 1px solid rgba(109, 242, 192, 0.24);
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.65px;
     color: #9ff5cf;
+    transition: all 0.3s ease;
+  }
+  .hero.scanning .engine-pill {
+    background: rgba(121, 199, 255, 0.16);
+    border-color: rgba(121, 199, 255, 0.45);
+    color: #d6ecff;
+    box-shadow: 0 0 18px rgba(121, 199, 255, 0.25);
   }
   .engine-dot {
     width: 7px;
@@ -212,99 +372,219 @@
   }
   .hero.scanning .engine-dot {
     background: var(--blue);
-    box-shadow: 0 0 14px var(--blue);
-    animation-duration: 0.65s;
+    box-shadow: 0 0 16px var(--blue);
+    animation-duration: 0.5s;
   }
   @keyframes dotBlink {
-    50% { opacity: 0.3; box-shadow: 0 0 2px currentColor; }
+    50% { opacity: 0.28; transform: scale(0.75); }
   }
   .hero h2 {
-    position: relative;
-    z-index: 2;
-    margin: 11px 0 9px;
-    font-size: 28px;
+    margin: 11px 0 8px;
+    font-size: clamp(24px, 6.4vw, 29px);
     line-height: 1.12;
-    letter-spacing: -1.1px;
+    letter-spacing: -1.2px;
+    text-wrap: balance;
+  }
+  .hero-title-accent {
+    background: linear-gradient(95deg, #f5f7ff 5%, var(--accent-secondary) 45%, var(--accent-primary) 75%, #f5f7ff 98%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientFlow 5s linear infinite;
+  }
+  @keyframes gradientFlow {
+    to { background-position: 200% center; }
   }
   .hero p {
-    position: relative;
-    z-index: 2;
     margin: 0;
-    font-size: 12.5px;
+    font-size: 12px;
+    line-height: 1.55;
     color: #aeb8d2;
-    max-width: 225px;
+    max-width: 220px;
+  }
+  .hero-telemetry {
+    position: relative;
+    z-index: 4;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: 10px/1.2 var(--font-mono);
+    color: #8f9ec7;
+  }
+  .telemetry-chips {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .t-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #cfe0ff;
+  }
+  .hero-live-mark {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #6df2c0;
+    box-shadow: 0 0 9px #6df2c0;
+    animation: heroLivePulse 1.8s ease-in-out infinite;
   }
 
-  /* 3D Orbital Radar */
-  .orbit-wrap {
+  .hero-gyro {
     position: absolute;
-    right: 18px;
-    top: 48px;
-    width: 104px;
-    height: 104px;
+    right: 14px;
+    top: 28px;
+    width: 124px;
+    height: 124px;
     display: grid;
     place-items: center;
     z-index: 2;
+    transform-style: preserve-3d;
+    perspective: 620px;
+    overflow: visible;
   }
-  .orbit-ring {
+  .gyro-halo {
     position: absolute;
-    inset: 0;
-    border: 1px solid rgba(139, 174, 255, 0.34);
+    inset: 10%;
     border-radius: 50%;
-    animation: heroBreath 16s linear infinite;
+    background: radial-gradient(circle, var(--accent-glow), rgba(101, 128, 255, 0.05) 58%, transparent 74%);
+    filter: blur(6px);
+    animation: radarHaloPulse 3.4s ease-in-out infinite;
   }
-  .orbit-ring::before,
-  .orbit-ring::after {
-    content: "";
+  .gyro-shockwave {
     position: absolute;
-    border: 1px solid rgba(167, 139, 250, 0.36);
+    inset: 22px;
     border-radius: 50%;
-    inset: 11px;
-    transform: rotate(55deg) scaleX(1.68);
+    border: 1.5px solid var(--accent-primary);
+    opacity: 0;
+    pointer-events: none;
+    animation: shockwaveEmit 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
-  .orbit-ring::after {
-    inset: 23px;
-    border-color: rgba(109, 242, 192, 0.32);
-    transform: rotate(-35deg) scaleX(1.52);
+  .gyro-shockwave.delay {
+    border-color: var(--accent-tertiary);
+    animation-delay: 1.8s;
   }
-  .hero.scanning .orbit-ring {
-    animation-duration: 2.6s;
-    border-color: rgba(121, 199, 255, 0.72);
+  @keyframes shockwaveEmit {
+    0% { transform: scale(0.45); opacity: 0.75; }
+    100% { transform: scale(1.65); opacity: 0; }
   }
+
+  .gyro-dial-svg {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    animation: dialSlowSpin 24s linear infinite;
+  }
+  @keyframes dialSlowSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .gimbal-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(142, 183, 255, 0.38);
+    box-shadow: 0 0 14px rgba(121, 199, 255, 0.14), inset 0 0 10px rgba(167, 139, 250, 0.1);
+    transform-style: preserve-3d;
+  }
+  .gimbal-one {
+    inset: 8px;
+    border-color: rgba(121, 199, 255, 0.5);
+    animation: gyroSpin1 9s linear infinite;
+  }
+  .gimbal-two {
+    inset: 16px;
+    border-color: rgba(167, 139, 250, 0.55);
+    animation: gyroSpin2 7.5s linear infinite;
+  }
+  .gimbal-three {
+    inset: 24px;
+    border-color: rgba(109, 242, 192, 0.5);
+    animation: gyroSpin3 6s linear infinite;
+  }
+  .gimbal-sat {
+    position: absolute;
+    top: -3.5px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 12px var(--accent-secondary), 0 0 20px #ffffff;
+  }
+  @keyframes gyroSpin1 {
+    0% { transform: rotateX(62deg) rotateY(15deg) rotateZ(0deg); }
+    100% { transform: rotateX(62deg) rotateY(15deg) rotateZ(360deg); }
+  }
+  @keyframes gyroSpin2 {
+    0% { transform: rotateX(-58deg) rotateY(42deg) rotateZ(360deg); }
+    100% { transform: rotateX(-58deg) rotateY(42deg) rotateZ(0deg); }
+  }
+  @keyframes gyroSpin3 {
+    0% { transform: rotateX(28deg) rotateY(-64deg) rotateZ(0deg); }
+    100% { transform: rotateX(28deg) rotateY(-64deg) rotateZ(360deg); }
+  }
+
   .orbit-core {
+    position: relative;
+    z-index: 4;
     width: 44px;
     height: 44px;
     border-radius: 15px;
-    background: linear-gradient(145deg, rgba(179, 216, 255, 0.36), rgba(130, 118, 255, 0.24));
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    box-shadow: 0 0 30px rgba(122, 170, 255, 0.32);
+    background: linear-gradient(145deg, rgba(190, 224, 255, 0.36), rgba(130, 118, 255, 0.24));
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 36px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     display: grid;
     place-items: center;
-    animation: coreFloat 4s ease-in-out infinite;
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    animation: heroCoreLevitate 4s ease-in-out infinite;
   }
-  .hero.scanning .orbit-core {
-    box-shadow: 0 0 42px rgba(109, 242, 192, 0.55);
-  }
-  @keyframes orbitSpin {
-    to { transform: rotate(360deg); }
-  }
-  @keyframes coreFloat {
-    50% { transform: translateY(-6px) rotate(4deg); }
+  @keyframes heroCoreLevitate {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+    50% { transform: translateY(-4px) scale(1.05) rotate(4deg); }
   }
 
-  /* Section Headers */
+  .hero.scanning .gimbal-one { animation-duration: 2.2s; border-color: var(--mint); }
+  .hero.scanning .gimbal-two { animation-duration: 1.8s; border-color: var(--blue); }
+  .hero.scanning .gimbal-three { animation-duration: 1.4s; border-color: var(--violet); }
+  .hero.scanning .gyro-shockwave { animation-duration: 1.2s; }
+  .hero.scanning .gyro-shockwave.delay { animation-delay: 0.6s; }
+  .hero.scanning .hero-scanline { animation-duration: 1.6s; }
+  .hero.scanning .orbit-core {
+    box-shadow: 0 0 46px rgba(109, 242, 192, 0.65), inset 0 1px 0 #ffffff;
+    animation-duration: 1.4s;
+  }
+
+  @keyframes heroScanSweep {
+    0%, 100% { transform: translateY(-15%); opacity: 0; }
+    28%, 65% { opacity: 1; }
+    75% { transform: translateY(270%); opacity: 0; }
+  }
+  @keyframes radarHaloPulse { 0%, 100% { transform: scale(0.9); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
+  @keyframes heroLivePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
   .section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 22px 3px 11px;
+    margin: var(--space-section) 3px 11px;
   }
   .section-head h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 600;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.35px;
   }
   .micro-label {
     font-family: var(--font-mono);
@@ -313,43 +593,32 @@
     letter-spacing: 0.4px;
   }
 
-  /* Overview Stat Cards */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
+    gap: 8px;
   }
   .stat-card {
-    border-radius: 26px;
-    padding: 16px 14px 18px;
+    border-radius: 22px;
+    padding: 14px 12px 16px;
     position: relative;
     overflow: hidden;
-    transition: transform 0.35s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-  .stat-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.12), transparent 55%);
-    pointer-events: none;
-  }
-  .stat-card:hover {
-    transform: translateY(-3px) scale(1.02);
+    transition: transform 0.22s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .stat-card.ready {
     border-color: rgba(109, 242, 192, 0.42);
-    background: linear-gradient(160deg, rgba(109, 242, 192, 0.2), rgba(12, 28, 24, 0.5) 55%, rgba(255,255,255,0.03));
-    box-shadow: 0 10px 28px rgba(109, 242, 192, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
+    background: linear-gradient(160deg, rgba(109, 242, 192, 0.2), rgba(12, 28, 24, 0.52) 55%, rgba(255, 255, 255, 0.03));
+    box-shadow: 0 10px 28px rgba(109, 242, 192, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .stat-card.cooldown {
     border-color: rgba(255, 198, 109, 0.44);
-    background: linear-gradient(160deg, rgba(255, 198, 109, 0.2), rgba(32, 24, 12, 0.5) 55%, rgba(255,255,255,0.03));
-    box-shadow: 0 10px 28px rgba(255, 198, 109, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
+    background: linear-gradient(160deg, rgba(255, 198, 109, 0.2), rgba(32, 24, 12, 0.52) 55%, rgba(255, 255, 255, 0.03));
+    box-shadow: 0 10px 28px rgba(255, 198, 109, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .stat-card.other {
     border-color: rgba(255, 123, 155, 0.42);
-    background: linear-gradient(160deg, rgba(255, 123, 155, 0.18), rgba(32, 14, 20, 0.5) 55%, rgba(255,255,255,0.03));
-    box-shadow: 0 10px 28px rgba(255, 123, 155, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
+    background: linear-gradient(160deg, rgba(255, 123, 155, 0.18), rgba(32, 14, 20, 0.52) 55%, rgba(255, 255, 255, 0.03));
+    box-shadow: 0 10px 28px rgba(255, 123, 155, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .stat-top {
     position: relative;
@@ -403,7 +672,7 @@
     position: relative;
     z-index: 2;
     display: block;
-    font-size: 25px;
+    font-size: clamp(22px, 6vw, 26px);
     font-weight: 700;
     letter-spacing: -1px;
     margin-top: 3px;
@@ -413,7 +682,6 @@
   .stat-card.cooldown strong { color: #fff6e5; }
   .stat-card.other strong { color: #ffebf0; }
 
-  /* Custom SVG Vector Animations */
   .svg-icon {
     display: inline-block;
     vertical-align: middle;
@@ -446,22 +714,54 @@
     75% { transform: scale(0.94); opacity: 0.72; }
   }
 
-  /* Scan Workspace Input */
   .input-box {
-    border-radius: 24px;
+    border-radius: 22px;
     padding: 15px 16px 13px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .input-box:focus-within,
+  .input-box.scanning-active {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    box-shadow: var(--glass-rim), 0 0 28px var(--accent-glow);
+  }
+  .workspace-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-secondary), var(--mint), var(--accent-primary), transparent);
+    box-shadow: 0 0 16px var(--accent-secondary), 0 4px 20px var(--mint);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .input-box.scanning-active .workspace-laser {
+    opacity: 1;
+    animation: laserSweepVertical 1.7s ease-in-out infinite;
+  }
+  @keyframes laserSweepVertical {
+    0% { top: 0%; opacity: 0.3; }
+    50% { top: 74%; opacity: 1; }
+    100% { top: 0%; opacity: 0.3; }
   }
   .input-box textarea {
     position: relative;
     z-index: 2;
     width: 100%;
-    height: 106px;
+    height: 108px;
     resize: vertical;
     border: 0;
-    outline: 0;
+    outline: none;
+    box-shadow: none;
     background: transparent;
     color: #eef2ff;
     font: 13.5px/1.68 var(--font-mono);
+  }
+  .input-box textarea:focus,
+  .input-box textarea:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
   .input-box textarea::placeholder {
     color: #6b7592;
@@ -476,6 +776,7 @@
     border-top: 1px solid rgba(255, 255, 255, 0.11);
     padding-top: 11px;
     margin-top: 4px;
+    flex-wrap: wrap;
   }
   .input-hint {
     font-family: var(--font-mono);
@@ -486,8 +787,11 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
   .action-pill {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -499,17 +803,16 @@
     font-size: 11px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-elastic);
   }
   .action-pill:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.28);
   }
   .action-pill:active {
-    transform: scale(0.95);
+    transform: scale(0.92);
   }
 
-  /* Scan Progress Bar */
   .scan-progress-wrap {
     max-height: 0;
     opacity: 0;
@@ -531,27 +834,51 @@
     font-family: var(--font-mono);
   }
   .progress-track {
-    height: 6px;
+    height: 7px;
     border-radius: 99px;
     background: rgba(255, 255, 255, 0.1);
     overflow: hidden;
+    padding: 1px;
   }
   .progress-fill {
+    position: relative;
     height: 100%;
     width: 0%;
     border-radius: 99px;
-    background: linear-gradient(90deg, var(--violet), var(--blue), var(--mint));
-    box-shadow: 0 0 14px rgba(121, 199, 255, 0.65);
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--mint), var(--accent-primary));
+    background-size: 200% 100%;
+    box-shadow: 0 0 16px rgba(121, 199, 255, 0.75);
     transition: width 0.22s ease;
+    animation: plasmaFlow 1.6s linear infinite;
+  }
+  .progress-fill::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(30%, -50%);
+    background: #ffffff;
+    box-shadow: 0 0 12px #ffffff, 0 0 20px var(--mint);
+  }
+  @keyframes plasmaFlow {
+    to { background-position: 200% 0%; }
   }
 
-  /* Primary CTA Button */
-  .primary-btn {
+  .cta-row {
     margin-top: 14px;
-    width: 100%;
+    display: flex;
+    gap: 9px;
+    align-items: stretch;
+  }
+  .primary-btn {
+    flex: 1;
+    min-height: 54px;
     border: 1px solid rgba(200, 200, 255, 0.52);
-    border-radius: 21px;
-    padding: 16px 18px;
+    border-radius: 18px;
+    padding: 15px 18px;
     color: #ffffff;
     font-weight: 650;
     font-size: 14px;
@@ -565,13 +892,14 @@
     box-shadow: 0 10px 32px rgba(108, 123, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
     position: relative;
     overflow: hidden;
-    transition: transform 0.2s var(--ease-spring), filter 0.2s ease;
+    transition: transform 0.22s var(--ease-elastic), filter 0.2s ease, opacity 0.2s ease;
   }
-  .primary-btn:hover {
-    filter: brightness(1.06);
+  .primary-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
   }
-  .primary-btn:active {
-    transform: scale(0.985);
+  .primary-btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .primary-btn::after {
     content: "";
@@ -580,17 +908,41 @@
     left: -40%;
     width: 26%;
     height: 250%;
-    background: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.35);
     transform: rotate(25deg);
-    animation: ctaShine 4.8s infinite;
+    animation: ctaShine 4.5s infinite;
     pointer-events: none;
   }
   @keyframes ctaShine {
     0%, 58% { left: -40%; }
     100% { left: 132%; }
   }
+  .stop-btn {
+    position: relative;
+    overflow: hidden;
+    display: none;
+    min-height: 54px;
+    padding: 0 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 123, 155, 0.45);
+    background: rgba(255, 123, 155, 0.16);
+    color: #ffc4d2;
+    font-size: 13px;
+    font-weight: 600;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s var(--ease-elastic);
+  }
+  .stop-btn.visible {
+    display: inline-flex;
+    animation: spatialViewIn 0.25s var(--ease-spring) both;
+  }
+  .stop-btn:active {
+    transform: scale(0.94);
+  }
 
-  /* High-Contrast Status Cards */
   .result-list {
     display: flex;
     flex-direction: column;
@@ -599,26 +951,33 @@
   .result-card {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 18px 16px 18px 18px;
-    border-radius: 24px;
-    min-height: 88px;
+    gap: 12px;
+    padding: 16px 14px 16px 18px;
+    border-radius: 22px;
+    min-height: 84px;
     cursor: pointer;
-    transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease;
-    animation: cardAppear 0.4s var(--ease-spring) both;
+    transition: transform 0.24s var(--ease-elastic), border-color 0.22s ease, box-shadow 0.22s ease;
+    animation: cardSpatialUnfold 0.42s var(--ease-spring) both;
   }
   .result-card:hover {
-    transform: translateY(-1.5px);
+    transform: translateY(-2px) scale(1.01);
   }
   .result-card:active {
-    transform: scale(0.985);
+    transform: scale(0.98);
   }
-  @keyframes cardAppear {
-    from { opacity: 0; transform: translateY(11px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  @keyframes cardSpatialUnfold {
+    from {
+      opacity: 0;
+      transform: perspective(650px) rotateX(-16deg) translateY(14px) scale(0.96);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(650px) rotateX(0deg) translateY(0) scale(1);
+      filter: blur(0);
+    }
   }
 
-  /* READY Status Theme */
   .result-card.is-ready {
     border-color: rgba(109, 242, 192, 0.32);
     background: linear-gradient(125deg, rgba(109, 242, 192, 0.12) 0%, rgba(16, 185, 129, 0.035) 52%, rgba(109, 242, 192, 0.07) 100%);
@@ -627,8 +986,6 @@
     border-color: rgba(109, 242, 192, 0.56);
     box-shadow: var(--glass-rim), 0 14px 34px rgba(16, 185, 129, 0.18);
   }
-
-  /* COOLDOWN Status Theme */
   .result-card.is-cooldown {
     border-color: rgba(255, 198, 109, 0.34);
     background: linear-gradient(125deg, rgba(255, 198, 109, 0.13) 0%, rgba(245, 158, 11, 0.035) 52%, rgba(255, 198, 109, 0.07) 100%);
@@ -637,8 +994,6 @@
     border-color: rgba(255, 198, 109, 0.58);
     box-shadow: var(--glass-rim), 0 14px 34px rgba(245, 158, 11, 0.18);
   }
-
-  /* OTHER Status Theme */
   .result-card.is-other {
     border-color: rgba(255, 123, 155, 0.32);
     background: linear-gradient(125deg, rgba(255, 123, 155, 0.12) 0%, rgba(244, 63, 94, 0.035) 52%, rgba(255, 123, 155, 0.07) 100%);
@@ -648,7 +1003,6 @@
     box-shadow: var(--glass-rim), 0 14px 34px rgba(244, 63, 94, 0.18);
   }
 
-  /* Glowing Vertical Left Indicator Bar */
   .status-spine {
     position: absolute;
     left: 0;
@@ -676,7 +1030,6 @@
     50% { opacity: 0.38; }
   }
 
-  /* Animated Bottom Progress Bar on Cooldown Cards */
   .cooldown-floor-track {
     position: absolute;
     left: 14px;
@@ -704,9 +1057,9 @@
   .iso-badge {
     position: relative;
     z-index: 2;
-    width: 46px;
-    height: 46px;
-    border-radius: 15px;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -731,7 +1084,7 @@
   }
   .result-phone {
     font-family: var(--font-mono);
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 650;
     letter-spacing: -0.25px;
     color: #ffffff;
@@ -742,11 +1095,10 @@
   .result-meta {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 5px;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--muted);
-    margin-top: 6px;
+    margin-top: 5px;
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -759,36 +1111,42 @@
   .result-extra {
     position: relative;
     z-index: 2;
-    margin-top: 5px;
+    margin-top: 4px;
     font-size: 11px;
     color: #8b95b0;
     line-height: 1.35;
     word-break: break-word;
   }
 
-  /* Animated Status Pill Badges */
-  .status-tag {
+  .card-right-cluster {
     position: relative;
     z-index: 2;
-    overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.85px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    min-width: 108px;
-    justify-content: center;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+  }
+
+  .status-tag {
+    position: relative;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    min-width: 94px;
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .status-tag.ready {
     background: linear-gradient(135deg, rgba(109, 242, 192, 0.38), rgba(16, 185, 129, 0.18));
     color: #b8ffe8;
     border: 1px solid rgba(109, 242, 192, 0.7);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(109, 242, 192, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(109, 242, 192, 0.3);
   }
   .status-tag.ready::after {
     content: "";
@@ -797,28 +1155,26 @@
     left: -65%;
     width: 36%;
     height: 200%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
     transform: rotate(22deg);
-    animation: readyShimmer 3.5s infinite;
+    animation: readyShimmer 3.2s infinite;
     pointer-events: none;
   }
   @keyframes readyShimmer {
-    0%, 60% { left: -65%; }
+    0%, 58% { left: -65%; }
     100% { left: 145%; }
   }
-
   .status-tag.cooldown {
     background: linear-gradient(135deg, rgba(255, 198, 109, 0.4), rgba(245, 158, 11, 0.18));
     color: #ffe9c0;
     border: 1px solid rgba(255, 198, 109, 0.72);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 198, 109, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 198, 109, 0.32);
     animation: cooldownGlow 2.2s ease-in-out infinite;
   }
   @keyframes cooldownGlow {
     0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(255, 198, 109, 0.2); }
     50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 4px 22px rgba(255, 198, 109, 0.42); }
   }
-
   .status-tag.other {
     background: linear-gradient(135deg, rgba(255, 123, 155, 0.38), rgba(244, 63, 94, 0.16));
     color: #ffc4d2;
@@ -826,47 +1182,64 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(255, 123, 155, 0.3);
   }
 
-  /* Results Toolbar & Filters */
-  .toolbar-card {
-    border-radius: 22px;
-    padding: 14px;
-    margin-bottom: 12px;
+  .card-copy-btn {
+    position: relative;
+    overflow: hidden;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e4eaff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ease-elastic);
+  }
+  .card-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--accent-primary);
+  }
+  .card-copy-btn:active {
+    transform: scale(0.88);
+  }
+
+  .results-section-head { margin-top: 26px; }
+  .results-toolbar {
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
+    margin: 0 2px 12px;
   }
-  .search-wrap {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: rgba(8, 10, 18, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .search-wrap input {
-    flex: 1;
-    border: 0;
-    outline: 0;
-    background: transparent;
+  .results-search {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 15px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.055);
     color: var(--ink);
-    font: 13px var(--font-sans);
+    font: 12.5px/1.4 var(--font-sans);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
-  .search-wrap input::placeholder {
-    color: #6b7592;
+  .results-search::placeholder { color: #77819d; }
+  .results-search:focus {
+    border-color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.075);
+    box-shadow: 0 0 0 3px var(--accent-glow);
   }
   .filter-pills {
-    position: relative;
-    z-index: 2;
     display: flex;
     gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
+    padding-bottom: 2px;
   }
   .filter-pills::-webkit-scrollbar { display: none; }
   .filter-pill {
+    position: relative;
+    overflow: hidden;
     padding: 7px 11px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -879,12 +1252,13 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: all 0.2s ease;
+    transition: all 0.22s var(--ease-spring);
   }
   .filter-pill.active {
     background: rgba(167, 139, 250, 0.22);
     border-color: rgba(167, 139, 250, 0.5);
     color: #ffffff;
+    transform: translateY(-1px);
   }
   .filter-pill[data-filter="READY"].active {
     background: rgba(109, 242, 192, 0.22);
@@ -906,41 +1280,42 @@
     font-size: 10px;
     opacity: 0.9;
   }
-  .export-row {
-    position: relative;
-    z-index: 2;
+  .quick-export-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
   }
   .secondary-btn {
-    padding: 10px 12px;
-    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    padding: 9px 10px;
+    border-radius: 13px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.065);
     color: #eef2ff;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 550;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 5px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.2s var(--ease-elastic), border-color 0.2s ease;
   }
   .secondary-btn:hover {
-    background: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
   }
   .secondary-btn:active {
-    transform: scale(0.97);
+    transform: scale(0.95);
   }
 
-  /* History Cards */
   .history-card {
     border-radius: 22px;
     padding: 15px 16px;
     margin-bottom: 10px;
-    animation: cardAppear 0.38s var(--ease-spring) both;
+    animation: cardSpatialUnfold 0.4s var(--ease-spring) both;
   }
   .history-top {
     position: relative;
@@ -980,6 +1355,33 @@
   .mini-badge.mint { background: rgba(109, 242, 192, 0.14); color: var(--mint); border: 1px solid rgba(109, 242, 192, 0.28); }
   .mini-badge.amber { background: rgba(255, 198, 109, 0.14); color: var(--amber); border: 1px solid rgba(255, 198, 109, 0.28); }
   .mini-badge.rose { background: rgba(255, 123, 155, 0.14); color: var(--rose); border: 1px solid rgba(255, 123, 155, 0.28); }
+  .history-numbers {
+    position: relative;
+    z-index: 2;
+    margin: 10px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .history-num-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e8ecff;
+    font: 12px var(--font-mono);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+  }
+  .history-num-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(167, 139, 250, 0.35);
+    transform: translateX(2px);
+  }
   .history-actions {
     position: relative;
     z-index: 2;
@@ -990,7 +1392,7 @@
     flex: 1;
   }
   .del-btn {
-    width: 38px;
+    width: 40px;
     border-radius: 13px;
     border: 1px solid rgba(255, 123, 155, 0.26);
     background: rgba(255, 123, 155, 0.1);
@@ -998,12 +1400,99 @@
     display: grid;
     place-items: center;
     cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s var(--ease-elastic);
+  }
+  .del-btn:hover {
+    background: rgba(255, 123, 155, 0.22);
+    transform: scale(1.05);
   }
 
-  /* Settings */
+  .profile-guest-card {
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .profile-avatar-ring {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, #8173f8, #69baff);
+    box-shadow: 0 10px 28px rgba(129, 115, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    animation: heroCoreLevitate 4.5s ease-in-out infinite;
+  }
+  .google-login-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: 50px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: var(--glass-rim), 0 10px 26px rgba(0, 0, 0, 0.3);
+    transition: transform 0.22s var(--ease-elastic), background 0.2s ease, border-color 0.2s ease;
+  }
+  .google-login-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+    border-color: rgba(167, 139, 250, 0.55);
+  }
+  .google-login-btn:active {
+    transform: scale(0.97);
+  }
+
+  .theme-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .theme-chip {
+    padding: 11px 6px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: all 0.24s var(--ease-elastic);
+  }
+  .theme-chip.active {
+    border-color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+    box-shadow: 0 6px 20px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+  .theme-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
   .settings-group {
-    border-radius: 23px;
+    border-radius: 22px;
     padding: 4px 16px;
+    margin-bottom: 14px;
   }
   .setting-row {
     position: relative;
@@ -1012,7 +1501,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    padding: 15px 0;
+    padding: 14px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .setting-row:last-child {
@@ -1020,12 +1509,12 @@
   }
   .setting-text h4 {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
   }
   .setting-text p {
     margin: 3px 0 0;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
     line-height: 1.38;
   }
@@ -1058,17 +1547,16 @@
     border-radius: 50%;
     background: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    transition: transform 0.28s var(--ease-spring);
+    transition: transform 0.32s var(--ease-elastic);
   }
   .liquid-switch input:checked + .switch-track {
-    background: linear-gradient(120deg, var(--violet), var(--blue));
+    background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary));
     border-color: rgba(255, 255, 255, 0.45);
   }
   .liquid-switch input:checked + .switch-track .switch-thumb {
     transform: translateX(19px);
   }
 
-  /* Empty State */
   .empty-state {
     border-radius: 22px;
     padding: 28px 20px;
@@ -1078,37 +1566,9 @@
   }
   .empty-icon {
     margin-bottom: 8px;
+    animation: heroCoreLevitate 4s ease-in-out infinite;
   }
 
-  /* Live results workspace */
-  .results-section-head { margin-top: 26px; }
-  .results-toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 0 2px 12px;
-  }
-  .results-search {
-    width: 100%;
-    min-height: 44px;
-    padding: 11px 14px;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 15px;
-    outline: none;
-    background: rgba(255,255,255,.055);
-    color: var(--ink);
-    font: 12px/1.4 var(--font-sans);
-    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
-  }
-  .results-search::placeholder { color: #77819d; }
-  .results-search:focus {
-    border-color: rgba(167,139,250,.58);
-    background: rgba(255,255,255,.075);
-    box-shadow: 0 0 0 3px rgba(167,139,250,.1);
-  }
-  .results-toolbar .filter-pills { padding-bottom: 2px; }
-
-  /* Floating Glass Navigation Dock */
   .nav-dock {
     position: fixed;
     z-index: 20;
@@ -1118,10 +1578,10 @@
     width: min(444px, calc(100% - 28px));
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding: 7px;
+    padding: 7px 7px max(7px, env(safe-area-inset-bottom));
     border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 25px;
-    background: rgba(20, 23, 38, 0.82);
+    background: rgba(18, 21, 36, 0.86);
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 44px rgba(0, 0, 0, 0.55);
@@ -1129,14 +1589,14 @@
   .nav-pill-bg {
     position: absolute;
     top: 7px;
-    bottom: 7px;
+    bottom: max(7px, env(safe-area-inset-bottom));
     left: 7px;
-    width: calc((100% - 14px) / 4);
+    width: calc((100% - 14px) / 3);
     border-radius: 18px;
-    background: linear-gradient(145deg, rgba(167, 139, 250, 0.26), rgba(121, 199, 255, 0.14));
-    border: 1px solid rgba(199, 186, 255, 0.35);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    transition: transform 0.34s var(--ease-spring);
+    background: linear-gradient(145deg, rgba(167, 139, 250, 0.28), rgba(121, 199, 255, 0.16));
+    border: 1px solid rgba(199, 186, 255, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 16px var(--accent-glow);
+    transition: transform 0.38s var(--ease-elastic);
     pointer-events: none;
   }
   .nav-btn {
@@ -1152,24 +1612,45 @@
     gap: 4px;
     justify-items: center;
     cursor: pointer;
-    transition: color 0.25s ease;
+    transition: color 0.25s ease, transform 0.24s var(--ease-elastic);
+  }
+  .nav-btn:active {
+    transform: scale(0.9);
   }
   .nav-btn b {
     display: grid;
     place-items: center;
     height: 20px;
-    transition: transform 0.25s var(--ease-spring), filter 0.25s ease;
+    transition: transform 0.3s var(--ease-elastic), filter 0.25s ease;
   }
   .nav-btn.active {
-    color: #e4dcff;
+    color: #eef2ff;
     font-weight: 600;
   }
   .nav-btn.active b {
-    transform: translateY(-1px);
-    filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.75));
+    transform: translateY(-2px) scale(1.08);
+    filter: drop-shadow(0 0 10px var(--accent-glow));
+  }
+  .nav-badge {
+    position: absolute;
+    top: 4px;
+    right: 26%;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--accent-primary);
+    color: #070914;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    display: none;
+    place-items: center;
+  }
+  .nav-badge.show {
+    display: grid;
   }
 
-  /* Quick Command Bottom Sheet Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -1190,12 +1671,12 @@
   .bottom-sheet {
     width: min(480px, 100%);
     border-radius: 28px 28px 0 0;
-    padding: 12px 18px 28px;
+    padding: 12px 18px calc(28px + env(safe-area-inset-bottom));
     border-top: 1px solid rgba(255, 255, 255, 0.26);
     background: linear-gradient(160deg, rgba(28, 32, 52, 0.96), rgba(14, 17, 29, 0.98));
     box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6);
     transform: translateY(100%);
-    transition: transform 0.34s var(--ease-spring);
+    transition: transform 0.36s var(--ease-spring);
   }
   .modal-backdrop.open .bottom-sheet {
     transform: translateY(0);
@@ -1237,6 +1718,8 @@
     gap: 8px;
   }
   .cmd-item {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     text-align: left;
     padding: 12px 13px;
@@ -1248,11 +1731,12 @@
     align-items: center;
     gap: 12px;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-elastic);
   }
   .cmd-item:hover {
     background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(167, 139, 250, 0.4);
+    border-color: rgba(167, 139, 250, 0.45);
+    transform: translateX(3px);
   }
   .cmd-icon {
     width: 36px;
@@ -1277,252 +1761,176 @@
     margin-top: 1px;
   }
 
-  /* Custom Glass Toast */
+  .detail-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(4, 6, 14, 0.72);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .detail-sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .detail-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 81;
+    width: min(480px, 100%);
+    max-height: 88dvh;
+    overflow: auto;
+    border-radius: 28px 28px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: none;
+    background: linear-gradient(180deg, rgba(28, 32, 52, 0.97), rgba(10, 12, 22, 0.98));
+    backdrop-filter: blur(28px);
+    padding: 12px 18px calc(32px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 110%);
+    transition: transform 0.38s var(--ease-spring);
+  }
+  .detail-sheet.open {
+    transform: translate(-50%, 0);
+  }
+  .detail-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 4px auto 16px;
+  }
+  .detail-phone {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0 0 8px;
+  }
+  .detail-status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .detail-cell {
+    border-radius: 18px;
+    padding: 13px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .detail-cell small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .detail-cell b {
+    font-size: 13.5px;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .detail-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .detail-actions button {
+    flex: 1;
+    min-width: 110px;
+    padding: 13px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8ecff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .detail-actions button.primary {
+    background: linear-gradient(110deg, #8173f8, #536ff2 55%, #69baff);
+    border-color: rgba(200, 200, 255, 0.4);
+    color: #ffffff;
+  }
+
   .toast {
     position: fixed;
-    z-index: 60;
-    top: auto;
-    bottom: calc(100px + env(safe-area-inset-bottom));
+    z-index: 95;
+    bottom: calc(96px + env(safe-area-inset-bottom));
     left: 50%;
-    transform: translate(-50%, 18px);
+    transform: translate(-50%, 18px) scale(0.95);
     opacity: 0;
     pointer-events: none;
     padding: 10px 16px;
     border-radius: 16px;
-    background: rgba(30, 35, 58, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(28, 33, 56, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     backdrop-filter: blur(22px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     font-size: 12px;
     font-weight: 500;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     max-width: calc(100% - 32px);
-    transition: opacity 0.28s ease, transform 0.3s var(--ease-spring);
+    transition: opacity 0.28s ease, transform 0.34s var(--ease-elastic);
   }
   .toast.show {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, 0) scale(1);
   }
   .toast-glyph {
     display: grid;
     place-items: center;
   }
 
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid rgba(121, 199, 255, 0.7);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 360px) {
+    .app { padding-left: 12px; padding-right: 12px; }
+    .hero { padding: 20px 16px; min-height: 196px; }
+    .hero-content { max-width: 66%; }
+    .hero-gyro { right: 8px; width: 106px; height: 106px; }
+    .hero h2 { font-size: 23px; }
+    .stat-card { padding: 12px 10px 14px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+    #fxCanvas { display: none; }
   }
-
-  .detail-sheet-backdrop {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(4, 6, 14, 0.72);
-    backdrop-filter: blur(10px);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.28s ease;
-  }
-  .detail-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-  .detail-sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 81;
-    max-height: 88dvh; overflow: auto;
-    border-radius: 28px 28px 0 0;
-    border: 1px solid rgba(255,255,255,0.18);
-    border-bottom: none;
-    background: linear-gradient(180deg, rgba(28,32,52,0.97), rgba(10,12,22,0.98));
-    backdrop-filter: blur(28px);
-    padding: 12px 18px 36px;
-    transform: translateY(110%);
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .detail-sheet.open { transform: translateY(0); }
-  .detail-handle {
-    width: 42px; height: 4px; border-radius: 99px;
-    background: rgba(255,255,255,0.22);
-    margin: 4px auto 16px;
-  }
-  .detail-phone {
-    font-family: var(--font-mono);
-    font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
-    margin: 0 0 6px;
-  }
-  .detail-status-row {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
-  }
-  .detail-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
-  }
-  .detail-cell {
-    border-radius: 18px; padding: 14px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.04);
-  }
-  .detail-cell small {
-    display: block; color: var(--muted); font-size: 10px;
-    letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px;
-  }
-  .detail-cell b { font-size: 14px; font-weight: 600; word-break: break-word; }
-  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .detail-actions button {
-    flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(255,255,255,0.06); color: #e8ecff;
-    font-size: 12px; font-weight: 600;
-  }
-  .detail-actions button.primary {
-    background: linear-gradient(110deg, #8173f8, #536ff2 55%, #69baff);
-    border-color: rgba(200,200,255,0.4);
-  }
-
-
-  .orbit-wrap {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 92px;
-    height: 92px;
-  }
-  .orbit-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid rgba(121, 199, 255, 0.28);
-    box-shadow: 0 0 28px rgba(109, 242, 192, 0.18), inset 0 0 22px rgba(129, 115, 248, 0.14);
-    animation: heroBreath 4.5s ease-in-out infinite;
-  }
-  .orbit-ring::before {
-    content: "";
-    position: absolute;
-    inset: 12px;
-    border-radius: 50%;
-    border: 1px solid rgba(167, 139, 250, 0.4);
-    animation: heroBreath 4.5s ease-in-out infinite reverse;
-  }
-  .orbit-ring::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(109,242,192,0.6) 50deg, transparent 90deg, rgba(121,199,255,0.45) 210deg, transparent 270deg);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-    animation: heroSweep 7s linear infinite;
-  }
-  .orbit-core {
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 46px; height: 46px;
-    border-radius: 16px;
-    display: grid; place-items: center;
-    background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(129,115,248,0.28));
-    border: 1px solid rgba(255,255,255,0.3);
-    box-shadow: 0 10px 30px rgba(83, 111, 242, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
-    animation: heroCoreFloat 3.2s ease-in-out infinite;
-  }
-  @keyframes heroSweep { to { transform: rotate(360deg); } }
-  @keyframes heroBreath {
-    0%, 100% { transform: scale(1); opacity: 0.88; }
-    50% { transform: scale(1.07); opacity: 1; }
-  }
-  @keyframes heroCoreFloat {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); }
-    50% { transform: translate(-50%, calc(-50% - 4px)) scale(1.05); }
-  }
-
- 
-  /* ── MetaDetect UI polish + Hero Radar v3 (visual-only layer) ── */
-  :root {
-    --surface-border: rgba(191, 205, 255, .14);
-    --surface-fill: rgba(16, 22, 42, .58);
-    --space-section: 24px;
-  }
-  body { background-color:#070914; background-image:
-    radial-gradient(ellipse at 12% -5%, rgba(80,102,190,.23), transparent 42%),
-    radial-gradient(ellipse at 100% 58%, rgba(112,61,166,.17), transparent 38%),
-    linear-gradient(180deg,#080a14 0%,#070914 72%,#090b18 100%); }
-  .app { padding: max(18px, env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
-  .topbar { margin: 3px 2px 20px; }
-  .brand h1 { letter-spacing:-.65px; }
-  .view { animation-duration:.28s; }
-  .section-head { margin-top:var(--space-section); margin-bottom:12px; }
-  .section-head h3 { font-size:14.5px; letter-spacing:-.35px; }
-  .glass-card { border-color:var(--surface-border); background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(18,24,45,.48) 55%,rgba(255,255,255,.025)); }
-  .hero { min-height:194px; padding:23px 20px; border-radius:30px; isolation:isolate; background:
-    linear-gradient(120deg,rgba(21,30,61,.88),rgba(16,19,39,.7) 58%,rgba(38,27,68,.58)),
-    radial-gradient(circle at 88% 18%,rgba(116,144,255,.24),transparent 46%); }
-  .hero-content { position:relative; z-index:4; max-width:65%; }
-  .hero h2 { font-size:clamp(25px,6.5vw,30px); letter-spacing:-1.25px; margin:13px 0 10px; text-wrap:balance; }
-  .hero-title-accent { background:linear-gradient(95deg,#f5f7ff 8%,#b7d8ff 48%,#c9b7ff 95%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .hero p { font-size:12px; line-height:1.6; max-width:215px; color:#aab6d5; }
-  .hero-footnote { display:flex; align-items:center; gap:7px; margin-top:17px; font:9px/1.2 var(--font-mono); letter-spacing:1px; color:#8392bd; white-space:nowrap; }
-  .hero-live-mark { width:5px;height:5px;border-radius:50%;background:#6df2c0;box-shadow:0 0 9px #6df2c0;animation:heroLivePulse 1.8s ease-in-out infinite; }
-  .hero-version { padding:3px 5px;border:1px solid rgba(121,199,255,.22);border-radius:5px;color:#9bcfff;background:rgba(121,199,255,.07); }
-  .hero-grid-glow { position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.19;background-image:linear-gradient(rgba(132,160,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(132,160,255,.13) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(100deg,transparent 12%,#000 100%); }
-  .hero-scanline { position:absolute;inset:-45% 0 auto;height:45%;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(116,190,255,.09),transparent);animation:heroScanSweep 6s ease-in-out infinite; }
-  .hero-radar { right:15px;top:43px;width:122px;height:122px;overflow:visible; }
-  .radar-halo { position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(107,147,255,.2),rgba(101,128,255,.04) 55%,transparent 72%);filter:blur(5px);animation:radarHaloPulse 3.6s ease-in-out infinite; }
-  .orbit-ring { border-color:rgba(142,183,255,.3);box-shadow:inset 0 0 12px rgba(109,153,255,.035); }
-  .orbit-ring-one { inset:0;animation:radarOrbit 18s linear infinite; }
-  .orbit-ring-two { inset:12px;border-color:rgba(163,142,255,.4);transform:rotate(60deg) scaleX(1.38);animation:radarOrbitReverse 23s linear infinite; }
-  .orbit-ring-three { inset:24px;border-color:rgba(109,242,192,.3);transform:rotate(-42deg) scaleX(1.52);animation:radarOrbit 12s linear infinite; }
-  .radar-sweep { position:absolute;inset:3px;border-radius:50%;overflow:hidden;background:conic-gradient(from 0deg,transparent 0deg,rgba(109,242,192,.02) 265deg,rgba(109,242,192,.28) 320deg,transparent 355deg);animation:radarSweepSpin 4.2s linear infinite;mask-image:radial-gradient(circle,#000 0%,#000 62%,transparent 72%); }
-  .radar-cross { position:absolute;left:50%;top:50%;background:rgba(135,170,255,.14);transform:translate(-50%,-50%); }
-  .radar-cross-x { width:100%;height:1px; }.radar-cross-y { height:100%;width:1px; }
-  .radar-node { position:absolute;width:5px;height:5px;border-radius:50%;background:#a5e8ff;box-shadow:0 0 10px #79c7ff;z-index:3; }
-  .radar-node-a { top:12%;right:18%;animation:radarNodeBlink 2.1s ease-in-out infinite; }
-  .radar-node-b { bottom:18%;left:12%;background:#6df2c0;box-shadow:0 0 10px #6df2c0;animation:radarNodeBlink 2.8s ease-in-out infinite .7s; }
-  .radar-node-c { top:50%;right:3%;width:3px;height:3px;animation:radarNodeBlink 1.7s ease-in-out infinite 1.1s; }
-  .radar-orbit-dot { position:absolute;top:4px;left:50%;width:6px;height:6px;border-radius:50%;background:#d6e8ff;box-shadow:0 0 12px #79c7ff;transform-origin:0 57px;animation:radarOrbit 5s linear infinite; }
-  .orbit-core { position:relative;z-index:4;width:42px;height:42px;border-radius:14px;box-shadow:0 0 35px rgba(121,199,255,.34),inset 0 1px 0 rgba(255,255,255,.4);animation:heroCoreFloat 4.5s ease-in-out infinite; }
-  .hero.scanning .radar-sweep { animation-duration:1.2s;opacity:1; }
-  .hero.scanning .radar-node { animation-duration:.55s; }
-  .hero.scanning .hero-scanline { animation-duration:1.8s; }
-  .stats-grid { gap:8px; }
-  .stat-card { border-radius:22px;padding:14px 12px 16px; }
-  .stat-card strong { font-size:clamp(22px,6vw,26px); }
-  .input-box,.result-card,.history-card,.profile-card { border-radius:22px; }
-  .primary-btn { border-radius:18px;min-height:54px; }
-  .nav-dock { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
-  .nav-btn { transition:color .2s ease,transform .22s var(--ease-spring),background .2s ease; }
-  .nav-btn:active { transform:scale(.92); }
-  button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid rgba(121,199,255,.7);outline-offset:3px; }
-  @keyframes heroScanSweep { 0%,100% { transform:translateY(-15%);opacity:0; } 28%,65% { opacity:1; } 75% { transform:translateY(270%);opacity:0; } }
-  @keyframes radarOrbit { to { transform:rotate(360deg); } }
-  @keyframes radarOrbitReverse { to { transform:rotate(-360deg) scaleX(1.38); } }
-  @keyframes radarSweepSpin { to { transform:rotate(360deg); } }
-  @keyframes radarHaloPulse { 0%,100% { transform:scale(.9);opacity:.55; } 50% { transform:scale(1.12);opacity:1; } }
-  @keyframes radarNodeBlink { 0%,100% { opacity:.35;transform:scale(.8); } 50% { opacity:1;transform:scale(1.45); } }
-  @keyframes heroCoreFloat { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-4px) rotate(3deg); } }
-  @keyframes heroLivePulse { 0%,100% { opacity:1; } 50% { opacity:.38; } }
-  @media (max-width:360px) {
-    .app { padding-left:12px;padding-right:12px; }
-    .hero { padding:20px 16px;min-height:188px; }
-    .hero-content { max-width:68%; }
-    .hero-radar { right:8px;width:108px;height:108px; }
-    .hero h2 { font-size:24px; }
-    .hero-footnote { font-size:8px;letter-spacing:.7px; }
-    .stat-card { padding:12px 10px 14px; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important; }
-  }
-
 </style>
 </head>
-<body>
-  <!-- Ambient Liquid Gradient Orbs -->
+<body data-theme="prism">
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
   <div class="ambient" aria-hidden="true">
     <div class="orb a"></div>
     <div class="orb b"></div>
     <div class="orb c"></div>
   </div>
 
-  <!-- Main Application Shell -->
   <main class="app">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <div class="logo-box" aria-hidden="true">
@@ -1540,24 +1948,30 @@
           </svg>
         </div>
         <div>
-          <h1>MetaDetect</h1>
-          <small>WhatsApp number engine</small>
+          <div class="brand-row">
+            <h1>MetaDetect</h1>
+            <span class="build-pill">V2.6</span>
+          </div>
+          <small>Spatial kinetic engine</small>
         </div>
       </div>
-      <button type="button" class="cmd-btn" id="openCmdBtn" aria-label="Quick Command" title="Quick Command (Ctrl+K)">
-        <svg class="svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.65" fill="rgba(255,255,255,0.08)"/>
-          <rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="#A78BFA" stroke-width="1.65" fill="rgba(167,139,250,0.18)"/>
-          <rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="#79C7FF" stroke-width="1.65" fill="rgba(121,199,255,0.16)"/>
-          <path d="M13.5 17H20.5M17 13.5V20.5" stroke="#6DF2C0" stroke-width="1.65" stroke-linecap="round"/>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="cmd-btn" id="cycleThemeBtn" aria-label="Ganti Tema Warna" title="Ganti Tema Liquid Glass">
+          <span class="theme-orb-dot"></span>
+        </button>
+        <button type="button" class="cmd-btn" id="openCmdBtn" aria-label="Quick Command" title="Quick Command (Ctrl+K)">
+          <svg class="svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.65" fill="rgba(255,255,255,0.08)"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="#A78BFA" stroke-width="1.65" fill="rgba(167,139,250,0.18)"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="#79C7FF" stroke-width="1.65" fill="rgba(121,199,255,0.16)"/>
+            <path d="M13.5 17H20.5M17 13.5V20.5" stroke="#6DF2C0" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- VIEW 1: SCAN WORKSPACE -->
     <section class="view active" id="view-scan" aria-label="Scan Workspace">
-      <!-- Hero Glass Card / Animated Holographic Radar -->
-      <div class="hero glass-card" id="heroCard">
+      <div class="hero glass-card tilt-surface" id="heroCard">
         <div class="hero-glow"></div>
         <div class="hero-grid-glow" aria-hidden="true"></div>
         <div class="hero-scanline" aria-hidden="true"></div>
@@ -1568,37 +1982,43 @@
           </div>
           <h2>Deteksi cerdas<br><span class="hero-title-accent">nomor WhatsApp.</span></h2>
           <p>Pemindaian real-time · status Ready, Cooldown, dan detail akun.</p>
-          <div class="hero-footnote"><span class="hero-live-mark"></span> INTELLIGENCE SCANNER <span class="hero-version">V2</span></div>
         </div>
-        <div class="orbit-wrap hero-radar" aria-hidden="true">
-          <div class="radar-halo"></div>
-          <div class="orbit-ring orbit-ring-one"></div>
-          <div class="orbit-ring orbit-ring-two"></div>
-          <div class="orbit-ring orbit-ring-three"></div>
-          <div class="radar-sweep"></div>
-          <div class="radar-cross radar-cross-x"></div>
-          <div class="radar-cross radar-cross-y"></div>
-          <span class="radar-node radar-node-a"></span>
-          <span class="radar-node radar-node-b"></span>
-          <span class="radar-node radar-node-c"></span>
+
+        <div class="hero-gyro" aria-hidden="true">
+          <div class="gyro-halo"></div>
+          <div class="gyro-shockwave"></div>
+          <div class="gyro-shockwave delay"></div>
+          <svg class="gyro-dial-svg" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="55" stroke="rgba(167,139,250,0.34)" stroke-width="1.2" stroke-dasharray="2 6"/>
+            <circle cx="60" cy="60" r="47" stroke="rgba(121,199,255,0.28)" stroke-width="1" stroke-dasharray="14 8 3 8"/>
+          </svg>
+          <div class="gimbal-ring gimbal-one"><span class="gimbal-sat"></span></div>
+          <div class="gimbal-ring gimbal-two"><span class="gimbal-sat"></span></div>
+          <div class="gimbal-ring gimbal-three"></div>
           <div class="orbit-core">
             <svg class="svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <polygon points="12,2.4 20.6,12 12,21.6 3.4,12" stroke="#FFFFFF" stroke-width="1.65" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
-              <polygon points="12,6.8 16.6,12 12,17.2 7.4,12" stroke="#79C7FF" stroke-width="1.65" stroke-linejoin="round" fill="rgba(121,199,255,0.2)"/>
-              <circle cx="12" cy="12" r="1.7" fill="#6DF2C0"/>
+              <polygon points="12,2.4 20.6,12 12,21.6 3.4,12" stroke="#FFFFFF" stroke-width="1.65" stroke-linejoin="round" fill="rgba(255,255,255,0.14)"/>
+              <polygon points="12,6.8 16.6,12 12,17.2 7.4,12" stroke="#79C7FF" stroke-width="1.65" stroke-linejoin="round" fill="rgba(121,199,255,0.24)"/>
+              <circle cx="12" cy="12" r="1.8" fill="#6DF2C0"/>
             </svg>
           </div>
-          <div class="radar-orbit-dot"></div>
+        </div>
+
+        <div class="hero-telemetry">
+          <div class="telemetry-chips">
+            <span class="t-chip"><span class="hero-live-mark"></span><span id="telemetryTime">0.0s</span></span>
+            <span class="t-chip" id="telemetryRate">RATE: —</span>
+            <span class="t-chip" id="telemetryReadyPct">READY: 0%</span>
+          </div>
         </div>
       </div>
 
-      <!-- Overview Stat Cards -->
       <div class="section-head">
         <h3>Ringkasan sesi</h3>
         <span class="micro-label" id="sessionLabel">SESSION · LIVE</span>
       </div>
       <div class="stats-grid">
-        <div class="stat-card glass-card ready">
+        <div class="stat-card glass-card tilt-surface ready">
           <div class="stat-top">
             <i class="stat-bar"></i>
             <span class="stat-emblem" aria-hidden="true">
@@ -1613,7 +2033,7 @@
           <strong id="statReady">0</strong>
         </div>
 
-        <div class="stat-card glass-card cooldown">
+        <div class="stat-card glass-card tilt-surface cooldown">
           <div class="stat-top">
             <i class="stat-bar"></i>
             <span class="stat-emblem" aria-hidden="true">
@@ -1628,7 +2048,7 @@
           <strong id="statCooldown">0</strong>
         </div>
 
-        <div class="stat-card glass-card other">
+        <div class="stat-card glass-card tilt-surface other">
           <div class="stat-top">
             <i class="stat-bar"></i>
             <span class="stat-emblem" aria-hidden="true">
@@ -1643,17 +2063,31 @@
         </div>
       </div>
 
-      <!-- Scan Workspace Input -->
       <div class="section-head">
         <h3>Scan workspace</h3>
-        <span class="micro-label" id="lineCounter">0 LINES</span>
+        <span class="micro-label" id="lineCounter">0 VALID LINES</span>
       </div>
-      <div class="input-box glass-card">
+      <div class="input-box glass-card" id="workspaceBox">
+        <div class="workspace-laser" aria-hidden="true"></div>
+        <input type="file" id="importFileInput" accept=".txt,.csv,text/plain" hidden>
         <textarea id="numbers" spellcheck="false" placeholder="Tempel daftar nomor telepon di sini…&#10;Satu nomor per baris (contoh: +62 812-3456-7890)"></textarea>
         <div class="input-footer">
-          <span class="input-hint">MULTI-LINE INPUT</span>
+          <span class="input-hint" id="dupeHint">MULTI-LINE INPUT</span>
           <div class="pill-actions">
-            <button type="button" class="action-pill" id="pasteBtn">
+            <button type="button" class="action-pill ripple-target" id="importTxtBtn" title="Impor daftar nomor dari file .txt">
+              <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V5M12 5L8 9M12 5L16 9" stroke="#6DF2C0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 15V18.5C4.5 19.33 5.17 20 6 20H18C18.83 20 19.5 19.33 19.5 18.5V15" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              </svg>
+              <span>.txt</span>
+            </button>
+            <button type="button" class="action-pill ripple-target" id="dedupeBtn" title="Hapus baris kosong & nomor duplikat">
+              <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7H20M7 12H17M10 17H14" stroke="#A78BFA" stroke-width="1.75" stroke-linecap="round"/>
+              </svg>
+              <span>Rapikan</span>
+            </button>
+            <button type="button" class="action-pill ripple-target" id="pasteBtn">
               <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <rect x="7" y="5.5" width="12" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.65" fill="rgba(255,255,255,0.06)"/>
                 <path d="M5 15.5V4.8C5 3.8 5.8 3 6.8 3H15" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1661,7 +2095,7 @@
               </svg>
               <span>Paste</span>
             </button>
-            <button type="button" class="action-pill" id="clearBtn">
+            <button type="button" class="action-pill ripple-target" id="clearBtn">
               <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <path d="M5 7H19M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7M7.2 7L8 19.2C8.05 19.93 8.66 20.5 9.4 20.5H14.6C15.34 20.5 15.95 19.93 16 19.2L16.8 7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -1671,7 +2105,6 @@
         </div>
       </div>
 
-      <!-- Animated Scan Progress -->
       <div class="scan-progress-wrap" id="scanProgressWrap">
         <div class="progress-meta">
           <span id="progressLabel">Memeriksa nomor…</span>
@@ -1682,20 +2115,26 @@
         </div>
       </div>
 
-      <!-- Primary CTA -->
-      <button type="button" class="primary-btn" id="startScanBtn">
-        <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65" stroke-dasharray="4 3"/>
-          <circle cx="12" cy="12" r="4.2" stroke="#FFFFFF" stroke-width="1.65" fill="rgba(255,255,255,0.2)"/>
-          <circle cx="12" cy="12" r="1.5" fill="#6DF2C0"/>
-        </svg>
-        <span id="startScanLabel">Mulai Pemindaian</span>
-        <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none">
-          <path d="M6.5 17.5L17.5 6.5M17.5 6.5H8.5M17.5 6.5V15.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+      <div class="cta-row">
+        <button type="button" class="primary-btn ripple-target" id="startScanBtn">
+          <svg class="svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65" stroke-dasharray="4 3"/>
+            <circle cx="12" cy="12" r="4.2" stroke="#FFFFFF" stroke-width="1.65" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="12" cy="12" r="1.5" fill="#6DF2C0"/>
+          </svg>
+          <span id="startScanLabel">Mulai Pemindaian</span>
+          <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M6.5 17.5L17.5 6.5M17.5 6.5H8.5M17.5 6.5V15.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="stop-btn ripple-target" id="stopScanBtn" aria-label="Hentikan pemindaian">
+          <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>
+          </svg>
+          <span>Stop</span>
+        </button>
+      </div>
 
-      <!-- Live scan results -->
       <div class="section-head results-section-head">
         <h3>Hasil pemindaian</h3>
         <span class="micro-label" id="resultsTotalLabel">0 RECORDS</span>
@@ -1710,10 +2149,31 @@
           aria-label="Cari hasil pemindaian"
         />
         <div class="filter-pills" id="filterPills" role="group" aria-label="Filter hasil pemindaian">
-          <button type="button" class="filter-pill active" data-filter="ALL">Semua <b id="cntAll">0</b></button>
-          <button type="button" class="filter-pill" data-filter="READY">Ready <b id="cntReady">0</b></button>
-          <button type="button" class="filter-pill" data-filter="COOLDOWN">Cooldown <b id="cntCooldown">0</b></button>
-          <button type="button" class="filter-pill" data-filter="OTHER">Lainnya <b id="cntOther">0</b></button>
+          <button type="button" class="filter-pill ripple-target active" data-filter="ALL">Semua <b id="cntAll">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="READY">Ready <b id="cntReady">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="COOLDOWN">Cooldown <b id="cntCooldown">0</b></button>
+          <button type="button" class="filter-pill ripple-target" data-filter="OTHER">Lainnya <b id="cntOther">0</b></button>
+        </div>
+        <div class="quick-export-row">
+          <button type="button" class="secondary-btn ripple-target" id="copyReadyBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M5.5 12.5L9.8 16.8L18.8 7.5" stroke="#6DF2C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Salin Ready</span>
+          </button>
+          <button type="button" class="secondary-btn ripple-target" id="requeueCooldownBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 12A7.5 7.5 0 1 1 6.8 17.4M4.5 8V12.2H8.7" stroke="#FFC66D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Muat CD</span>
+          </button>
+          <button type="button" class="secondary-btn ripple-target" id="exportTxtBtn">
+            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M12 15V4M12 4L8.2 7.8M12 4L15.8 7.8" stroke="#79C7FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4.5 14.5V18C4.5 19.1 5.4 20 6.5 20H17.5C18.6 20 19.5 19.1 19.5 18V14.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            </svg>
+            <span>Export .txt</span>
+          </button>
         </div>
       </div>
       <div id="scanResultsList" class="result-list" aria-live="polite" aria-relevant="additions">
@@ -1724,80 +2184,204 @@
       </div>
     </section>
 
-    <!-- VIEW 2: RESULTS -->
-    
-
-    <!-- VIEW 3: HISTORY -->
     <section class="view" id="view-history" aria-label="History">
       <div class="section-head" style="margin-top: 4px;">
         <h3>Scan sessions</h3>
-        <button type="button" class="action-pill" id="clearHistoryBtn">
+        <button type="button" class="action-pill ripple-target" id="clearHistoryBtn">
           <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none">
             <path d="M5 7H19M9.5 7V4.8C9.5 4.36 9.86 4 10.3 4H13.7C14.14 4 14.5 4.36 14.5 4.8V7M7.2 7L8 19.2C8.05 19.93 8.66 20.5 9.4 20.5H14.6C15.34 20.5 15.95 19.93 16 19.2L16.8 7" stroke="#FF7B9B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span>Clear History</span>
         </button>
       </div>
+      <input
+        type="search"
+        id="historySearchInput"
+        class="results-search"
+        style="margin-bottom: 12px;"
+        placeholder="Cari sesi atau nomor di riwayat…"
+        autocomplete="off"
+      />
       <div id="historyList"></div>
     </section>
 
-    <!-- VIEW 4: SETTINGS -->
     <section class="view" id="view-profile" aria-label="Profile">
-      <div class="section-head" style="margin-top:4px">
-        <h3>Profil & Keamanan</h3>
+      <div class="section-head" style="margin-top: 4px;">
+        <h3>Profil &amp; Keamanan</h3>
         <span class="micro-label">AKUN</span>
       </div>
-      <div class="glass-card" id="profileGuest" style="padding:22px;text-align:center;margin-bottom:14px">
-        <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#8173f8,#69baff);display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff">G</div>
-        <h3 style="margin:0 0 6px;font-size:18px">Masuk ke MetaDetect</h3>
-        <p style="color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5">Login Google untuk sinkronisasi, proteksi sesi, dan fitur keamanan akun.</p>
-        <button type="button" id="btnGoogleLogin" class="scan-btn" style="width:100%;justify-content:center" style="display:flex;align-items:center;justify-content:center;gap:10px">
-          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.3 4.1-4.1 5.5l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.5-.4-3.5z"/></svg>
-          Masuk dengan Google</button>
+
+      <div class="glass-card profile-guest-card" id="profileGuest">
+        <div class="profile-avatar-ring">G</div>
+        <h3 style="margin: 0 0 6px; font-size: 18px;">Masuk ke MetaDetect</h3>
+        <p style="color: var(--muted); font-size: 12.5px; margin: 0 0 18px; line-height: 1.55;">
+          Login Google untuk sinkronisasi sesi, proteksi riwayat, dan pengaturan keamanan akun.
+        </p>
+        <button type="button" id="btnGoogleLogin" class="google-login-btn ripple-target">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.3 4.1-4.1 5.5l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.5-.4-3.5z"/>
+          </svg>
+          <span>Masuk dengan Google</span>
+        </button>
       </div>
-      <div id="profileUser" style="display:none">
-        <div class="glass-card" style="padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:14px">
-          <div id="profileAvatarFallback" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#8173f8,#69baff);display:grid;place-items:center;font-weight:700;font-size:20px">?</div>
-          <div style="flex:1;min-width:0">
-            <div id="profileName" style="font-weight:700;font-size:16px">User</div>
-            <div id="profileEmail" style="color:var(--muted);font-size:12px;margin-top:2px"></div>
+
+      <div id="profileUser" style="display: none;">
+        <div class="glass-card" style="border-radius: 22px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; margin-bottom: 14px;">
+          <div id="profileAvatarFallback" style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #8173f8, #69baff); display: grid; place-items: center; font-weight: 700; font-size: 19px; flex-shrink: 0;">?</div>
+          <div style="flex: 1; min-width: 0;">
+            <div id="profileName" style="font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
+            <div id="profileEmail" style="color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
           </div>
-          <button type="button" id="btnLogout" class="action-pill">Keluar</button>
+          <button type="button" id="btnLogout" class="action-pill ripple-target">Keluar</button>
         </div>
-        <div class="section-head"><h3>Keamanan akun</h3><span class="micro-label">PROTEKSI</span></div>
-        <div class="glass-card" style="padding:4px 12px;margin-bottom:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-            <div><b style="font-size:13px">Kunci sesi biometrik</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Sidik jari / wajah saat buka app</div></div>
-            <input type="checkbox" id="secBio">
+      </div>
+
+      <div class="section-head">
+        <h3>Tema Liquid Glass</h3>
+        <span class="micro-label">PALETTE</span>
+      </div>
+      <div class="theme-selector-grid" id="themeSelectorGrid">
+        <button type="button" class="theme-chip active" data-theme-val="prism">
+          <span class="theme-swatch" style="background: linear-gradient(135deg, #a78bfa, #79c7ff);"></span>
+          <span>Prism</span>
+        </button>
+        <button type="button" class="theme-chip" data-theme-val="emerald">
+          <span class="theme-swatch" style="background: linear-gradient(135deg, #6df2c0, #58b8ff);"></span>
+          <span>Emerald</span>
+        </button>
+        <button type="button" class="theme-chip" data-theme-val="cobalt">
+          <span class="theme-swatch" style="background: linear-gradient(135deg, #79c7ff, #6366f1);"></span>
+          <span>Cobalt</span>
+        </button>
+        <button type="button" class="theme-chip" data-theme-val="amber">
+          <span class="theme-swatch" style="background: linear-gradient(135deg, #ffc66d, #ff8c69);"></span>
+          <span>Solar</span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h3>Keamanan &amp; Privasi</h3>
+        <span class="micro-label">PROTEKSI</span>
+      </div>
+      <div class="glass-card settings-group">
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Sembunyikan nomor (Masking)</h4>
+            <p>Sensor digit tengah nomor pada kartu hasil dan riwayat</p>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-            <div><b style="font-size:13px">Enkripsi riwayat lokal</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Riwayat scan terenkripsi</div></div>
-            <input type="checkbox" id="secEncrypt" checked>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
-            <div><b style="font-size:13px">Peringatan login baru</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Notifikasi perangkat baru</div></div>
-            <input type="checkbox" id="secAlert" checked>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px">
-            <div><b style="font-size:13px">Sembunyikan nomor</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Masking digit di history</div></div>
+          <label class="liquid-switch" aria-label="Sembunyikan nomor">
             <input type="checkbox" id="secMask">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Kunci sesi biometrik</h4>
+            <p>Sidik jari atau wajah saat membuka aplikasi</p>
           </div>
+          <label class="liquid-switch" aria-label="Kunci sesi biometrik">
+            <input type="checkbox" id="secBio">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
         </div>
-        <div class="section-head"><h3>Aktivitas</h3><span class="micro-label">RINGKASAN</span></div>
-        <div class="stats-grid" style="margin-bottom:14px">
-          <div class="stat-card ready glass-card"><div class="stat-label">Total scan</div><div class="stat-value" id="profTotalScan">0</div></div>
-          <div class="stat-card cooldown glass-card"><div class="stat-label">Ready</div><div class="stat-value" id="profReady">0</div></div>
-          <div class="stat-card other glass-card"><div class="stat-label">Sesi</div><div class="stat-value" id="profSessions">0</div></div>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Penyamaran riwayat lokal</h4>
+            <p>Mengaburkan format data riwayat di penyimpanan aplikasi</p>
+          </div>
+          <label class="liquid-switch" aria-label="Penyamaran riwayat lokal">
+            <input type="checkbox" id="secEncrypt" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
         </div>
-        <button type="button" id="btnClearSecure" class="action-pill" style="width:100%;justify-content:center;margin-bottom:24px;color:#ffadc2;border-color:rgba(255,123,155,0.35)">Hapus semua data lokal</button>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Peringatan login baru</h4>
+            <p>Notifikasi jika akun diakses dari perangkat lain</p>
+          </div>
+          <label class="liquid-switch" aria-label="Peringatan login baru">
+            <input type="checkbox" id="secAlert" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
       </div>
+
+      <div class="section-head">
+        <h3>Animasi &amp; Efek Spasial</h3>
+        <span class="micro-label">MOTION FX</span>
+      </div>
+      <div class="glass-card settings-group">
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Quantum Particle Field</h4>
+            <p>Partikel bercahaya interaktif &amp; warp-streaks saat scan</p>
+          </div>
+          <label class="liquid-switch" aria-label="Quantum Particle Field">
+            <input type="checkbox" id="toggleParticles" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>3D Spatial Card Tilt</h4>
+            <p>Kemiringan perspektif 3D saat kartu disentuh</p>
+          </div>
+          <label class="liquid-switch" aria-label="3D Spatial Card Tilt">
+            <input type="checkbox" id="toggleTilt" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Ambient Aurora Orbs</h4>
+            <p>Cahaya latar gradien bergerak lembut</p>
+          </div>
+          <label class="liquid-switch" aria-label="Ambient Aurora Orbs">
+            <input type="checkbox" id="toggleOrbs" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text">
+            <h4>Specular Card Glare</h4>
+            <p>Kilau refleksi kaca responsif mengikuti jari</p>
+          </div>
+          <label class="liquid-switch" aria-label="Specular Card Glare">
+            <input type="checkbox" id="toggleGlare" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>Aktivitas</h3>
+        <span class="micro-label">RINGKASAN</span>
+      </div>
+      <div class="stats-grid" style="margin-bottom: 14px;">
+        <div class="stat-card ready glass-card">
+          <label>Total scan</label>
+          <strong id="profTotalScan">0</strong>
+        </div>
+        <div class="stat-card cooldown glass-card">
+          <label>Ready</label>
+          <strong id="profReady">0</strong>
+        </div>
+        <div class="stat-card other glass-card">
+          <label>Sesi</label>
+          <strong id="profSessions">0</strong>
+        </div>
+      </div>
+      <button type="button" id="btnClearSecure" class="action-pill ripple-target" style="width: 100%; min-height: 44px; justify-content: center; margin-bottom: 24px; color: #ffadc2; border-color: rgba(255, 123, 155, 0.35);">
+        Hapus semua data lokal
+      </button>
     </section>
   </main>
 
-  <!-- Floating Bottom Glass Navigation Dock -->
-  
   <div class="detail-sheet-backdrop" id="detailBackdrop"></div>
-  <div class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true">
+  <div class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true" aria-label="Detail Nomor">
     <div class="detail-handle"></div>
     <div id="detailBody"></div>
   </div>
@@ -1815,6 +2399,7 @@
       <span>Scan</span>
     </button>
     <button type="button" class="nav-btn" data-tab="history" data-index="1">
+      <span class="nav-badge" id="historyNavBadge">0</span>
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
           <path d="M4.2 12A7.8 7.8 0 1 1 6.5 17.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1836,7 +2421,6 @@
     </button>
   </nav>
 
-  <!-- Quick Command Bottom Sheet Modal -->
   <div class="modal-backdrop" id="cmdModal" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="cmdSheetTitle">
       <div class="sheet-handle"></div>
@@ -1857,7 +2441,7 @@
         </button>
       </div>
       <div class="cmd-list">
-        <button type="button" class="cmd-item" id="cmdCopyReady">
+        <button type="button" class="cmd-item ripple-target" id="cmdCopyReady">
           <div class="cmd-icon" style="background: rgba(109,242,192,0.14); border-color: rgba(109,242,192,0.34); color: var(--mint);">
             <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M5.5 12.5L9.8 16.8L18.8 7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1868,7 +2452,18 @@
             <small>Salin semua nomor berstatus READY ke clipboard</small>
           </div>
         </button>
-        <button type="button" class="cmd-item" id="cmdExportTxt">
+        <button type="button" class="cmd-item ripple-target" id="cmdRequeueCooldown">
+          <div class="cmd-icon" style="background: rgba(255,198,109,0.14); border-color: rgba(255,198,109,0.34); color: var(--amber);">
+            <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 12A7.5 7.5 0 1 1 6.8 17.4M4.5 8V12.2H8.7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <strong>Muat Ulang Nomor Cooldown</strong>
+            <small>Masukkan semua nomor COOLDOWN kembali ke Scan Workspace</small>
+          </div>
+        </button>
+        <button type="button" class="cmd-item ripple-target" id="cmdExportTxt">
           <div class="cmd-icon" style="background: rgba(121,199,255,0.14); border-color: rgba(121,199,255,0.34); color: var(--blue);">
             <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M12 15V4M12 4L8.2 7.8M12 4L15.8 7.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1877,10 +2472,10 @@
           </div>
           <div>
             <strong>Export .txt Report</strong>
-            <small>Unduh laporan hasil pemeriksaan dalam format teks rapi</small>
+            <small>Unduh &amp; salin laporan hasil pemeriksaan dalam format teks rapi</small>
           </div>
         </button>
-        <button type="button" class="cmd-item" id="cmdOpenSettings">
+        <button type="button" class="cmd-item ripple-target" id="cmdOpenSettings">
           <div class="cmd-icon">
             <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M4 7H12.5M17.5 7H20M4 17H6.5M11.5 17H20" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1889,15 +2484,14 @@
             </svg>
           </div>
           <div>
-            <strong>Open Settings</strong>
-            <small>Atur efek kaca, privasi masking, dan kecepatan animasi</small>
+            <strong>Open Profile &amp; Settings</strong>
+            <small>Atur tema kaca, animasi spasial, dan keamanan akun</small>
           </div>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Custom Glass Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="toast-glyph" id="toastGlyph"></span>
     <span id="toastMsg">Notifikasi</span>
@@ -1909,18 +2503,26 @@
 
   const STORAGE_KEY_HISTORY = 'metadetect_v2_history';
   const STORAGE_KEY_SETTINGS = 'metadetect_v2_settings';
+  const STORAGE_KEY_PROFILE = 'metadetect_profile';
+  const THEMES = ['prism', 'emerald', 'cobalt', 'amber'];
 
   const DEFAULT_SETTINGS = {
+    theme: 'prism',
+    particles: true,
+    tilt: true,
     orbs: true,
     masking: false,
-    fastScan: true,
-    glare: true
+    glare: true,
+    bioLock: false,
+    encryptHistory: true,
+    loginAlert: true
   };
 
   const ICONS = {
-    readyBadge: `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle class="anim-radar-ring" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65"/><path d="M12 3.2L19 6.3V11.8C19 16.3 16 20.1 12 21.3C8 20.1 5 16.3 5 11.8V6.3L12 3.2Z" fill="rgba(109,242,192,0.24)" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9 12.1L11.1 14.2L15.3 9.9" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    cooldownBadge: `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65" stroke-opacity="0.32"/><path class="anim-chrono-arc" d="M12 3.5A8.5 8.5 0 0 1 20.5 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#FFFFFF"/></svg>`,
-    otherBadge: `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><polygon class="anim-diag-pulse" points="12,2.8 20.2,7.5 20.2,16.5 12,21.2 3.8,16.5 3.8,7.5" fill="rgba(255,123,155,0.24)" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.4 9.4L14.6 14.6M14.6 9.4L9.4 14.6" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/></svg>`,
+    readyBadge: `<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"><circle class="anim-radar-ring" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65"/><path d="M12 3.2L19 6.3V11.8C19 16.3 16 20.1 12 21.3C8 20.1 5 16.3 5 11.8V6.3L12 3.2Z" fill="rgba(109,242,192,0.24)" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9 12.1L11.1 14.2L15.3 9.9" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    cooldownBadge: `<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.65" stroke-opacity="0.32"/><path class="anim-chrono-arc" d="M12 3.5A8.5 8.5 0 0 1 20.5 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#FFFFFF"/></svg>`,
+    otherBadge: `<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"><polygon class="anim-diag-pulse" points="12,2.8 20.2,7.5 20.2,16.5 12,21.2 3.8,16.5 3.8,7.5" fill="rgba(255,123,155,0.24)" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.4 9.4L14.6 14.6M14.6 9.4L9.4 14.6" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/></svg>`,
+    copyIcon: `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6.5C5 5.67 5.67 5 6.5 5H15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
     readyMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 12.5L10 16.5L18.5 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     cooldownMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" stroke-dasharray="18 10"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`,
     otherMini: `<svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M7.5 7.5L16.5 16.5M16.5 7.5L7.5 16.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`,
@@ -1935,31 +2537,41 @@
 
   const state = {
     activeTab: 'scan',
+    activeTabIndex: 0,
     isScanning: false,
+    scanStartMs: 0,
+    telemetryTimer: null,
     currentResults: [],
     history: [],
     filterStatus: 'ALL',
     searchQuery: '',
+    historyQuery: '',
     settings: { ...DEFAULT_SETTINGS },
-    statValues: { ready: 0, cooldown: 0, other: 0 }
+    statValues: { ready: 0, cooldown: 0, other: 0 },
+    user: null
   };
 
   const el = {
+    fxCanvas: document.getElementById('fxCanvas'),
     heroCard: document.getElementById('heroCard'),
+    workspaceBox: document.getElementById('workspaceBox'),
     engineStatusText: document.getElementById('engineStatusText'),
+    telemetryTime: document.getElementById('telemetryTime'),
+    telemetryRate: document.getElementById('telemetryRate'),
+    telemetryReadyPct: document.getElementById('telemetryReadyPct'),
     statReady: document.getElementById('statReady'),
     statCooldown: document.getElementById('statCooldown'),
     statOther: document.getElementById('statOther'),
     numbers: document.getElementById('numbers'),
     lineCounter: document.getElementById('lineCounter'),
+    dupeHint: document.getElementById('dupeHint'),
     scanProgressWrap: document.getElementById('scanProgressWrap'),
     progressLabel: document.getElementById('progressLabel'),
     progressPct: document.getElementById('progressPct'),
     progressFill: document.getElementById('progressFill'),
     startScanBtn: document.getElementById('startScanBtn'),
     startScanLabel: document.getElementById('startScanLabel'),
-    recentPreviewList: null,
-    previewMeta: document.getElementById('previewMeta'),
+    stopScanBtn: document.getElementById('stopScanBtn'),
     resultsTotalLabel: document.getElementById('resultsTotalLabel'),
     resultSearchInput: document.getElementById('resultSearchInput'),
     filterPills: document.getElementById('filterPills'),
@@ -1967,18 +2579,26 @@
     cntReady: document.getElementById('cntReady'),
     cntCooldown: document.getElementById('cntCooldown'),
     cntOther: document.getElementById('cntOther'),
-    fullResultsList: document.getElementById('fullResultsList') || document.getElementById('scanResultsList'),
     scanResultsList: document.getElementById('scanResultsList'),
+    historySearchInput: document.getElementById('historySearchInput'),
     historyList: document.getElementById('historyList'),
+    historyNavBadge: document.getElementById('historyNavBadge'),
     navPillBg: document.getElementById('navPillBg'),
     cmdModal: document.getElementById('cmdModal'),
+    detailBackdrop: document.getElementById('detailBackdrop'),
+    detailSheet: document.getElementById('detailSheet'),
+    detailBody: document.getElementById('detailBody'),
     toast: document.getElementById('toast'),
     toastGlyph: document.getElementById('toastGlyph'),
     toastMsg: document.getElementById('toastMsg'),
+    toggleParticles: document.getElementById('toggleParticles'),
+    toggleTilt: document.getElementById('toggleTilt'),
     toggleOrbs: document.getElementById('toggleOrbs'),
-    toggleMasking: document.getElementById('toggleMasking'),
-    toggleFastScan: document.getElementById('toggleFastScan'),
-    toggleGlare: document.getElementById('toggleGlare')
+    toggleGlare: document.getElementById('toggleGlare'),
+    secMask: document.getElementById('secMask'),
+    secBio: document.getElementById('secBio'),
+    secEncrypt: document.getElementById('secEncrypt'),
+    secAlert: document.getElementById('secAlert')
   };
 
   function escapeHtml(str) {
@@ -1991,9 +2611,9 @@
 
   function formatDuration(totalSec) {
     totalSec = Math.max(0, Math.floor(Number(totalSec) || 0));
-    var h = Math.floor(totalSec / 3600);
-    var m = Math.floor((totalSec % 3600) / 60);
-    var s = totalSec % 60;
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
     if (h > 0) return h + 'j ' + m + 'm ' + String(s).padStart(2, '0') + 'd';
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
@@ -2021,6 +2641,30 @@
     return !!(window.AndroidBridge && typeof window.AndroidBridge.startBatchCheck === 'function');
   }
 
+  function encodeStoragePayload(data) {
+    const json = JSON.stringify(data);
+    if (!state.settings.encryptHistory) return json;
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i] ^ ((i * 29 + 71) & 255));
+    }
+    return 'ENC:' + btoa(bin);
+  }
+
+  function decodeStoragePayload(raw) {
+    if (!raw) return null;
+    if (raw.startsWith('ENC:')) {
+      const bin = atob(raw.slice(4));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i) ^ ((i * 29 + 71) & 255);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    return JSON.parse(raw);
+  }
+
   function mapNativeResult(d, index) {
     const phone = d.phone || d.number || '';
     const isReady = !!d.isReady;
@@ -2038,7 +2682,6 @@
     let detail = d.description || d.detail || d.state || '';
     if (isReady && !detail) detail = 'Active carrier · verified';
 
-    // Extra detail fields from engine for richer cards
     const extraBits = [];
     if (d.maskedEmail) extraBits.push(String(d.maskedEmail));
     if (d.state && d.state !== detail && !isCooldown) extraBits.push(String(d.state).replace(/_/g, ' '));
@@ -2074,14 +2717,30 @@
       state.settings = { ...DEFAULT_SETTINGS };
     }
     try {
-      const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || 'null');
+      const savedHistory = decodeStoragePayload(localStorage.getItem(STORAGE_KEY_HISTORY));
       if (Array.isArray(savedHistory)) {
         state.history = savedHistory
           .filter(session => session && Array.isArray(session.items))
-          .slice(0, 20);
+          .slice(0, 25);
       }
     } catch (e) {
       state.history = [];
+    }
+    try {
+      const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || 'null');
+      if (savedProfile && savedProfile.email) {
+        const isLegacyDemoAccount =
+          savedProfile.email === 'user@gmail.com' &&
+          savedProfile.name === 'Pengguna MetaDetect';
+        if (isLegacyDemoAccount) {
+          localStorage.removeItem(STORAGE_KEY_PROFILE);
+          state.user = null;
+        } else {
+          state.user = savedProfile;
+        }
+      }
+    } catch (e) {
+      state.user = null;
     }
     state.currentResults = [];
   }
@@ -2091,13 +2750,14 @@
   }
 
   function saveHistory() {
-    try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history.slice(0, 20))); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY_HISTORY, encodeStoragePayload(state.history.slice(0, 25))); } catch (e) {}
   }
 
   function animateCounter(node, key, target) {
+    if (!node) return;
     const start = state.statValues[key] || 0;
     if (start === target) { node.textContent = String(target); return; }
-    const duration = 420;
+    const duration = 380;
     const startTime = performance.now();
     function step(now) {
       const t = Math.min((now - startTime) / duration, 1);
@@ -2110,39 +2770,46 @@
   }
 
   function updateAllViews() {
-    try { renderResultsView(); } catch (e) {}
-
+    renderResultsView();
+    const total = state.currentResults.length;
     const ready = state.currentResults.filter(r => r.status === 'READY').length;
     const cooldown = state.currentResults.filter(r => r.status === 'COOLDOWN').length;
     const other = state.currentResults.filter(r => r.status === 'OTHER').length;
     animateCounter(el.statReady, 'ready', ready);
     animateCounter(el.statCooldown, 'cooldown', cooldown);
     animateCounter(el.statOther, 'other', other);
-    if (el.cntAll) el.cntAll.textContent = String(state.currentResults.length);
+    if (el.cntAll) el.cntAll.textContent = String(total);
     if (el.cntReady) el.cntReady.textContent = String(ready);
     if (el.cntCooldown) el.cntCooldown.textContent = String(cooldown);
     if (el.cntOther) el.cntOther.textContent = String(other);
-    try { renderRecentPreview(); } catch (e) {}
-    var _meta = document.getElementById('scanResultsMeta');
-    if (_meta) _meta.textContent = String((state.currentResults || []).length);
-    try { renderHistoryView(); } catch (e) {}
+
+    const readyPct = total > 0 ? Math.round((ready / total) * 100) : 0;
+    if (el.telemetryReadyPct) el.telemetryReadyPct.textContent = 'READY: ' + readyPct + '%';
+
+    if (el.historyNavBadge) {
+      if (state.history.length > 0) {
+        el.historyNavBadge.textContent = String(state.history.length);
+        el.historyNavBadge.classList.add('show');
+      } else {
+        el.historyNavBadge.classList.remove('show');
+      }
+    }
+
+    renderHistoryView();
+    renderProfile();
   }
 
-
   function openNumberDetail(item) {
-    var sheet = document.getElementById('detailSheet');
-    var backdrop = document.getElementById('detailBackdrop');
-    var body = document.getElementById('detailBody');
-    if (!sheet || !body || !item) return;
-    var tagClass = item.status === 'READY' ? 'ready' : item.status === 'COOLDOWN' ? 'cooldown' : 'other';
-    var tagLabel = item.status || 'OTHER';
-    var cdBlock = '';
+    if (!el.detailSheet || !el.detailBody || !item) return;
+    const tagClass = item.status === 'READY' ? 'ready' : item.status === 'COOLDOWN' ? 'cooldown' : 'other';
+    const tagLabel = item.status || 'OTHER';
+    let cdBlock = '';
     if (item.status === 'COOLDOWN' && item.cooldownEnd) {
-      var rem = Math.max(0, Math.floor((item.cooldownEnd - Date.now()) / 1000));
+      const rem = Math.max(0, Math.floor((item.cooldownEnd - Date.now()) / 1000));
       cdBlock = '<div class="detail-cell" style="grid-column:1/-1"><small>Sisa Cooldown</small><b class="cd-clock" data-cd-end="' + item.cooldownEnd + '">' + formatDuration(rem) + '</b></div>';
     }
-    var raw = item.raw || {};
-    body.innerHTML =
+    const raw = item.raw || {};
+    el.detailBody.innerHTML =
       '<div class="detail-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
       '<div class="detail-status-row">' +
         '<span class="status-tag ' + tagClass + '">' + escapeHtml(tagLabel) + '</span>' +
@@ -2157,37 +2824,42 @@
         (raw.maskedEmail ? '<div class="detail-cell" style="grid-column:1/-1"><small>Email</small><b>' + escapeHtml(String(raw.maskedEmail)) + '</b></div>' : '') +
       '</div>' +
       '<div class="detail-actions">' +
-        '<button type="button" class="primary" id="detailCopyBtn">Salin nomor</button>' +
-        '<button type="button" id="detailCloseBtn">Tutup</button>' +
+        '<button type="button" class="primary ripple-target" id="detailCopyBtn">Salin nomor</button>' +
+        '<button type="button" class="ripple-target" id="detailRequeueBtn">Ke Workspace</button>' +
+        '<button type="button" class="ripple-target" id="detailCloseBtn">Tutup</button>' +
       '</div>';
-    sheet.classList.add('open');
-    backdrop.classList.add('open');
-    var copyBtn = document.getElementById('detailCopyBtn');
-    var closeBtn = document.getElementById('detailCloseBtn');
-    if (copyBtn) copyBtn.onclick = function () {
-      if (window.AndroidBridge && AndroidBridge.copyText) AndroidBridge.copyText(item.number || '');
-      else if (navigator.clipboard) navigator.clipboard.writeText(item.number || '');
-      showToast('Nomor disalin', 'ok');
+
+    el.detailSheet.classList.add('open');
+    el.detailBackdrop.classList.add('open');
+
+    const copyBtn = document.getElementById('detailCopyBtn');
+    const requeueBtn = document.getElementById('detailRequeueBtn');
+    const closeBtn = document.getElementById('detailCloseBtn');
+    if (copyBtn) copyBtn.onclick = () => copyTextSafe(item.number || '', 'Nomor disalin');
+    if (requeueBtn) requeueBtn.onclick = () => {
+      el.numbers.value = (el.numbers.value ? el.numbers.value.trim() + '\n' : '') + item.number;
+      updateLineCounter();
+      closeNumberDetail();
+      switchTab('scan', 0);
+      showToast('Nomor ditambahkan ke workspace', 'ok');
     };
     if (closeBtn) closeBtn.onclick = closeNumberDetail;
   }
+
   function closeNumberDetail() {
-    var s = document.getElementById('detailSheet');
-    var b = document.getElementById('detailBackdrop');
-    if (s) s.classList.remove('open');
-    if (b) b.classList.remove('open');
+    if (el.detailSheet) el.detailSheet.classList.remove('open');
+    if (el.detailBackdrop) el.detailBackdrop.classList.remove('open');
   }
 
   function createResultCardElement(item, delayIdx) {
     const card = document.createElement('div');
     const statusClass = item.status === 'READY' ? 'is-ready' : item.status === 'COOLDOWN' ? 'is-cooldown' : 'is-other';
-    card.className = 'result-card glass-card ' + statusClass;
-    card.style.animationDelay = Math.min((delayIdx || 0) * 0.055, 0.35) + 's';
-    card.title = 'Ketuk untuk menyalin nomor';
+    card.className = 'result-card glass-card ripple-target ' + statusClass;
+    card.style.animationDelay = Math.min((delayIdx || 0) * 0.04, 0.28) + 's';
+    card.title = 'Ketuk untuk melihat detail nomor';
 
     const tagClass = item.status === 'READY' ? 'ready' : item.status === 'COOLDOWN' ? 'cooldown' : 'other';
     const tagSvg = item.status === 'READY' ? ICONS.readyBadge : item.status === 'COOLDOWN' ? ICONS.cooldownBadge : ICONS.otherBadge;
-    const tagLabel = item.status;
 
     let detailHtml = '<span class="meta-status-text ' + tagClass + '">' + escapeHtml(item.detail) + '</span>';
     let floorTrackHtml = '';
@@ -2210,28 +2882,22 @@
         '<div class="result-meta"><span>' + escapeHtml(item.country || 'Unknown') + '</span><span>·</span>' + detailHtml + '</div>' +
         extraLine +
       '</div>' +
-      '<span class="status-tag ' + tagClass + '">' + tagSvg + '<span>' + tagLabel + '</span></span>' +
+      '<div class="card-right-cluster">' +
+        '<span class="status-tag ' + tagClass + '">' + tagSvg + '<span>' + item.status + '</span></span>' +
+        '<button type="button" class="card-copy-btn ripple-target" title="Salin nomor" aria-label="Salin nomor">' + ICONS.copyIcon + '</button>' +
+      '</div>' +
       floorTrackHtml;
 
-    card.addEventListener('click', () => {
-      openNumberDetail(item);
+    card.querySelector('.card-copy-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      copyTextSafe(item.number, 'Disalin: ' + item.number);
     });
+    card.addEventListener('click', () => openNumberDetail(item));
     return card;
   }
 
-  function renderRecentPreview() {
-    const slice = state.currentResults.slice(0, 5);
-    if (!slice.length) {
-      if (el.previewMeta) el.previewMeta.textContent = 'IDLE';
-      return;
-    }
-    if (el.previewMeta) el.previewMeta.textContent = 'SHOWING ' + slice.length + ' OF ' + state.currentResults.length;
-  }
-
   function renderResultsView() {
-    var listEl = el.fullResultsList || el.scanResultsList || document.getElementById('scanResultsList');
-    if (!listEl) return;
-
+    if (!el.scanResultsList) return;
     const query = String(state.searchQuery || '').trim().toLowerCase();
     const filtered = state.currentResults.filter(item => {
       const number = String(item.number || '').toLowerCase();
@@ -2246,16 +2912,21 @@
         detail.includes(query);
       return matchStatus && matchQuery;
     });
+
     if (el.resultsTotalLabel) el.resultsTotalLabel.textContent = filtered.length + ' RECORDS';
-    listEl.innerHTML = '';
+    el.scanResultsList.innerHTML = '';
+
     if (!filtered.length) {
       const emptyMessage = state.currentResults.length
         ? 'Tidak ada hasil yang cocok dengan pencarian atau filter ini.'
         : 'Belum ada hasil. Masukkan nomor lalu mulai pemindaian; hasil akan muncul satu per satu di sini.';
-      listEl.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>' + emptyMessage + '</p></div>';
+      el.scanResultsList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>' + emptyMessage + '</p></div>';
       return;
     }
-    filtered.forEach((item, idx) => listEl.appendChild(createResultCardElement(item, idx)));
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((item, idx) => frag.appendChild(createResultCardElement(item, idx)));
+    el.scanResultsList.appendChild(frag);
   }
 
   function renderHistoryView() {
@@ -2267,67 +2938,112 @@
         ...session,
         items: session.items.filter(item => item && typeof item === 'object')
       }));
-    if (!state.history.length) {
-      el.historyList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Riwayat sesi kosong. Jalankan pemindaian baru pada tab Scan.</p></div>';
+
+    const q = String(state.historyQuery || '').trim().toLowerCase();
+    const filteredSessions = state.history.filter(session => {
+      if (!q) return true;
+      const titleMatch = String(session.title || '').toLowerCase().includes(q) || String(session.timestamp || '').toLowerCase().includes(q);
+      const itemMatch = session.items.some(it => String(it.number || '').toLowerCase().includes(q) || String(it.status || '').toLowerCase().includes(q));
+      return titleMatch || itemMatch;
+    });
+
+    if (!filteredSessions.length) {
+      const msg = state.history.length
+        ? 'Tidak ada sesi riwayat yang cocok dengan kata kunci pencarian.'
+        : 'Riwayat sesi kosong. Jalankan pemindaian baru pada tab Scan.';
+      el.historyList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>' + msg + '</p></div>';
       return;
     }
-    state.history.forEach((session, idx) => {
+
+    filteredSessions.forEach((session, idx) => {
       const items = session.items;
       const ready = items.filter(i => i && i.status === 'READY').length;
       const cooldown = items.filter(i => i && i.status === 'COOLDOWN').length;
       const other = items.filter(i => i && i.status === 'OTHER').length;
       const card = document.createElement('div');
       card.className = 'history-card glass-card';
-      card.style.animationDelay = (idx * 0.05) + 's';
+      card.style.animationDelay = (idx * 0.04) + 's';
       card.innerHTML =
         '<div class="history-top"><div>' +
           '<div class="history-title">' + escapeHtml(session.title || 'Sesi pemindaian') + '</div>' +
           '<div class="history-time">' + escapeHtml(session.timestamp || '') + ' · ' + items.length + ' nomor</div>' +
-        '</div><span class="micro-label" style="display:inline-flex;align-items:center;gap:4px;">' + ICONS.savedVault + ' SAVED</span></div>' +
+        '</div><span class="micro-label" style="display:inline-flex;align-items:center;gap:4px;">' + ICONS.savedVault + (state.settings.encryptHistory ? ' OBFUSCATED' : ' SAVED') + '</span></div>' +
         '<div class="history-badges">' +
           '<span class="mini-badge mint">' + ICONS.readyMini + ' Ready: ' + ready + '</span>' +
           '<span class="mini-badge amber">' + ICONS.cooldownMini + ' Cooldown: ' + cooldown + '</span>' +
           '<span class="mini-badge rose">' + ICONS.otherMini + ' Other: ' + other + '</span>' +
         '</div>' +
-        '<div class="history-numbers" style="margin-top:10px;display:flex;flex-direction:column;gap:6px">' +
-          items.slice(0, 5).map(function(it, ii) {
-            return '<button type="button" class="history-num-btn" data-sess="' + idx + '" data-item="' + ii + '" style="text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#e8ecff;font:12px var(--font-mono)">' +
-              escapeHtml(formatPhoneForUI(it.number)) + ' · <span style="color:' + (it.status==='READY'?'#6df2c0':it.status==='COOLDOWN'?'#ffc66d':'#ff7b9b') + '">' + escapeHtml(it.status) + '</span></button>';
+        '<div class="history-numbers">' +
+          items.slice(0, 5).map((it, ii) => {
+            const color = it.status === 'READY' ? '#6df2c0' : it.status === 'COOLDOWN' ? '#ffc66d' : '#ff7b9b';
+            return '<button type="button" class="history-num-btn" data-item="' + ii + '">' +
+              '<span>' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
+              '<span style="color:' + color + ';font-weight:600">' + escapeHtml(it.status) + '</span>' +
+            '</button>';
           }).join('') +
-          (items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (items.length - 5) + ' lainnya — buka sesi</div>' : '') +
+          (items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (items.length - 5) + ' nomor lainnya — pulihkan sesi untuk melihat semua</div>' : '') +
         '</div>' +
         '<div class="history-actions">' +
-          '<button type="button" class="secondary-btn load-session-btn">' + ICONS.inspectEye + '<span>Restore to Results</span></button>' +
-          '<button type="button" class="del-btn" aria-label="Hapus sesi">' + ICONS.trashPurge + '</button>' +
+          '<button type="button" class="secondary-btn ripple-target load-session-btn">' + ICONS.inspectEye + '<span>Pulihkan ke Hasil</span></button>' +
+          '<button type="button" class="del-btn ripple-target" aria-label="Hapus sesi">' + ICONS.trashPurge + '</button>' +
         '</div>';
+
       card.querySelector('.load-session-btn').addEventListener('click', () => {
         state.currentResults = session.items.map(x => Object.assign({}, x));
         updateAllViews();
-        // Results are rendered inside the Scan view; no standalone Results tab exists.
         switchTab('scan', 0);
-        const resultsAnchor = document.getElementById('scanResultsList') || document.getElementById('fullResultsList');
-        if (resultsAnchor) resultsAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showToast('Sesi dipulihkan ke tab Results', 'ok');
+        if (el.scanResultsList) el.scanResultsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Sesi dipulihkan ke Hasil Pemindaian', 'ok');
       });
+
       card.querySelector('.del-btn').addEventListener('click', () => {
         state.history = state.history.filter(s => s.id !== session.id);
         saveHistory();
-        renderHistoryView();
+        updateAllViews();
         showToast('Sesi riwayat dihapus', 'info');
       });
-      
-      card.querySelectorAll('.history-num-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(ev) {
+
+      card.querySelectorAll('.history-num-btn').forEach(btn => {
+        btn.addEventListener('click', ev => {
           ev.stopPropagation();
-          var si = Number(btn.getAttribute('data-sess'));
-          var ii = Number(btn.getAttribute('data-item'));
-          var sess = state.history[si];
-          if (sess && sess.items && sess.items[ii]) openNumberDetail(sess.items[ii]);
+          const ii = Number(btn.getAttribute('data-item'));
+          if (session.items && session.items[ii]) openNumberDetail(session.items[ii]);
         });
       });
 
       el.historyList.appendChild(card);
     });
+  }
+
+  function renderProfile() {
+    const guest = document.getElementById('profileGuest');
+    const user = document.getElementById('profileUser');
+    if (guest && user) {
+      if (state.user && state.user.email) {
+        guest.style.display = 'none';
+        user.style.display = 'block';
+        const name = state.user.name || 'Pengguna';
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileEmail').textContent = state.user.email || '';
+        document.getElementById('profileAvatarFallback').textContent = (name[0] || '?').toUpperCase();
+      } else {
+        guest.style.display = 'block';
+        user.style.display = 'none';
+      }
+    }
+
+    const histItems = (state.history || []).reduce((acc, h) => acc.concat(h.items || []), []);
+    const allItems = histItems.concat(state.currentResults || []);
+    const total = allItems.length;
+    const ready = allItems.filter(x => x && x.status === 'READY').length;
+    const sessions = (state.history || []).length;
+
+    const elTotal = document.getElementById('profTotalScan');
+    const elReady = document.getElementById('profReady');
+    const elSess = document.getElementById('profSessions');
+    if (elTotal) elTotal.textContent = String(total);
+    if (elReady) elReady.textContent = String(ready);
+    if (elSess) elSess.textContent = String(sessions);
   }
 
   let toastTimer = null;
@@ -2341,34 +3057,131 @@
 
   function copyTextSafe(text, successMsg) {
     if (!text) { showToast('Tidak ada data untuk disalin', 'warn'); return; }
-    if (hasAndroidBridge() && typeof AndroidBridge.copyText === 'function') {
+    if (window.AndroidBridge && typeof AndroidBridge.copyText === 'function') {
       try { AndroidBridge.copyText(text); showToast(successMsg, 'ok'); return; } catch (e) {}
     }
     const fallback = () => {
       const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       try { document.execCommand('copy'); showToast(successMsg, 'ok'); }
       catch (err) { showToast('Gagal menyalin ke clipboard', 'warn'); }
       document.body.removeChild(ta);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'ok')).catch(fallback);
-    } else fallback();
+    } else {
+      fallback();
+    }
+  }
+
+  function copyAllReady() {
+    if (window.AndroidBridge && typeof AndroidBridge.copyReady === 'function') {
+      try {
+        AndroidBridge.copyReady();
+        showToast('Semua nomor READY disalin', 'ok');
+        return;
+      } catch (e) {}
+    }
+    const readyNums = state.currentResults.filter(r => r.status === 'READY').map(r => r.number).join('\n');
+    if (!readyNums) {
+      showToast('Tidak ada nomor READY untuk disalin', 'warn');
+      return;
+    }
+    copyTextSafe(readyNums, 'Semua nomor READY disalin');
+  }
+
+  function requeueCooldownNumbers() {
+    const cdNums = state.currentResults.filter(r => r.status === 'COOLDOWN').map(r => r.number);
+    if (!cdNums.length) {
+      showToast('Tidak ada nomor COOLDOWN', 'warn');
+      return;
+    }
+    el.numbers.value = cdNums.join('\n');
+    updateLineCounter();
+    el.numbers.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast(`${cdNums.length} nomor COOLDOWN dimuat ke workspace`, 'ok');
+  }
+
+  function exportReportTxt() {
+    if (!state.currentResults.length) {
+      showToast('Belum ada hasil untuk diekspor', 'warn');
+      return;
+    }
+    if (window.AndroidBridge && typeof AndroidBridge.exportReport === 'function') {
+      try {
+        AndroidBridge.exportReport();
+        showToast('Laporan sedang disimpan ke Download dan disalin.', 'ok');
+        return;
+      } catch (e) {}
+    }
+    const readyCount = state.currentResults.filter(r => r.status === 'READY').length;
+    const cdCount = state.currentResults.filter(r => r.status === 'COOLDOWN').length;
+    const otherCount = state.currentResults.filter(r => r.status === 'OTHER').length;
+    const lines = [
+      'METADETECT SCAN REPORT · ' + new Date().toLocaleString('id-ID'),
+      `SUMMARY: READY=${readyCount} | COOLDOWN=${cdCount} | OTHER=${otherCount}`,
+      '--------------------------------------------------',
+      ...state.currentResults.map(r => `${r.number} | ${r.status} | ${r.country} | ${r.detail}`)
+    ];
+    const reportText = lines.join('\n');
+    copyTextSafe(reportText, 'Laporan teks disalin & diunduh (.txt)');
+    try {
+      const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'metadetect-report-' + Date.now() + '.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (e) {}
+  }
+
+  function startTelemetry() {
+    state.scanStartMs = performance.now();
+    clearInterval(state.telemetryTimer);
+    state.telemetryTimer = setInterval(() => {
+      const elapsedMs = performance.now() - state.scanStartMs;
+      const sec = (elapsedMs / 1000).toFixed(1);
+      const count = state.currentResults.length;
+      if (el.telemetryTime) el.telemetryTime.textContent = sec + 's';
+      if (el.telemetryRate) {
+        el.telemetryRate.textContent = count > 0 ? 'RATE: ' + Math.round(elapsedMs / count) + 'ms' : 'RATE: —';
+      }
+    }, 150);
+  }
+
+  function stopTelemetry() {
+    clearInterval(state.telemetryTimer);
+    if (!state.scanStartMs) return;
+    const elapsedMs = performance.now() - state.scanStartMs;
+    const sec = (elapsedMs / 1000).toFixed(1);
+    const count = state.currentResults.length;
+    if (el.telemetryTime) el.telemetryTime.textContent = sec + 's';
+    if (el.telemetryRate) {
+      el.telemetryRate.textContent = count > 0 ? 'RATE: ' + Math.round(elapsedMs / count) + 'ms' : 'RATE: —';
+    }
   }
 
   function setScanningUI(on) {
     state.isScanning = on;
     el.heroCard.classList.toggle('scanning', on);
-    el.engineStatusText.textContent = on ? 'METADETECT · MEMINDAI' : 'METADETECT · SIAGA';
+    if (el.workspaceBox) el.workspaceBox.classList.toggle('scanning-active', on);
+    el.engineStatusText.textContent = on ? 'METADETECT · MEMINDAI' : (hasAndroidBridge() ? 'ENGINE INTERFACE / LINKED' : 'METADETECT · SIAGA');
     el.startScanLabel.textContent = on ? 'Memindai…' : 'Mulai Pemindaian';
     el.startScanBtn.disabled = on;
     el.startScanBtn.style.opacity = on ? '0.65' : '1';
+    if (el.stopScanBtn) el.stopScanBtn.classList.toggle('visible', on);
+
     if (on) {
+      startTelemetry();
       el.scanProgressWrap.classList.add('active');
       el.progressFill.style.width = '0%';
       el.progressPct.textContent = '0%';
     } else {
+      stopTelemetry();
       setTimeout(() => el.scanProgressWrap.classList.remove('active'), 650);
     }
   }
@@ -2387,15 +3200,14 @@
       });
       saveHistory();
       renderHistoryView();
+      renderProfile();
     }
     setScanningUI(false);
     if (stopped) showToast('Pemindaian dihentikan', 'info');
     else showToast('Pemindaian selesai (' + n + ' nomor)', 'ok');
   }
 
-  // ── Real engine callbacks from MainActivity.kt ──
   window.onNativeScanStarted = function (total) {
-    // Archive previous session so Results/History keep full detail of prior numbers
     if (state.currentResults.length > 0) {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -2407,7 +3219,6 @@
         items: state.currentResults.map(x => Object.assign({}, x))
       });
       saveHistory();
-      renderHistoryView();
     }
     state.currentResults = [];
     updateAllViews();
@@ -2443,7 +3254,22 @@
     if (el.engineStatusText) el.engineStatusText.textContent = 'METADETECT · SIAP';
   };
 
-  // ── Start scan: REAL engine only ──
+  window.onGoogleSignInResult = function (json) {
+    try {
+      const d = typeof json === 'string' ? JSON.parse(json) : json;
+      state.user = {
+        name: d.name || d.displayName || 'User',
+        email: d.email || '',
+        photo: d.photo || d.photoUrl || ''
+      };
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(state.user));
+      renderProfile();
+      showToast('Login Google berhasil', 'ok');
+    } catch (e) {
+      showToast('Gagal login Google', 'warn');
+    }
+  };
+
   function runScan() {
     if (state.isScanning) return;
     const lines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -2462,7 +3288,7 @@
     setScanningUI(true);
     el.progressLabel.textContent = 'Menghubungkan engine Android…';
     try {
-      AndroidBridge.startBatchCheck(JSON.stringify(lines));
+      AndroidBridge.startBatchCheck(lines.join('\n'));
     } catch (e) {
       setScanningUI(false);
       showToast('Gagal memulai engine: ' + e, 'warn');
@@ -2470,79 +3296,291 @@
   }
 
   function stopScan() {
-    if (hasAndroidBridge() && typeof AndroidBridge.stopBatchCheck === 'function') {
+    if (window.AndroidBridge && typeof AndroidBridge.stopBatchCheck === 'function') {
       try { AndroidBridge.stopBatchCheck(); } catch (e) {}
+    } else {
+      setScanningUI(false);
+      showToast('Pemindaian dihentikan', 'info');
     }
   }
 
-  function exportReportTxt() {
-    if (!state.currentResults.length) {
-      showToast('Belum ada hasil untuk diekspor', 'warn');
-      return;
-    }
-    if (hasAndroidBridge() && typeof AndroidBridge.exportReport === 'function') {
-      try { AndroidBridge.exportReport(); showToast('Laporan disalin ke clipboard', 'ok'); return; } catch (e) {}
-    }
-    showToast('Gunakan APK untuk export laporan', 'info');
-  }
-
+  let pillStretchTimer = null;
   function switchTab(tabName, index) {
     const targetView = document.getElementById('view-' + tabName);
-    if (!targetView) {
-      console.warn('Tab tidak ditemukan:', tabName);
-      return;
-    }
+    if (!targetView) return;
+    const jump = Math.abs(index - state.activeTabIndex);
     state.activeTab = tabName;
+    state.activeTabIndex = index;
+
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     targetView.classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
-    if (el.navPillBg) el.navPillBg.style.transform = 'translateX(' + (index * 100) + '%)';
+
+    if (el.navPillBg) {
+      const stretch = jump > 0 ? Math.min(1.16 + jump * 0.08, 1.32) : 1;
+      el.navPillBg.style.transform = `translateX(${index * 100}%) scaleX(${stretch}) scaleY(${jump > 0 ? 0.9 : 1})`;
+      clearTimeout(pillStretchTimer);
+      pillStretchTimer = setTimeout(() => {
+        el.navPillBg.style.transform = `translateX(${index * 100}%) scaleX(1) scaleY(1)`;
+      }, 170);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function updateLineCounter() {
-    const count = el.numbers.value.split(/\r?\n/).filter(line => line.trim().length > 0).length;
-    el.lineCounter.textContent = count + (count === 1 ? ' LINE' : ' LINES');
+    const rawLines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const seen = new Set();
+    let dupes = 0;
+    rawLines.forEach(line => {
+      const norm = line.replace(/[\s\-().]/g, '');
+      if (seen.has(norm)) dupes++;
+      else seen.add(norm);
+    });
+    el.lineCounter.textContent = seen.size + (seen.size === 1 ? ' VALID LINE' : ' VALID LINES');
+    if (el.dupeHint) {
+      el.dupeHint.textContent = dupes > 0 ? `${dupes} DUPLIKAT TERDETEKSI` : 'MULTI-LINE INPUT';
+    }
+  }
+
+  function cleanAndDedupeLines() {
+    const rawLines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!rawLines.length) {
+      showToast('Workspace masih kosong', 'info');
+      return;
+    }
+    const seen = new Set();
+    const unique = [];
+    rawLines.forEach(line => {
+      const norm = line.replace(/[\s\-().]/g, '');
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        unique.push(line);
+      }
+    });
+    const removed = rawLines.length - unique.length;
+    el.numbers.value = unique.join('\n');
+    updateLineCounter();
+    showToast(removed > 0 ? `${removed} nomor duplikat dihapus` : 'Daftar nomor sudah rapi', 'ok');
+  }
+
+  function applyTheme(themeName) {
+    state.settings.theme = THEMES.includes(themeName) ? themeName : 'prism';
+    document.body.setAttribute('data-theme', state.settings.theme);
+    document.querySelectorAll('.theme-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeVal === state.settings.theme);
+    });
+    saveSettings();
   }
 
   function openCmdModal() {
     el.cmdModal.classList.add('open');
     el.cmdModal.setAttribute('aria-hidden', 'false');
   }
+
   function closeCmdModal() {
     el.cmdModal.classList.remove('open');
     el.cmdModal.setAttribute('aria-hidden', 'true');
   }
 
   function applySettingsToUI() {
+    applyTheme(state.settings.theme);
+    if (el.toggleParticles) el.toggleParticles.checked = !!state.settings.particles;
+    if (el.toggleTilt) el.toggleTilt.checked = !!state.settings.tilt;
     if (el.toggleOrbs) el.toggleOrbs.checked = !!state.settings.orbs;
-    if (el.toggleMasking) el.toggleMasking.checked = !!state.settings.masking;
-    if (el.toggleFastScan) el.toggleFastScan.checked = !!state.settings.fastScan;
     if (el.toggleGlare) el.toggleGlare.checked = !!state.settings.glare;
+    if (el.secMask) el.secMask.checked = !!state.settings.masking;
+    if (el.secBio) el.secBio.checked = !!state.settings.bioLock;
+    if (el.secEncrypt) el.secEncrypt.checked = !!state.settings.encryptHistory;
+    if (el.secAlert) el.secAlert.checked = !!state.settings.loginAlert;
+    document.body.classList.toggle('no-particles', !state.settings.particles);
     document.body.classList.toggle('no-orbs', !state.settings.orbs);
     document.body.classList.toggle('no-glare', !state.settings.glare);
   }
 
-  function initSpecularGlare() {
-    const updateGlare = (clientX, clientY) => {
-      if (!state.settings.glare) return;
-      document.querySelectorAll('.glass-card').forEach(card => {
-        const rect = card.getBoundingClientRect();
-        if (clientX >= rect.left - 40 && clientX <= rect.right + 40 &&
-            clientY >= rect.top - 40 && clientY <= rect.bottom + 40) {
-          card.style.setProperty('--gx', (clientX - rect.left) + 'px');
-          card.style.setProperty('--gy', (clientY - rect.top) + 'px');
-          card.classList.add('glare-active');
-        } else {
-          card.classList.remove('glare-active');
+  function initQuantumCanvas() {
+    const canvas = el.fxCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    const pointer = { x: -999, y: -999, active: false };
+    const particles = [];
+    const COUNT = 44;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    for (let i = 0; i < COUNT; i++) {
+      const z = 0.35 + Math.random() * 0.85;
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.42 * z,
+        vy: (-0.15 - Math.random() * 0.35) * z,
+        r: (0.9 + Math.random() * 1.6) * z,
+        z,
+        hue: i % 3
+      });
+    }
+
+    const updatePointer = (x, y) => {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+    };
+    window.addEventListener('pointermove', e => updatePointer(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
+
+    const THEME_PALETTES = {
+      prism: ['167,139,250', '121,199,255', '109,242,192'],
+      emerald: ['109,242,192', '88,184,255', '167,139,250'],
+      cobalt: ['121,199,255', '99,102,241', '109,242,192'],
+      amber: ['255,198,109', '255,140,105', '167,139,250']
+    };
+
+    let speedScale = 1;
+
+    function tick() {
+      requestAnimationFrame(tick);
+      if (!state.settings.particles) return;
+
+      const targetSpeed = state.isScanning ? 4.4 : 1;
+      speedScale += (targetSpeed - speedScale) * 0.06;
+
+      ctx.clearRect(0, 0, w, h);
+      const pal = THEME_PALETTES[state.settings.theme] || THEME_PALETTES.prism;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx * speedScale;
+        p.y += p.vy * speedScale;
+
+        if (pointer.active) {
+          const dx = pointer.x - p.x;
+          const dy = pointer.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 1) {
+            const pull = (1 - dist / 130) * 0.018 * p.z;
+            p.x += dx * pull;
+            p.y += dy * pull;
+          }
         }
+
+        if (p.x < -20) p.x = w + 20;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+        if (p.y > h + 20) p.y = -20;
+
+        const rgb = pal[p.hue];
+        const alpha = (0.28 + p.z * 0.42) * (state.isScanning ? 1.2 : 1);
+
+        if (speedScale > 1.6) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(${rgb}, ${Math.min(alpha * 0.7, 0.75)})`;
+          ctx.lineWidth = p.r * 0.95;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * speedScale * 4.2, p.y - p.vy * speedScale * 4.2);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${rgb}, ${Math.min(alpha, 0.9)})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 88) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 88) * 0.14})`;
+            ctx.lineWidth = 0.75;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function initSpatialPhysics() {
+    const handleMove = (clientX, clientY) => {
+      if (state.settings.glare) {
+        document.querySelectorAll('.glass-card').forEach(card => {
+          const rect = card.getBoundingClientRect();
+          if (clientX >= rect.left - 40 && clientX <= rect.right + 40 &&
+              clientY >= rect.top - 40 && clientY <= rect.bottom + 40) {
+            card.style.setProperty('--gx', (clientX - rect.left) + 'px');
+            card.style.setProperty('--gy', (clientY - rect.top) + 'px');
+            card.classList.add('glare-active');
+          } else {
+            card.classList.remove('glare-active');
+          }
+        });
+      }
+
+      if (state.settings.tilt) {
+        document.querySelectorAll('.tilt-surface').forEach(card => {
+          const rect = card.getBoundingClientRect();
+          if (clientX >= rect.left && clientX <= rect.right &&
+              clientY >= rect.top && clientY <= rect.bottom) {
+            const nx = ((clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((clientY - rect.top) / rect.height - 0.5) * 2;
+            const maxDeg = card.classList.contains('hero') ? 3.5 : 5;
+            card.style.transform = `perspective(750px) rotateX(${(-ny * maxDeg).toFixed(2)}deg) rotateY(${(nx * maxDeg).toFixed(2)}deg) scale(1.01)`;
+          } else if (card.style.transform) {
+            card.style.transform = '';
+          }
+        });
+      }
+    };
+
+    const resetTilts = () => {
+      document.querySelectorAll('.tilt-surface').forEach(card => {
+        card.style.transform = '';
       });
     };
-    window.addEventListener('pointermove', e => updateGlare(e.clientX, e.clientY), { passive: true });
+
+    window.addEventListener('pointermove', e => handleMove(e.clientX, e.clientY), { passive: true });
     window.addEventListener('touchmove', e => {
-      if (e.touches && e.touches[0]) updateGlare(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('pointerup', resetTilts, { passive: true });
+    window.addEventListener('touchend', resetTilts, { passive: true });
+
+    document.addEventListener('pointerdown', e => {
+      const target = e.target.closest('.ripple-target');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      ripple.className = 'tap-ripple';
+      ripple.style.width = size + 'px';
+      ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left) + 'px';
+      ripple.style.top = (e.clientY - rect.top) + 'px';
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
     }, { passive: true });
   }
 
@@ -2554,16 +3592,35 @@
       clocks.forEach(node => {
         const endTs = Number(node.getAttribute('data-cd-end'));
         const remSec = Math.max(0, Math.floor((endTs - now) / 1000));
-        node.textContent = formatDuration(remSec);
+        node.textContent = remSec === 0 ? '00:00 · Siap dicek' : formatDuration(remSec);
       });
     }, 1000);
   }
 
   function bindEvents() {
     el.numbers.addEventListener('input', updateLineCounter);
+    document.getElementById('dedupeBtn').addEventListener('click', cleanAndDedupeLines);
+
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importTxtBtn').addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '').trim();
+        if (text) {
+          el.numbers.value = (el.numbers.value ? el.numbers.value.trim() + '\n' : '') + text;
+          updateLineCounter();
+          showToast('File berhasil dimuat ke workspace', 'ok');
+        }
+        importFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
 
     document.getElementById('pasteBtn').addEventListener('click', async () => {
-      if (hasAndroidBridge() && typeof AndroidBridge.pasteText === 'function') {
+      if (window.AndroidBridge && typeof AndroidBridge.pasteText === 'function') {
         try {
           AndroidBridge.pasteText();
           setTimeout(updateLineCounter, 150);
@@ -2588,19 +3645,22 @@
         showToast('Tempel manual di kotak input', 'info');
       }
     });
+
     document.getElementById('clearBtn').addEventListener('click', () => {
       el.numbers.value = '';
       updateLineCounter();
       showToast('Workspace dibersihkan', 'info');
     });
-    el.startScanBtn.addEventListener('click', runScan);
 
-    el.resultSearchInput && el.resultSearchInput.addEventListener('input', e => {
+    el.startScanBtn.addEventListener('click', runScan);
+    if (el.stopScanBtn) el.stopScanBtn.addEventListener('click', stopScan);
+
+    el.resultSearchInput.addEventListener('input', e => {
       state.searchQuery = e.target.value;
       renderResultsView();
     });
 
-    el.filterPills && el.filterPills.addEventListener('click', e => {
+    el.filterPills.addEventListener('click', e => {
       const btn = e.target.closest('.filter-pill');
       if (!btn) return;
       state.filterStatus = btn.dataset.filter;
@@ -2609,45 +3669,79 @@
       renderResultsView();
     });
 
-    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('copyReadyBtn')).addEventListener('click', () => {
-      if (hasAndroidBridge() && typeof AndroidBridge.copyReady === 'function') {
-        try { AndroidBridge.copyReady(); showToast('Semua nomor READY disalin', 'ok'); return; } catch (e) {}
-      }
-      const readyNums = state.currentResults.filter(r => r.status === 'READY').map(r => r.number).join('\n');
-      if (!readyNums) { showToast('Tidak ada nomor READY untuk disalin', 'warn'); return; }
-      copyTextSafe(readyNums, 'Semua nomor READY disalin');
+    document.getElementById('copyReadyBtn').addEventListener('click', copyAllReady);
+    document.getElementById('requeueCooldownBtn').addEventListener('click', requeueCooldownNumbers);
+    document.getElementById('exportTxtBtn').addEventListener('click', exportReportTxt);
+
+    el.historySearchInput.addEventListener('input', e => {
+      state.historyQuery = e.target.value;
+      renderHistoryView();
     });
 
-    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('exportTxtBtn')).addEventListener('click', exportReportTxt);
-
-    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('clearHistoryBtn')).addEventListener('click', () => {
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       state.history = [];
       saveHistory();
-      renderHistoryView();
+      updateAllViews();
       showToast('Seluruh riwayat sesi dihapus', 'info');
     });
 
-    el.toggleOrbs && el.toggleOrbs.addEventListener('change', e => {
-      state.settings.orbs = e.target.checked; saveSettings(); applySettingsToUI();
-    });
-    el.toggleMasking && el.toggleMasking.addEventListener('change', e => {
-      state.settings.masking = e.target.checked; saveSettings(); updateAllViews();
-      showToast(state.settings.masking ? 'Masking nomor aktif' : 'Nomor penuh ditampilkan', 'info');
-    });
-    el.toggleFastScan && el.toggleFastScan.addEventListener('change', e => {
-      state.settings.fastScan = e.target.checked; saveSettings();
-      showToast(state.settings.fastScan ? 'Mode cepat (engine mengatur jeda)' : 'Mode standar', 'info');
-    });
-    el.toggleGlare && el.toggleGlare.addEventListener('change', e => {
-      state.settings.glare = e.target.checked; saveSettings(); applySettingsToUI();
+    document.getElementById('cycleThemeBtn').addEventListener('click', () => {
+      const next = THEMES[(THEMES.indexOf(state.settings.theme) + 1) % THEMES.length];
+      applyTheme(next);
+      showToast('Tema kaca: ' + next.toUpperCase(), 'info');
     });
 
-    const resetDemoBtn = document.getElementById('resetDemoBtn');
-    if (resetDemoBtn) resetDemoBtn.addEventListener('click', () => {
-      state.settings = { ...DEFAULT_SETTINGS };
+    document.getElementById('themeSelectorGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.theme-chip');
+      if (!btn) return;
+      applyTheme(btn.dataset.themeVal);
+      showToast('Tema kaca: ' + btn.dataset.themeVal.toUpperCase(), 'info');
+    });
+
+    el.secMask.addEventListener('change', e => {
+      state.settings.masking = e.target.checked;
+      saveSettings();
+      updateAllViews();
+      showToast(state.settings.masking ? 'Masking nomor aktif' : 'Nomor penuh ditampilkan', 'info');
+    });
+    el.secBio.addEventListener('change', e => {
+      state.settings.bioLock = e.target.checked;
+      saveSettings();
+      showToast(state.settings.bioLock ? 'Preferensi tersimpan; autentikasi biometrik belum terhubung ke Android.' : 'Preferensi kunci biometrik dimatikan', state.settings.bioLock ? 'warn' : 'info');
+    });
+    el.secEncrypt.addEventListener('change', e => {
+      state.settings.encryptHistory = e.target.checked;
+      saveSettings();
+      saveHistory();
+      renderHistoryView();
+      showToast(state.settings.encryptHistory ? 'Penyamaran format riwayat aktif (bukan enkripsi kriptografis).' : 'Penyimpanan riwayat memakai format biasa.', 'info');
+    });
+    el.secAlert.addEventListener('change', e => {
+      state.settings.loginAlert = e.target.checked;
+      saveSettings();
+      showToast(state.settings.loginAlert ? 'Preferensi tersimpan; layanan peringatan login belum terhubung.' : 'Peringatan login dimatikan', state.settings.loginAlert ? 'warn' : 'info');
+    });
+    el.toggleParticles.addEventListener('change', e => {
+      state.settings.particles = e.target.checked;
       saveSettings();
       applySettingsToUI();
-      showToast('Pengaturan visual dikembalikan', 'ok');
+    });
+    el.toggleTilt.addEventListener('change', e => {
+      state.settings.tilt = e.target.checked;
+      saveSettings();
+      if (!state.settings.tilt) {
+        document.querySelectorAll('.tilt-surface').forEach(c => { c.style.transform = ''; });
+      }
+    });
+    el.toggleOrbs.addEventListener('change', e => {
+      state.settings.orbs = e.target.checked;
+      saveSettings();
+      applySettingsToUI();
+    });
+    el.toggleGlare.addEventListener('change', e => {
+      state.settings.glare = e.target.checked;
+      saveSettings();
+      applySettingsToUI();
     });
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2657,110 +3751,68 @@
     document.getElementById('openCmdBtn').addEventListener('click', openCmdModal);
     document.getElementById('closeCmdBtn').addEventListener('click', closeCmdModal);
     el.cmdModal.addEventListener('click', e => { if (e.target === el.cmdModal) closeCmdModal(); });
-    document.getElementById('cmdCopyReady').addEventListener('click', () => { closeCmdModal(); document.getElementById('copyReadyBtn').click(); });
+    document.getElementById('cmdCopyReady').addEventListener('click', () => { closeCmdModal(); copyAllReady(); });
+    document.getElementById('cmdRequeueCooldown').addEventListener('click', () => { closeCmdModal(); requeueCooldownNumbers(); });
     document.getElementById('cmdExportTxt').addEventListener('click', () => { closeCmdModal(); exportReportTxt(); });
-    (function(n){return n||{addEventListener:function(){}}})(document.getElementById('cmdOpenSettings')).addEventListener('click', () => { closeCmdModal(); switchTab('profile', 2); });
+    document.getElementById('cmdOpenSettings').addEventListener('click', () => { closeCmdModal(); switchTab('profile', 2); });
+
+    el.detailBackdrop.addEventListener('click', closeNumberDetail);
 
     window.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (el.cmdModal.classList.contains('open')) closeCmdModal();
         else openCmdModal();
-      } else if (e.key === 'Escape' && el.cmdModal.classList.contains('open')) {
-        closeCmdModal();
+      } else if (e.key === 'Escape') {
+        if (el.detailSheet.classList.contains('open')) closeNumberDetail();
+        if (el.cmdModal.classList.contains('open')) closeCmdModal();
       }
+    });
+
+    document.getElementById('btnGoogleLogin').addEventListener('click', () => {
+      if (window.AndroidBridge && typeof AndroidBridge.signInWithGoogle === 'function') {
+        AndroidBridge.signInWithGoogle();
+        showToast('Membuka Google Sign-In…', 'info');
+      } else {
+        showToast('Google Sign-In belum diintegrasikan pada build Android ini.', 'warn');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      state.user = null;
+      localStorage.removeItem(STORAGE_KEY_PROFILE);
+      if (window.AndroidBridge && typeof AndroidBridge.signOut === 'function') {
+        try { AndroidBridge.signOut(); } catch (e) {}
+      }
+      renderProfile();
+      showToast('Keluar dari akun', 'ok');
+    });
+
+    document.getElementById('btnClearSecure').addEventListener('click', () => {
+      state.history = [];
+      state.currentResults = [];
+      try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+      updateAllViews();
+      showToast('Semua data lokal dihapus', 'ok');
     });
   }
 
   function init() {
     loadState();
     applySettingsToUI();
-    initSpecularGlare();
+    initQuantumCanvas();
+    initSpatialPhysics();
     bindEvents();
     updateLineCounter();
     updateAllViews();
-    renderHistoryView();
     startCooldownTicker();
-    if (hasAndroidBridge()) {
-      el.engineStatusText.textContent = 'ENGINE INTERFACE / LINKED';
-    } else {
-      el.engineStatusText.textContent = 'ENGINE INTERFACE / WAITING APK';
-    }
+    el.engineStatusText.textContent = hasAndroidBridge()
+      ? 'ENGINE INTERFACE / LINKED'
+      : 'ENGINE INTERFACE / WAITING APK';
   }
 
   init();
-
-  var profileState = { user: null };
-  try {
-    var _ps = localStorage.getItem('metadetect_profile');
-    if (_ps) profileState.user = JSON.parse(_ps);
-  } catch (e) {}
-
-  function renderProfile() {
-    var guest = document.getElementById('profileGuest');
-    var user = document.getElementById('profileUser');
-    if (!guest || !user) return;
-    if (profileState.user && profileState.user.email) {
-      guest.style.display = 'none';
-      user.style.display = 'block';
-      var name = profileState.user.name || 'Pengguna';
-      document.getElementById('profileName').textContent = name;
-      document.getElementById('profileEmail').textContent = profileState.user.email || '';
-      document.getElementById('profileAvatarFallback').textContent = (name[0] || '?').toUpperCase();
-      var total = (state.history || []).reduce(function (n, h) { return n + ((h.items && h.items.length) || 0); }, 0) + ((state.currentResults && state.currentResults.length) || 0);
-      var allItems = (state.history || []).reduce(function (a, h) { return a.concat(h.items || []); }, []).concat(state.currentResults || []);
-      var ready = allItems.filter(function (x) { return x.status === 'READY'; }).length;
-      document.getElementById('profTotalScan').textContent = total;
-      document.getElementById('profReady').textContent = ready;
-      document.getElementById('profSessions').textContent = (state.history || []).length;
-    } else {
-      guest.style.display = 'block';
-      user.style.display = 'none';
-    }
-  }
-
-  var _btnG = document.getElementById('btnGoogleLogin');
-  if (_btnG) _btnG.addEventListener('click', function () {
-    if (window.AndroidBridge && AndroidBridge.signInWithGoogle) {
-      AndroidBridge.signInWithGoogle();
-      showToast('Membuka Google Sign-In…', 'ok');
-    } else {
-      profileState.user = { name: 'Pengguna MetaDetect', email: 'user@gmail.com' };
-      localStorage.setItem('metadetect_profile', JSON.stringify(profileState.user));
-      renderProfile();
-      showToast('Sesi lokal aktif — hubungkan Google di native untuk produksi', 'ok');
-    }
-  });
-  var _btnL = document.getElementById('btnLogout');
-  if (_btnL) _btnL.addEventListener('click', function () {
-    profileState.user = null;
-    localStorage.removeItem('metadetect_profile');
-    if (window.AndroidBridge && AndroidBridge.signOut) AndroidBridge.signOut();
-    renderProfile();
-    showToast('Keluar dari akun', 'ok');
-  });
-  var _btnC = document.getElementById('btnClearSecure');
-  if (_btnC) _btnC.addEventListener('click', function () {
-    state.history = [];
-    state.currentResults = [];
-    try { localStorage.removeItem('metadetect_v2_history'); } catch (e) {}
-    updateAllViews();
-    renderProfile();
-    showToast('Data lokal dihapus', 'ok');
-  });
-  window.onGoogleSignInResult = function (json) {
-    try {
-      var d = typeof json === 'string' ? JSON.parse(json) : json;
-      profileState.user = { name: d.name || d.displayName || 'User', email: d.email || '', photo: d.photo || d.photoUrl || '' };
-      localStorage.setItem('metadetect_profile', JSON.stringify(profileState.user));
-      renderProfile();
-      showToast('Login Google berhasil', 'ok');
-    } catch (e) { showToast('Gagal login Google', 'warn'); }
-  };
-  renderProfile();
-
 })();
 </script>
-
 </body>
 </html>
