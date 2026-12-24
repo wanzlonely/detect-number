@@ -24,6 +24,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
 import android.text.InputType
 import android.util.TypedValue
+import android.util.Base64
+import android.util.Log
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
@@ -43,6 +45,17 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import java.security.SecureRandom
 import androidx.core.graphics.ColorUtils
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -934,6 +947,118 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun makeGoogleNonce(): String {
+        val bytes = ByteArray(32)
+        SecureRandom().nextBytes(bytes)
+        return Base64.encodeToString(
+            bytes,
+            Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP
+        )
+    }
+
+    private fun setGoogleSignInLoading(loading: Boolean) {
+        if (!::uiWebView.isInitialized || uiWebView.visibility != View.VISIBLE) return
+        uiWebView.evaluateJavascript(
+            "window.onGoogleSignInLoading && window.onGoogleSignInLoading($loading);",
+            null
+        )
+    }
+
+    private fun dispatchGoogleSignInError(message: String) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onGoogleSignInError && window.onGoogleSignInError(${JSONObject.quote(message)});",
+            null
+        )
+    }
+
+    /**
+     * Native Google authentication through Android Credential Manager.
+     * The ID token is deliberately kept out of WebView/localStorage.
+     * No backend session is created until a server endpoint verifies the token.
+     */
+    private fun startGoogleSignIn() {
+        if (WEB_CLIENT_ID.isBlank() || WEB_CLIENT_ID.contains("YOUR_CLIENT_ID")) {
+            dispatchGoogleSignInError("Konfigurasi Google Client ID belum tersedia.")
+            return
+        }
+
+        scope.launch {
+            setGoogleSignInLoading(true)
+            try {
+                val googleOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(WEB_CLIENT_ID)
+                    .setNonce(makeGoogleNonce())
+                    .build()
+
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleOption)
+                    .build()
+
+                val result = CredentialManager.create(this@MainActivity).getCredential(
+                    request = request,
+                    context = this@MainActivity
+                )
+
+                val credential = result.credential
+                if (credential !is CustomCredential ||
+                    credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    throw IllegalStateException("Google tidak mengembalikan kredensial yang dikenali.")
+                }
+
+                val googleAccount = GoogleIdTokenCredential.createFrom(credential.data)
+                val email = googleAccount.id.trim()
+                if (email.isBlank()) {
+                    throw IllegalStateException("Email Google tidak tersedia.")
+                }
+
+                // Only profile fields are passed to the UI. The ID token remains native.
+                val profile = JSONObject().apply {
+                    put("provider", "google")
+                    put("name", googleAccount.displayName?.takeIf { it.isNotBlank() }
+                        ?: googleAccount.givenName?.takeIf { it.isNotBlank() }
+                        ?: email.substringBefore("@"))
+                    put("email", email)
+                    put("photo", googleAccount.profilePictureUri?.toString() ?: "")
+                }
+
+                uiWebView.evaluateJavascript(
+                    "window.onGoogleSignInResult && window.onGoogleSignInResult(${JSONObject.quote(profile.toString())});",
+                    null
+                )
+                Toast.makeText(this@MainActivity, "Akun Google berhasil dipilih", Toast.LENGTH_SHORT).show()
+            } catch (e: GetCredentialCancellationException) {
+                dispatchGoogleSignInError("Login Google dibatalkan.")
+            } catch (e: NoCredentialException) {
+                dispatchGoogleSignInError("Tidak ada akun Google yang tersedia di perangkat.")
+            } catch (e: GoogleIdTokenParsingException) {
+                Log.w("MetaDetectAuth", "Google ID token tidak dapat dibaca", e)
+                dispatchGoogleSignInError("Respons login Google tidak dapat dibaca.")
+            } catch (e: GetCredentialException) {
+                Log.w("MetaDetectAuth", "Credential Manager gagal", e)
+                dispatchGoogleSignInError("Login Google gagal. Periksa Google Play Services dan konfigurasi OAuth.")
+            } catch (e: Exception) {
+                Log.e("MetaDetectAuth", "Google sign-in error", e)
+                dispatchGoogleSignInError(e.message ?: "Login Google gagal.")
+            } finally {
+                setGoogleSignInLoading(false)
+            }
+        }
+    }
+
+    private fun clearGoogleCredentialState() {
+        scope.launch {
+            try {
+                CredentialManager.create(this@MainActivity)
+                    .clearCredentialState(ClearCredentialStateRequest())
+            } catch (e: Exception) {
+                Log.w("MetaDetectAuth", "Gagal membersihkan state Credential Manager", e)
+            }
+        }
+    }
+
     private fun copyTextToClipboard(label: String, text: String) {
         if (text.isBlank()) {
             Toast.makeText(this, "Tidak ada data", Toast.LENGTH_SHORT).show()
@@ -946,6 +1071,16 @@ class MainActivity : AppCompatActivity() {
 
     // ── JS Bridges ───────────────────────────────────────────
     inner class UiBridge {
+        @JavascriptInterface
+        fun signInWithGoogle() {
+            runOnUiThread { startGoogleSignIn() }
+        }
+
+        @JavascriptInterface
+        fun signOut() {
+            runOnUiThread { clearGoogleCredentialState() }
+        }
+
         @JavascriptInterface
         fun startBatchCheck(numbers: String) {
             runOnUiThread {
