@@ -13,6 +13,15 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.Build
+import android.os.Environment
+import android.net.Uri
+import android.content.ContentValues
+import android.provider.MediaStore
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.File
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -67,6 +76,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    private val filePickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingFileChooser?.onReceiveValue(uri?.let { arrayOf(it) })
+        pendingFileChooser = null
+    }
     private var scanJob: Job? = null
 
     private lateinit var webView: WebView
@@ -135,6 +149,8 @@ class MainActivity : AppCompatActivity() {
         scanJob?.cancel()
         scope.cancel()
         if (::webView.isInitialized) webView.destroy()
+        pendingFileChooser?.onReceiveValue(null)
+        pendingFileChooser = null
         if (::uiWebView.isInitialized) uiWebView.destroy()
         super.onDestroy()
     }
@@ -429,6 +445,24 @@ class MainActivity : AppCompatActivity() {
             clearCache(true)
             clearHistory()
             addJavascriptInterface(UiBridge(), "AndroidBridge")
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    pendingFileChooser?.onReceiveValue(null)
+                    pendingFileChooser = filePathCallback
+                    return try {
+                        filePickerLauncher.launch(arrayOf("text/plain", "text/*"))
+                        true
+                    } catch (e: Exception) {
+                        pendingFileChooser?.onReceiveValue(null)
+                        pendingFileChooser = null
+                        false
+                    }
+                }
+            }
             webViewClient = WebViewClient()
             setBackgroundColor(Color.parseColor("#080a12"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -875,8 +909,49 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun exportReport() {
             runOnUiThread {
-                copyTextToClipboard("MetaDetect Report", fullLogs.joinToString("\n"))
-                Toast.makeText(this@MainActivity, "Laporan disalin. Tempel ke file .txt untuk menyimpan.", Toast.LENGTH_LONG).show()
+                val reportText = buildString {
+                    appendLine("METADETECT SCAN REPORT")
+                    appendLine("Waktu: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())}")
+                    appendLine("Total hasil: ${fullLogs.size}")
+                    appendLine("--------------------------------------------------")
+                    append(fullLogs.joinToString("\n"))
+                }
+                val fileName = "metadetect-report-${System.currentTimeMillis()}.txt"
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                            put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                            put(MediaStore.Downloads.IS_PENDING, 1)
+                        }
+                        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("Tidak dapat membuat file di Download")
+                        try {
+                            contentResolver.openOutputStream(uri)?.use { output ->
+                                output.write(reportText.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("Tidak dapat menulis file laporan")
+                            val complete = ContentValues().apply {
+                                put(MediaStore.Downloads.IS_PENDING, 0)
+                            }
+                            contentResolver.update(uri, complete, null, null)
+                        } catch (e: Exception) {
+                            contentResolver.delete(uri, null, null)
+                            throw e
+                        }
+                    } else {
+                        val directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                        if (!directory.exists() && !directory.mkdirs()) {
+                            throw IllegalStateException("Folder laporan tidak dapat dibuat")
+                        }
+                        File(directory, fileName).writeText(reportText, Charsets.UTF_8)
+                    }
+                    copyTextToClipboard("MetaDetect Report", reportText)
+                    Toast.makeText(this@MainActivity, "Laporan disimpan ke Download/$fileName dan disalin.", Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    copyTextToClipboard("MetaDetect Report", reportText)
+                    Toast.makeText(this@MainActivity, "Gagal menyimpan TXT. Laporan sudah disalin ke clipboard.", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
