@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
 import android.text.InputType
 import android.util.TypedValue
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -54,6 +55,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.CancellationException
 import okhttp3.ConnectionSpec
 import okhttp3.CookieJar
 import okhttp3.MediaType.Companion.toMediaType
@@ -669,6 +671,8 @@ class MainActivity : AppCompatActivity() {
 
             val parsedStr = parseResponseViaBridge(phoneInfo.toString(), existRaw, codeRaw)
             JSONObject(parsedStr)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             JSONObject().apply {
                 put("success", false)
@@ -945,7 +949,23 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun startBatchCheck(numbers: String) {
             runOnUiThread {
-                inputPhones.setText(numbers)
+                val incoming = numbers.trim()
+                val parsedLines = if (incoming.startsWith("[") && incoming.endsWith("]")) {
+                    try {
+                        val array = JSONArray(incoming)
+                        (0 until array.length()).mapNotNull { index ->
+                            array.optString(index, "").trim().takeIf { it.isNotEmpty() }
+                        }
+                    } catch (e: Exception) {
+                        Log.w("MetaDetect", "Bridge payload bukan JSON array; dibaca per baris", e)
+                        incoming.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                    }
+                } else {
+                    incoming.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                }
+
+                // Accept both legacy JSON-array callers and current newline-delimited callers.
+                inputPhones.setText(parsedLines.joinToString("\n"))
                 startBatchCheck()
             }
         }
