@@ -2136,7 +2136,10 @@
       card.querySelector('.load-session-btn').addEventListener('click', () => {
         state.currentResults = session.items.map(x => Object.assign({}, x));
         updateAllViews();
-        switchTab('results', 1);
+        // Results are rendered inside the Scan view; no standalone Results tab exists.
+        switchTab('scan', 0);
+        const resultsAnchor = document.getElementById('scanResultsList') || document.getElementById('fullResultsList');
+        if (resultsAnchor) resultsAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showToast('Sesi dipulihkan ke tab Results', 'ok');
       });
       card.querySelector('.del-btn').addEventListener('click', () => {
