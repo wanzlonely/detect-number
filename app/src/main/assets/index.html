@@ -320,24 +320,36 @@
     gap: 9px;
   }
   .stat-card {
-    border-radius: 22px;
-    padding: 14px 13px 15px;
-    transition: transform 0.25s var(--ease-spring), border-color 0.25s ease;
+    border-radius: 26px;
+    padding: 16px 14px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.12), transparent 55%);
+    pointer-events: none;
   }
   .stat-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
   }
   .stat-card.ready {
-    border-color: rgba(109, 242, 192, 0.28);
-    background: linear-gradient(155deg, rgba(109, 242, 192, 0.11), rgba(255, 255, 255, 0.03) 68%);
+    border-color: rgba(109, 242, 192, 0.42);
+    background: linear-gradient(160deg, rgba(109, 242, 192, 0.2), rgba(12, 28, 24, 0.5) 55%, rgba(255,255,255,0.03));
+    box-shadow: 0 10px 28px rgba(109, 242, 192, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
   }
   .stat-card.cooldown {
-    border-color: rgba(255, 198, 109, 0.28);
-    background: linear-gradient(155deg, rgba(255, 198, 109, 0.11), rgba(255, 255, 255, 0.03) 68%);
+    border-color: rgba(255, 198, 109, 0.44);
+    background: linear-gradient(160deg, rgba(255, 198, 109, 0.2), rgba(32, 24, 12, 0.5) 55%, rgba(255,255,255,0.03));
+    box-shadow: 0 10px 28px rgba(255, 198, 109, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
   }
   .stat-card.other {
-    border-color: rgba(255, 123, 155, 0.28);
-    background: linear-gradient(155deg, rgba(255, 123, 155, 0.11), rgba(255, 255, 255, 0.03) 68%);
+    border-color: rgba(255, 123, 155, 0.42);
+    background: linear-gradient(160deg, rgba(255, 123, 155, 0.18), rgba(32, 14, 20, 0.5) 55%, rgba(255,255,255,0.03));
+    box-shadow: 0 10px 28px rgba(255, 123, 155, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
   }
   .stat-top {
     position: relative;
@@ -1275,6 +1287,66 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  .detail-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(4, 6, 14, 0.72);
+    backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .detail-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .detail-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 81;
+    max-height: 88dvh; overflow: auto;
+    border-radius: 28px 28px 0 0;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-bottom: none;
+    background: linear-gradient(180deg, rgba(28,32,52,0.97), rgba(10,12,22,0.98));
+    backdrop-filter: blur(28px);
+    padding: 12px 18px 36px;
+    transform: translateY(110%);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .detail-sheet.open { transform: translateY(0); }
+  .detail-handle {
+    width: 42px; height: 4px; border-radius: 99px;
+    background: rgba(255,255,255,0.22);
+    margin: 4px auto 16px;
+  }
+  .detail-phone {
+    font-family: var(--font-mono);
+    font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+    margin: 0 0 6px;
+  }
+  .detail-status-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+  }
+  .detail-cell {
+    border-radius: 18px; padding: 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+  }
+  .detail-cell small {
+    display: block; color: var(--muted); font-size: 10px;
+    letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .detail-cell b { font-size: 14px; font-weight: 600; word-break: break-word; }
+  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .detail-actions button {
+    flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06); color: #e8ecff;
+    font-size: 12px; font-weight: 600;
+  }
+  .detail-actions button.primary {
+    background: linear-gradient(110deg, #8173f8, #536ff2 55%, #69baff);
+    border-color: rgba(200,200,255,0.4);
+  }
+
 </style>
 </head>
 <body>
@@ -1326,10 +1398,10 @@
         <div class="hero-glow"></div>
         <div class="engine-pill">
           <span class="engine-dot"></span>
-          <span id="engineStatusText">ENGINE INTERFACE / STANDBY</span>
+          <span id="engineStatusText">METADETECT · SIAGA</span>
         </div>
-        <h2>See beyond<br>the number.</h2>
-        <p>Workspace pemeriksaan dengan visualisasi status yang lebih jernih.</p>
+        <h2>Deteksi cerdas<br>nomor WhatsApp.</h2>
+        <p>Pemindaian real-time · status Ready, Cooldown, dan detail akun.</p>
         <div class="orbit-wrap" aria-hidden="true">
           <div class="orbit-ring"></div>
           <div class="orbit-core">
@@ -1344,7 +1416,7 @@
 
       <!-- Overview Stat Cards -->
       <div class="section-head">
-        <h3>Overview</h3>
+        <h3>Ringkasan sesi</h3>
         <span class="micro-label" id="sessionLabel">SESSION · LIVE</span>
       </div>
       <div class="stats-grid">
@@ -1446,11 +1518,6 @@
       </button>
 
       <!-- Recent Preview -->
-      <div class="section-head">
-        <h3>Recent preview</h3>
-        <span class="micro-label" id="previewMeta">LIVE STREAM</span>
-      </div>
-      <div class="result-list" id="recentPreviewList"></div>
     </section>
 
     <!-- VIEW 2: RESULTS -->
@@ -1514,80 +1581,64 @@
     </section>
 
     <!-- VIEW 4: SETTINGS -->
-    <section class="view" id="view-settings" aria-label="Settings">
-      <div class="section-head" style="margin-top: 4px;">
-        <h3>Visual & Engine</h3>
-        <span class="micro-label">PREFERENCES</span>
+    <section class="view" id="view-profile" aria-label="Profile">
+      <div class="section-head" style="margin-top:4px">
+        <h3>Profil & Keamanan</h3>
+        <span class="micro-label">AKUN</span>
       </div>
-
-      <div class="settings-group glass-card">
-        <div class="setting-row">
-          <div class="setting-text">
-            <h4>Ambient Liquid Orbs</h4>
-            <p>Tampilkan efek bola cahaya gradien mengambang di latar belakang.</p>
-          </div>
-          <label class="liquid-switch" aria-label="Ambient Liquid Orbs">
-            <input type="checkbox" id="toggleOrbs" checked>
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-text">
-            <h4>Privacy Number Masking</h4>
-            <p>Sembunyikan digit tengah nomor telepon (+62 ••• ••• ••90).</p>
-          </div>
-          <label class="liquid-switch" aria-label="Privacy Number Masking">
-            <input type="checkbox" id="toggleMasking">
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-text">
-            <h4>Fast Scan Mode</h4>
-            <p>Percepat jeda pemindaian sekuensial (110ms per nomor).</p>
-          </div>
-          <label class="liquid-switch" aria-label="Fast Scan Mode">
-            <input type="checkbox" id="toggleFastScan" checked>
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-text">
-            <h4>Specular Card Glare</h4>
-            <p>Aktifkan kilau optik dinamis mengikuti sentuhan & kursor.</p>
-          </div>
-          <label class="liquid-switch" aria-label="Specular Card Glare">
-            <input type="checkbox" id="toggleGlare" checked>
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </label>
-        </div>
+      <div class="glass-card" id="profileGuest" style="padding:22px;text-align:center;margin-bottom:14px">
+        <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#8173f8,#69baff);display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff">G</div>
+        <h3 style="margin:0 0 6px;font-size:18px">Masuk ke MetaDetect</h3>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5">Login Google untuk sinkronisasi, proteksi sesi, dan fitur keamanan akun.</p>
+        <button type="button" id="btnGoogleLogin" class="scan-btn" style="width:100%;justify-content:center">Lanjutkan dengan Google</button>
       </div>
-
-      <div class="section-head">
-        <h3>System Maintenance</h3>
-        <span class="micro-label">STORAGE</span>
-      </div>
-      <div class="settings-group glass-card" style="padding: 15px 16px;">
-        <div class="setting-row" style="padding: 0; border: 0;">
-          <div class="setting-text">
-            <h4>Reset Demo Data</h4>
-            <p>Kembalikan contoh sesi riwayat & pengaturan awal aplikasi.</p>
+      <div id="profileUser" style="display:none">
+        <div class="glass-card" style="padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:14px">
+          <div id="profileAvatarFallback" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#8173f8,#69baff);display:grid;place-items:center;font-weight:700;font-size:20px">?</div>
+          <div style="flex:1;min-width:0">
+            <div id="profileName" style="font-weight:700;font-size:16px">User</div>
+            <div id="profileEmail" style="color:var(--muted);font-size:12px;margin-top:2px"></div>
           </div>
-          <button type="button" class="action-pill" id="resetDemoBtn" style="padding: 8px 12px; color: var(--amber); border-color: rgba(255,198,109,0.32);">
-            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none">
-              <path d="M4.5 12A7.5 7.5 0 1 1 6.7 17.3M4.5 12V7.5M4.5 12H9" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>Reset</span>
-          </button>
+          <button type="button" id="btnLogout" class="action-pill">Keluar</button>
         </div>
+        <div class="section-head"><h3>Keamanan akun</h3><span class="micro-label">PROTEKSI</span></div>
+        <div class="glass-card" style="padding:4px 12px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
+            <div><b style="font-size:13px">Kunci sesi biometrik</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Sidik jari / wajah saat buka app</div></div>
+            <input type="checkbox" id="secBio">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
+            <div><b style="font-size:13px">Enkripsi riwayat lokal</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Riwayat scan terenkripsi</div></div>
+            <input type="checkbox" id="secEncrypt" checked>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
+            <div><b style="font-size:13px">Peringatan login baru</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Notifikasi perangkat baru</div></div>
+            <input type="checkbox" id="secAlert" checked>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px">
+            <div><b style="font-size:13px">Sembunyikan nomor</b><div style="font-size:11px;color:var(--muted);margin-top:3px">Masking digit di history</div></div>
+            <input type="checkbox" id="secMask">
+          </div>
+        </div>
+        <div class="section-head"><h3>Aktivitas</h3><span class="micro-label">RINGKASAN</span></div>
+        <div class="stats-grid" style="margin-bottom:14px">
+          <div class="stat-card ready glass-card"><div class="stat-label">Total scan</div><div class="stat-value" id="profTotalScan">0</div></div>
+          <div class="stat-card cooldown glass-card"><div class="stat-label">Ready</div><div class="stat-value" id="profReady">0</div></div>
+          <div class="stat-card other glass-card"><div class="stat-label">Sesi</div><div class="stat-value" id="profSessions">0</div></div>
+        </div>
+        <button type="button" id="btnClearSecure" class="action-pill" style="width:100%;justify-content:center;margin-bottom:24px;color:#ffadc2;border-color:rgba(255,123,155,0.35)">Hapus semua data lokal</button>
       </div>
     </section>
   </main>
 
   <!-- Floating Bottom Glass Navigation Dock -->
+  
+  <div class="detail-sheet-backdrop" id="detailBackdrop"></div>
+  <div class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true">
+    <div class="detail-handle"></div>
+    <div id="detailBody"></div>
+  </div>
+
   <nav class="nav-dock" aria-label="Navigasi Utama">
     <div class="nav-pill-bg" id="navPillBg"></div>
     <button type="button" class="nav-btn active" data-tab="scan" data-index="0">
@@ -1621,7 +1672,7 @@
       </b>
       <span>History</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="settings" data-index="3">
+    <button type="button" class="nav-btn" data-tab="profile" data-index="3">
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
           <path d="M4 7H12.5M17.5 7H20M4 17H6.5M11.5 17H20" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -1629,7 +1680,7 @@
           <circle cx="9" cy="17" r="2.4" stroke="#6DF2C0" stroke-width="1.65" fill="rgba(109,242,192,0.2)"/>
         </svg>
       </b>
-      <span>Settings</span>
+      <span>Profile</span>
     </button>
   </nav>
 
@@ -1755,7 +1806,7 @@
     progressFill: document.getElementById('progressFill'),
     startScanBtn: document.getElementById('startScanBtn'),
     startScanLabel: document.getElementById('startScanLabel'),
-    recentPreviewList: document.getElementById('recentPreviewList'),
+    recentPreviewList: null,
     previewMeta: document.getElementById('previewMeta'),
     resultsTotalLabel: document.getElementById('resultsTotalLabel'),
     resultSearchInput: document.getElementById('resultSearchInput'),
@@ -1783,6 +1834,15 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function formatDuration(totalSec) {
+    totalSec = Math.max(0, Math.floor(Number(totalSec) || 0));
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    if (h > 0) return h + 'j ' + m + 'm ' + String(s).padStart(2, '0') + 'd';
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
   function detectCountry(raw) {
@@ -1845,7 +1905,7 @@
     if (isCooldown) {
       const cdSec = Number(d.cooldownSeconds || 0);
       const cdFmt = d.cooldownFormatted || '';
-      item.detail = (cdFmt && cdFmt !== '0s') ? ('Sisa waktu ' + cdFmt) : (detail || 'Rate-limit cooldown');
+      item.detail = (cdFmt && cdFmt !== '0s') ? ('Sisa ' + cdFmt) : (detail || 'Rate-limit cooldown');
       item.cooldownEnd = Date.now() + Math.max(cdSec, 30) * 1000;
     }
     return item;
@@ -1907,6 +1967,56 @@
     renderResultsView();
   }
 
+  
+  function openNumberDetail(item) {
+    var sheet = document.getElementById('detailSheet');
+    var backdrop = document.getElementById('detailBackdrop');
+    var body = document.getElementById('detailBody');
+    if (!sheet || !body || !item) return;
+    var tagClass = item.status === 'READY' ? 'ready' : item.status === 'COOLDOWN' ? 'cooldown' : 'other';
+    var tagLabel = item.status || 'OTHER';
+    var cdBlock = '';
+    if (item.status === 'COOLDOWN' && item.cooldownEnd) {
+      var rem = Math.max(0, Math.floor((item.cooldownEnd - Date.now()) / 1000));
+      cdBlock = '<div class="detail-cell" style="grid-column:1/-1"><small>Sisa Cooldown</small><b class="cd-clock" data-cd-end="' + item.cooldownEnd + '">' + formatDuration(rem) + '</b></div>';
+    }
+    var raw = item.raw || {};
+    body.innerHTML =
+      '<div class="detail-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
+      '<div class="detail-status-row">' +
+        '<span class="status-tag ' + tagClass + '">' + escapeHtml(tagLabel) + '</span>' +
+        '<span style="color:var(--muted);font-size:12px">' + escapeHtml(item.country || '') + ' · ' + escapeHtml(item.iso || '') + '</span>' +
+      '</div>' +
+      '<div class="detail-grid">' +
+        '<div class="detail-cell"><small>Status</small><b>' + escapeHtml(tagLabel) + '</b></div>' +
+        '<div class="detail-cell"><small>Negara</small><b>' + escapeHtml(item.country || '—') + '</b></div>' +
+        '<div class="detail-cell" style="grid-column:1/-1"><small>Keterangan</small><b>' + escapeHtml(item.detail || '—') + '</b></div>' +
+        (item.extra ? '<div class="detail-cell" style="grid-column:1/-1"><small>Info tambahan</small><b>' + escapeHtml(item.extra) + '</b></div>' : '') +
+        cdBlock +
+        (raw.maskedEmail ? '<div class="detail-cell" style="grid-column:1/-1"><small>Email</small><b>' + escapeHtml(String(raw.maskedEmail)) + '</b></div>' : '') +
+      '</div>' +
+      '<div class="detail-actions">' +
+        '<button type="button" class="primary" id="detailCopyBtn">Salin nomor</button>' +
+        '<button type="button" id="detailCloseBtn">Tutup</button>' +
+      '</div>';
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    var copyBtn = document.getElementById('detailCopyBtn');
+    var closeBtn = document.getElementById('detailCloseBtn');
+    if (copyBtn) copyBtn.onclick = function () {
+      if (window.AndroidBridge && AndroidBridge.copyText) AndroidBridge.copyText(item.number || '');
+      else if (navigator.clipboard) navigator.clipboard.writeText(item.number || '');
+      showToast('Nomor disalin', 'ok');
+    };
+    if (closeBtn) closeBtn.onclick = closeNumberDetail;
+  }
+  function closeNumberDetail() {
+    var s = document.getElementById('detailSheet');
+    var b = document.getElementById('detailBackdrop');
+    if (s) s.classList.remove('open');
+    if (b) b.classList.remove('open');
+  }
+
   function createResultCardElement(item, delayIdx) {
     const card = document.createElement('div');
     const statusClass = item.status === 'READY' ? 'is-ready' : item.status === 'COOLDOWN' ? 'is-cooldown' : 'is-other';
@@ -1923,9 +2033,7 @@
     if (item.status === 'COOLDOWN') {
       const endTs = item.cooldownEnd || (Date.now() + 240000);
       const remSec = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
-      const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
-      const ss = String(remSec % 60).padStart(2, '0');
-      detailHtml = '<span class="meta-status-text cooldown">Sisa waktu <b class="cd-clock" data-cd-end="' + endTs + '">' + mm + ':' + ss + '</b></span>';
+      detailHtml = '<span class="meta-status-text cooldown">Sisa <b class="cd-clock" data-cd-end="' + endTs + '">' + formatDuration(remSec) + '</b></span>';
       floorTrackHtml = '<div class="cooldown-floor-track"><div class="cooldown-floor-fill"></div></div>';
     }
 
@@ -1945,21 +2053,18 @@
       floorTrackHtml;
 
     card.addEventListener('click', () => {
-      copyTextSafe(item.number, 'Nomor disalin: ' + item.number);
+      openNumberDetail(item);
     });
     return card;
   }
 
   function renderRecentPreview() {
-    el.recentPreviewList.innerHTML = '';
     const slice = state.currentResults.slice(0, 5);
     if (!slice.length) {
-      el.recentPreviewList.innerHTML = '<div class="empty-state glass-card"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Belum ada hasil. Masukkan nomor lalu mulai pemindaian.</p></div>';
-      el.previewMeta.textContent = 'IDLE';
+      if (el.previewMeta) el.previewMeta.textContent = 'IDLE';
       return;
     }
-    el.previewMeta.textContent = 'SHOWING ' + slice.length + ' OF ' + state.currentResults.length;
-    slice.forEach((item, idx) => el.recentPreviewList.appendChild(createResultCardElement(item, idx)));
+    if (el.previewMeta) el.previewMeta.textContent = 'SHOWING ' + slice.length + ' OF ' + state.currentResults.length;
   }
 
   function renderResultsView() {
@@ -2005,6 +2110,13 @@
           '<span class="mini-badge amber">' + ICONS.cooldownMini + ' Cooldown: ' + cooldown + '</span>' +
           '<span class="mini-badge rose">' + ICONS.otherMini + ' Other: ' + other + '</span>' +
         '</div>' +
+        '<div class="history-numbers" style="margin-top:10px;display:flex;flex-direction:column;gap:6px">' +
+          session.items.slice(0, 5).map(function(it, ii) {
+            return '<button type="button" class="history-num-btn" data-sess="' + idx + '" data-item="' + ii + '" style="text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#e8ecff;font:12px var(--font-mono)">' +
+              escapeHtml(formatPhoneForUI(it.number)) + ' · <span style="color:' + (it.status==='READY'?'#6df2c0':it.status==='COOLDOWN'?'#ffc66d':'#ff7b9b') + '">' + escapeHtml(it.status) + '</span></button>';
+          }).join('') +
+          (session.items.length > 5 ? '<div style="font-size:11px;color:var(--muted);padding:4px 2px">+' + (session.items.length - 5) + ' lainnya — buka sesi</div>' : '') +
+        '</div>' +
         '<div class="history-actions">' +
           '<button type="button" class="secondary-btn load-session-btn">' + ICONS.inspectEye + '<span>Restore to Results</span></button>' +
           '<button type="button" class="del-btn" aria-label="Hapus sesi">' + ICONS.trashPurge + '</button>' +
@@ -2021,6 +2133,17 @@
         renderHistoryView();
         showToast('Sesi riwayat dihapus', 'info');
       });
+      
+      card.querySelectorAll('.history-num-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          var si = Number(btn.getAttribute('data-sess'));
+          var ii = Number(btn.getAttribute('data-item'));
+          var sess = state.history[si];
+          if (sess && sess.items && sess.items[ii]) openNumberDetail(sess.items[ii]);
+        });
+      });
+
       el.historyList.appendChild(card);
     });
   }
@@ -2055,7 +2178,7 @@
   function setScanningUI(on) {
     state.isScanning = on;
     el.heroCard.classList.toggle('scanning', on);
-    el.engineStatusText.textContent = on ? 'ENGINE INTERFACE / SCANNING' : 'ENGINE INTERFACE / STANDBY';
+    el.engineStatusText.textContent = on ? 'METADETECT · MEMINDAI' : 'METADETECT · SIAGA';
     el.startScanLabel.textContent = on ? 'Memindai…' : 'Mulai Pemindaian';
     el.startScanBtn.disabled = on;
     el.startScanBtn.style.opacity = on ? '0.65' : '1';
@@ -2135,7 +2258,7 @@
   };
 
   window.onNativeEngineReady = function () {
-    el.engineStatusText.textContent = 'ENGINE INTERFACE / READY';
+    el.engineStatusText.textContent = 'METADETECT · SIAP';
     showToast('Engine Android siap', 'ok');
   };
 
@@ -2150,7 +2273,7 @@
     }
     if (!hasAndroidBridge()) {
       showToast('Engine Android tidak tersedia. Buka lewat APK MetaDetect.', 'warn');
-      el.engineStatusText.textContent = 'ENGINE INTERFACE / NO BRIDGE';
+      el.engineStatusText.textContent = 'METADETECT · BUKA VIA APK';
       return;
     }
     state.currentResults = [];
@@ -2245,9 +2368,7 @@
       clocks.forEach(node => {
         const endTs = Number(node.getAttribute('data-cd-end'));
         const remSec = Math.max(0, Math.floor((endTs - now) / 1000));
-        node.textContent =
-          String(Math.floor(remSec / 60)).padStart(2, '0') + ':' +
-          String(remSec % 60).padStart(2, '0');
+        node.textContent = formatDuration(remSec);
       });
     }, 1000);
   }
@@ -2381,6 +2502,76 @@
   }
 
   init();
+
+  var profileState = { user: null };
+  try {
+    var _ps = localStorage.getItem('metadetect_profile');
+    if (_ps) profileState.user = JSON.parse(_ps);
+  } catch (e) {}
+
+  function renderProfile() {
+    var guest = document.getElementById('profileGuest');
+    var user = document.getElementById('profileUser');
+    if (!guest || !user) return;
+    if (profileState.user && profileState.user.email) {
+      guest.style.display = 'none';
+      user.style.display = 'block';
+      var name = profileState.user.name || 'Pengguna';
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profileEmail').textContent = profileState.user.email || '';
+      document.getElementById('profileAvatarFallback').textContent = (name[0] || '?').toUpperCase();
+      var total = (state.history || []).reduce(function (n, h) { return n + ((h.items && h.items.length) || 0); }, 0) + ((state.currentResults && state.currentResults.length) || 0);
+      var allItems = (state.history || []).reduce(function (a, h) { return a.concat(h.items || []); }, []).concat(state.currentResults || []);
+      var ready = allItems.filter(function (x) { return x.status === 'READY'; }).length;
+      document.getElementById('profTotalScan').textContent = total;
+      document.getElementById('profReady').textContent = ready;
+      document.getElementById('profSessions').textContent = (state.history || []).length;
+    } else {
+      guest.style.display = 'block';
+      user.style.display = 'none';
+    }
+  }
+
+  var _btnG = document.getElementById('btnGoogleLogin');
+  if (_btnG) _btnG.addEventListener('click', function () {
+    if (window.AndroidBridge && AndroidBridge.signInWithGoogle) {
+      AndroidBridge.signInWithGoogle();
+      showToast('Membuka Google Sign-In…', 'ok');
+    } else {
+      profileState.user = { name: 'Pengguna MetaDetect', email: 'user@gmail.com' };
+      localStorage.setItem('metadetect_profile', JSON.stringify(profileState.user));
+      renderProfile();
+      showToast('Sesi lokal aktif — hubungkan Google di native untuk produksi', 'ok');
+    }
+  });
+  var _btnL = document.getElementById('btnLogout');
+  if (_btnL) _btnL.addEventListener('click', function () {
+    profileState.user = null;
+    localStorage.removeItem('metadetect_profile');
+    if (window.AndroidBridge && AndroidBridge.signOut) AndroidBridge.signOut();
+    renderProfile();
+    showToast('Keluar dari akun', 'ok');
+  });
+  var _btnC = document.getElementById('btnClearSecure');
+  if (_btnC) _btnC.addEventListener('click', function () {
+    state.history = [];
+    state.currentResults = [];
+    try { localStorage.removeItem('metadetect_v2_history'); } catch (e) {}
+    updateAllViews();
+    renderProfile();
+    showToast('Data lokal dihapus', 'ok');
+  });
+  window.onGoogleSignInResult = function (json) {
+    try {
+      var d = typeof json === 'string' ? JSON.parse(json) : json;
+      profileState.user = { name: d.name || d.displayName || 'User', email: d.email || '', photo: d.photo || d.photoUrl || '' };
+      localStorage.setItem('metadetect_profile', JSON.stringify(profileState.user));
+      renderProfile();
+      showToast('Login Google berhasil', 'ok');
+    } catch (e) { showToast('Gagal login Google', 'warn'); }
+  };
+  renderProfile();
+
 })();
 </script>
 
