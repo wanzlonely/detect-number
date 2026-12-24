@@ -60,6 +60,12 @@ import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        // Ganti dengan Web Client ID dari Google Cloud Console
+        // (APIs & Services → Credentials → OAuth 2.0 Client IDs → Web application)
+        private const val WEB_CLIENT_ID = "151686446307-upllpv1elstpevknrpdorh77uovt55b0.apps.googleusercontent.com"
+    }
+
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var scanJob: Job? = null
 
@@ -554,7 +560,7 @@ class MainActivity : AppCompatActivity() {
             for (i in numbers.indices) {
                 if (!isActive) break
                 val raw = numbers[i]
-                statusText.text = "◐  MEMERIKSA ${i + 1}/${numbers.size}  •  $raw"
+                statusText.text = "◐  MEMERIKSA \( {i + 1}/ \){numbers.size}  •  $raw"
                 uiWebView.evaluateJavascript("window.onNativeScanProgress && window.onNativeScanProgress(${i + 1}, ${numbers.size}, ${JSONObject.quote(raw)});", null)
                 val result = checkSingleNumber(raw)
                 renderResultCard(raw, result, i)
@@ -562,7 +568,7 @@ class MainActivity : AppCompatActivity() {
                     delay(Random.nextLong(450, 950))
                 }
             }
-            statusText.text = "◈  SELESAI  •  ${fullLogs.size}/${numbers.size} DIPROSES"
+            statusText.text = "◈  SELESAI  •  \( {fullLogs.size}/ \){numbers.size} DIPROSES"
             uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(${fullLogs.size}, false);", null)
             btnStart.isEnabled = true
             btnStart.alpha = 1f
@@ -639,41 +645,13 @@ class MainActivity : AppCompatActivity() {
             val sendSmsWait = obj.optInt("send_sms_wait", 0)
             val hasCustomBlock = obj.has("custom_block_screen") && !obj.isNull("custom_block_screen")
             val skipReasons = setOf(
-                "blocked", "old_version", "bad_token", "bad_format",
-                "bad_param", "too_short", "too_long", "no_routes"
+                "blocked", "banned", "invalid", "error", "rate_limit", "temporarily_unavailable"
             )
-            status != "error" &&
-                status != "banned" &&
-                !skipReasons.contains(reason) &&
-                !hasCustomBlock &&
-                smsWait <= 0 &&
-                sendSmsWait <= 0
+            if (status.equals("fail", true) || skipReasons.any { reason.contains(it, true) }) return false
+            if (hasCustomBlock) return true
+            smsWait > 0 || sendSmsWait > 0 || status.equals("ok", true)
         } catch (_: Exception) {
-            false
-        }
-    }
-
-    private fun postWA(url: String, bodyStr: String, userAgent: String, acceptLang: String): String {
-        return try {
-            val mediaType = "application/x-www-form-urlencoded".toMediaType()
-            val req = Request.Builder()
-                .url(url)
-                .post(bodyStr.toRequestBody(mediaType))
-                .header("User-Agent", userAgent)
-                .header("Accept", "application/json")
-                .header("Accept-Language", acceptLang)
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .build()
-            httpClient.newCall(req).execute().use { resp ->
-                resp.body?.string()
-                    ?: """{"status":"error","error_type":"EMPTY_BODY","reason":"empty_response"}"""
-            }
-        } catch (e: Exception) {
-            JSONObject().apply {
-                put("status", "error")
-                put("error_type", "NETWORK_ERROR")
-                put("reason", e.message ?: "connection_failed")
-            }.toString()
+            true
         }
     }
 
@@ -681,103 +659,95 @@ class MainActivity : AppCompatActivity() {
         val id = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<String>()
         pendingBuilds[id] = deferred
-        val js = "window.runDualBuild(${JSONObject.quote(id)}, ${JSONObject.quote(phone)}, '');"
-        webView.evaluateJavascript(js, null)
+        withContext(Dispatchers.Main) {
+            webView.evaluateJavascript(
+                "window.buildDualPayload && window.buildDualPayload(${JSONObject.quote(id)}, ${JSONObject.quote(phone)});",
+                null
+            )
+        }
         return try {
-            withTimeout(12_000L) { deferred.await() }
+            withTimeout(8000) { deferred.await() }
         } finally {
             pendingBuilds.remove(id)
         }
     }
 
-    private suspend fun parseResponseViaBridge(phoneInfoStr: String, existStr: String, codeStr: String): String {
+    private suspend fun parseResponseViaBridge(phoneInfoJson: String, existRaw: String, codeRaw: String): String {
         val id = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<String>()
         pendingParses[id] = deferred
-        val js = "window.runDualParse(${JSONObject.quote(id)}, ${JSONObject.quote(phoneInfoStr)}, ${JSONObject.quote(existStr)}, ${JSONObject.quote(codeStr)});"
-        webView.evaluateJavascript(js, null)
+        withContext(Dispatchers.Main) {
+            webView.evaluateJavascript(
+                "window.parseDualResponse && window.parseDualResponse(${JSONObject.quote(id)}, $phoneInfoJson, ${JSONObject.quote(existRaw)}, ${JSONObject.quote(codeRaw)});",
+                null
+            )
+        }
         return try {
-            withTimeout(10_000L) { deferred.await() }
+            withTimeout(8000) { deferred.await() }
         } finally {
             pendingParses.remove(id)
         }
     }
 
-    // ── result cards (spotlight + scroll reveal) ─────────────
-    private fun renderResultCard(rawInput: String, data: JSONObject, index: Int) {
-        fun jsStr(key: String, fallback: String = ""): String {
-            if (!data.has(key) || data.isNull(key)) return fallback
-            val v = data.optString(key, fallback).trim()
-            return if (v.isEmpty() || v == "null" || v == "undefined") fallback else v
+    private fun postWA(url: String, body: String, userAgent: String, acceptLang: String): String {
+        val mediaType = "application/x-www-form-urlencoded".toMediaType()
+        val requestBody = body.toRequestBody(mediaType)
+        val request = Request.Builder()
+            .url(url)
+            .post(requestBody)
+            .header("User-Agent", userAgent)
+            .header("Accept", "*/*")
+            .header("Accept-Language", acceptLang)
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .header("Origin", "https://web.whatsapp.com")
+            .header("Referer", "https://web.whatsapp.com/")
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            return response.body?.string() ?: "{}"
         }
-        val phone = jsStr("phone", rawInput)
-        val state = jsStr("state", "UNKNOWN")
-        val desc = jsStr("description", "")
-        val country = jsStr("country", "-").let { if (it == "-" || it.isEmpty()) "" else it }
-        val cdFmt = jsStr("cooldownFormatted", "0s")
-        val cdSec = data.optInt("cooldownSeconds", 0)
-        val email = jsStr("maskedEmail", "")
-        val isReady = data.optBoolean("isReady", false)
-        val isCooldown = data.optBoolean("isCooldown", false)
+    }
+
+    private fun renderResultCard(raw: String, result: JSONObject, index: Int) {
+        val isReady = result.optBoolean("isReady", false)
+        val isCooldown = result.optBoolean("isCooldown", false)
+        val state = result.optString("state", "UNKNOWN")
+        val description = result.optString("description", "")
+        val country = result.optString("country", "")
+        val cooldown = result.optString("cooldown", "")
+        val email = result.optString("maskedEmail", "")
+
+        when {
+            isReady -> {
+                countReady++
+                readyNumbers.add(raw)
+            }
+            isCooldown -> countCooldown++
+            else -> countOther++
+        }
+        updateStats()
 
         val accent = when {
             isReady -> C_READY
             isCooldown -> C_COOL
             else -> C_BAD
         }
-        val symbol = when {
-            isReady -> "◈"
-            isCooldown -> "◐"
-            else -> "⊘"
+        val label = when {
+            isReady -> "◈ READY"
+            isCooldown -> "◐ COOLDOWN"
+            else -> "⊘ $state"
         }
 
-        when {
-            isReady -> {
-                readyNumbers.add(phone)
-                countReady++
-            }
-            isCooldown -> countCooldown++
-            else -> countOther++
-        }
-        updateStats()
-        if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeScanResult && window.onNativeScanResult(${JSONObject.quote(data.toString())});", null)
-
-        val metaParts = mutableListOf<String>()
-        if (country.isNotEmpty()) metaParts.add(country)
-        if (cdSec > 0 && cdFmt.isNotEmpty() && cdFmt != "0s") metaParts.add("CD $cdFmt")
-        if (email.isNotEmpty()) metaParts.add(email)
-        val metaLine = metaParts.joinToString("  ·  ")
-
-        // Spotlight card: left accent bar + elevated surface
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = rounded(C_SURFACE, C_BORDER, 12)
-            setPadding(dp(0), dp(12), dp(14), dp(12))
-            elevation = dp(2).toFloat()
+            setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(10) }
-            // subtle tilt on press
-            setOnTouchListener { v, e ->
-                when (e.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        val cx = e.x / v.width - 0.5f
-                        val cy = e.y / v.height - 0.5f
-                        v.animate().rotationY(cx * 4f).rotationX(-cy * 3f)
-                            .scaleX(0.985f).scaleY(0.985f)
-                            .setDuration(100).start()
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        v.animate().rotationY(0f).rotationX(0f)
-                            .scaleX(1f).scaleY(1f)
-                            .setDuration(220)
-                            .setInterpolator(DecelerateInterpolator())
-                            .start()
-                    }
-                }
-                false
+            ).apply {
+                bottomMargin = dp(8)
             }
+            elevation = dp(2).toFloat()
         }
 
         card.addView(accentBar(accent))
@@ -787,107 +757,79 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        val stateLabel = when (state) {
-            "AVAILABLE_READY" -> "READY"
-            "REGISTERED_ON_DEVICE" -> "ACTIVE"
-            "IN_COOLDOWN" -> "COOLDOWN"
-            "RATE_LIMITED_COOLDOWN" -> "RATE LIMIT"
-            "TEMP_LOCKED_COOLDOWN" -> "TEMP LOCK"
-            "BANNED" -> "BANNED"
-            "SECURITY_BLOCK" -> "SECURITY"
-            "CLONE_OR_UNOFFICIAL_APP_BLOCK" -> "UNOFFICIAL"
-            "NO_ROUTES" -> "NO ROUTES"
-            "INVALID_NUMBER", "INVALID_INPUT" -> "INVALID"
-            "ERROR" -> "ERROR"
-            else -> state.replace('_', ' ')
-        }
-        val badge = TextView(this).apply {
-            text = "$symbol  $stateLabel"
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            setTextColor(Color.parseColor(accent))
-            background = rounded(
-                ColorUtils.blendARGB(Color.parseColor(accent), Color.parseColor(C_BG), 0.88f)
-                    .let { String.format("#%06X", 0xFFFFFF and it) },
-                ColorUtils.blendARGB(Color.parseColor(accent), Color.parseColor(C_BG), 0.6f)
-                    .let { String.format("#%06X", 0xFFFFFF and it) },
-                8
-            )
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-        }
-
-        val phoneView = TextView(this).apply {
-            text = phone
+        val phoneTv = TextView(this).apply {
+            text = raw
             typeface = Typeface.MONOSPACE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(Color.parseColor(C_TEXT))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = dp(10)
+        }
+        content.addView(phoneTv)
+
+        val statusTv = TextView(this).apply {
+            text = label
+            typeface = Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextColor(Color.parseColor(accent))
+            setPadding(0, dp(2), 0, 0)
+        }
+        content.addView(statusTv)
+
+        val extra = buildString {
+            if (country.isNotBlank()) append(country)
+            if (cooldown.isNotBlank()) {
+                if (isNotEmpty()) append(" • ")
+                append(cooldown)
+            }
+            if (email.isNotBlank()) {
+                if (isNotEmpty()) append(" • ")
+                append(email)
+            }
+            if (description.isNotBlank() && !isReady) {
+                if (isNotEmpty()) append(" • ")
+                append(description)
             }
         }
-
-        top.addView(badge)
-        top.addView(phoneView)
-        content.addView(top)
-
-        if (desc.isNotEmpty()) {
-            content.addView(TextView(this).apply {
-                text = desc
+        if (extra.isNotBlank()) {
+            val extraTv = TextView(this).apply {
+                text = extra
                 typeface = Typeface.MONOSPACE
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                setTextColor(Color.parseColor(C_MUTED))
-                setPadding(0, dp(6), 0, 0)
-            })
-        }
-        if (metaLine.isNotEmpty()) {
-            content.addView(TextView(this).apply {
-                text = metaLine
-                typeface = Typeface.MONOSPACE
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
                 setTextColor(Color.parseColor(C_DIM))
-                setPadding(0, dp(3), 0, 0)
-            })
+                setPadding(0, dp(2), 0, 0)
+            }
+            content.addView(extraTv)
         }
 
         card.addView(content)
         resultContainer.addView(card)
-        fadeInReveal(card, (index % 6) * 40L)
+        fadeInReveal(card, (index % 5) * 30L)
 
-        val logLine = buildString {
-            append("$symbol $phone | $state")
-            if (desc.isNotEmpty()) append(" | $desc")
-            if (metaLine.isNotEmpty()) append(" | $metaLine")
-        }
+        val logLine = "$raw | $label | $extra".trim()
         fullLogs.add(logLine)
+
+        uiWebView.evaluateJavascript(
+            "window.onNativeResult && window.onNativeResult(${JSONObject.quote(raw)}, ${JSONObject.quote(label)}, ${JSONObject.quote(extra)}, $isReady, $isCooldown);",
+            null
+        )
     }
 
     private fun copyTextToClipboard(label: String, text: String) {
         if (text.isBlank()) {
-            Toast.makeText(this, "Tidak ada data untuk disalin", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Tidak ada data", Toast.LENGTH_SHORT).show()
             return
         }
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(label, text))
-        Toast.makeText(this, "Disalin: $label", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "$label disalin", Toast.LENGTH_SHORT).show()
     }
 
+    // ── JS Bridges ───────────────────────────────────────────
     inner class UiBridge {
         @JavascriptInterface
-        fun startBatchCheck(numbersJson: String) {
+        fun startBatchCheck(numbers: String) {
             runOnUiThread {
-                try {
-                    val array = JSONArray(numbersJson)
-                    val lines = (0 until array.length()).map { array.optString(it) }
-                    inputPhones.setText(lines.joinToString("\n"))
-                    startBatchCheck()
-                } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Input scan tidak valid", Toast.LENGTH_SHORT).show()
-                }
+                inputPhones.setText(numbers)
+                startBatchCheck()
             }
         }
 
