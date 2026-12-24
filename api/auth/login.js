@@ -1,2 +1,48 @@
-const {redis,verifyPassword,makeSession,safeAccount,json,method}=require("./_lib");
-module.exports=async function(req,res){if(!method(req,res,"POST"))return;try{const b=req.body||{},l=String(b.login||"").trim().toLowerCase(),p=String(b.password||"");if(!l||!p||p.length>128)return json(res,400,{error:"Username/email dan password wajib diisi"});const id=await redis(["GET","account:username:"+l])||await redis(["GET","account:email:"+l]);if(!id)return json(res,401,{error:"Akun atau password salah"});const raw=await redis(["GET","account:"+id]);if(!raw)return json(res,401,{error:"Akun atau password salah"});const a=JSON.parse(raw);if(!await verifyPassword(p,a.passwordSalt,a.passwordHash))return json(res,401,{error:"Akun atau password salah"});return json(res,200,{account:safeAccount(a),session:makeSession(a)});}catch(e){return json(res,500,{error:e.message||"Login failed"});}};
+const crypto = require("node:crypto");
+const { redis, rateLimit, createSession, safeAccount, json, method } = require("./_lib");
+
+function verifyPassword(password, salt, expectedHex) {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, 64, (error, key) => {
+      if (error) return reject(error);
+      const expected = Buffer.from(expectedHex || "", "hex");
+      const actual = key;
+      resolve(expected.length === actual.length && crypto.timingSafeEqual(actual, expected));
+    });
+  });
+}
+
+module.exports = async function handler(req, res) {
+  if (!method(req, res, "POST")) return;
+  try {
+    if (!await rateLimit(req, "password-login", 8, 600)) {
+      return json(res, 429, { error: "Terlalu banyak percobaan login. Coba lagi nanti." });
+    }
+
+    const body = req.body || {};
+    const login = String(body.login || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    if (!login || !password || password.length > 128) {
+      return json(res, 400, { error: "Username/email dan password wajib diisi." });
+    }
+
+    const accountId =
+      await redis(["GET", "account:username:" + login]) ||
+      await redis(["GET", "account:email:" + login]);
+
+    if (!accountId) return json(res, 401, { error: "Akun atau password salah." });
+    const raw = await redis(["GET", "account:" + accountId]);
+    if (!raw) return json(res, 401, { error: "Akun atau password salah." });
+
+    const account = JSON.parse(raw);
+    if (!account.passwordSalt || !account.passwordHash ||
+        !await verifyPassword(password, account.passwordSalt, account.passwordHash)) {
+      return json(res, 401, { error: "Akun atau password salah." });
+    }
+
+    const session = await createSession(account);
+    return json(res, 200, { account: safeAccount(account), session });
+  } catch (error) {
+    return json(res, 500, { error: error.message || "Login gagal." });
+  }
+};
