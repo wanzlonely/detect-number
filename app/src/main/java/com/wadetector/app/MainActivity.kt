@@ -52,6 +52,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import org.json.JSONArray
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -63,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     private var scanJob: Job? = null
 
     private lateinit var webView: WebView
+    private lateinit var uiWebView: WebView
     private lateinit var inputPhones: EditText
     private lateinit var btnStart: Button
     private lateinit var btnStop: Button
@@ -127,6 +129,7 @@ class MainActivity : AppCompatActivity() {
         scanJob?.cancel()
         scope.cancel()
         if (::webView.isInitialized) webView.destroy()
+        if (::uiWebView.isInitialized) uiWebView.destroy()
         super.onDestroy()
     }
 
