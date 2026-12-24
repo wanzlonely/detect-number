@@ -4202,7 +4202,7 @@ state.currentResults = [];
 
   window.onRequireAccount = function () {
     if (state.isScanning) setScanningUI(false);
-    requireAccountAccess();
+    switchTab('profile', 2);
   };
 
   function runScan() {
