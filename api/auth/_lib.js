@@ -1,0 +1,14 @@
+const crypto = require("node:crypto");
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+const sessionSecret = process.env.ACCOUNT_SESSION_SECRET;
+function requiredEnv(){if(!redisUrl||!redisToken||!sessionSecret||sessionSecret.length<32)throw new Error("Auth backend environment is incomplete");}
+async function redis(command){requiredEnv();const r=await fetch(redisUrl,{method:"POST",headers:{Authorization:"Bearer "+redisToken,"Content-Type":"application/json"},body:JSON.stringify(command)});if(!r.ok)throw new Error("Account storage unavailable");const p=await r.json();if(p.error)throw new Error("Account storage operation failed");return p.result;}
+async function verifyGoogleIdToken(idToken){if(typeof idToken!=="string"||idToken.length<100||idToken.length>10000)throw new Error("Google ID token is invalid");const r=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(idToken));if(!r.ok)throw new Error("Google token verification failed");const d=await r.json();if(!process.env.GOOGLE_WEB_CLIENT_ID||d.aud!==process.env.GOOGLE_WEB_CLIENT_ID)throw new Error("Google OAuth audience mismatch");if(!["accounts.google.com","https://accounts.google.com"].includes(d.iss))throw new Error("Invalid Google token issuer");if(d.email_verified!=="true"||!d.sub||!d.email)throw new Error("Google email is not verified");if(!Number.isFinite(Number(d.exp))||Number(d.exp)*1000<=Date.now())throw new Error("Google token expired");return{sub:d.sub,email:d.email.toLowerCase(),name:d.name||d.email.split("@")[0],picture:d.picture||""};}
+function hashPassword(password,salt=crypto.randomBytes(16).toString("hex")){return new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,(e,k)=>e?reject(e):resolve({salt,hash:k.toString("hex")})));}
+function verifyPassword(password,salt,expected){return new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,(e,k)=>{if(e)return reject(e);const a=Buffer.from(k.toString("hex"),"hex"),b=Buffer.from(expected,"hex");resolve(a.length===b.length&&crypto.timingSafeEqual(a,b));}));}
+function makeSession(account){const p=Buffer.from(JSON.stringify({aid:account.id,sub:account.googleSub,exp:Date.now()+30*86400000})).toString("base64url");return p+"."+crypto.createHmac("sha256",sessionSecret).update(p).digest("base64url");}
+function safeAccount(a){return{accountId:a.id,username:a.username,email:a.email,displayName:a.displayName,photo:a.photo||""};}
+function json(res,status,body){res.status(status).setHeader("Cache-Control","no-store").json(body);}
+function method(req,res,expected){if(req.method!==expected){json(res,405,{error:"Method not allowed"});return false;}return true;}
+module.exports={redis,verifyGoogleIdToken,hashPassword,verifyPassword,makeSession,safeAccount,json,method};
