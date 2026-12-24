@@ -1289,7 +1289,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun submitAccountSetup(username: String, password: String, displayName: String) {
-            runOnUiThread { submitAccountSetup(username, password, displayName) }
+            runOnUiThread { this@MainActivity.submitAccountSetup(username, password, displayName) }
         }
 
         @JavascriptInterface
@@ -1302,7 +1302,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun searchOwnerAccounts(query: String) {
-            runOnUiThread { searchOwnerAccounts(query) }
+            runOnUiThread { this@MainActivity.searchOwnerAccounts(query) }
         }
 
         @JavascriptInterface
