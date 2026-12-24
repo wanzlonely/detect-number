@@ -4134,6 +4134,7 @@ state.currentResults = [];
     state.user = null;
     state.pendingSetup = null;
     renderProfile();
+    switchTab('profile', 2);
   };
 
   window.onOwnerLookupResult = function (json) {
@@ -4188,7 +4189,24 @@ state.currentResults = [];
     showToast(String(message || 'Login Google gagal'), 'warn');
   };
 
+  function hasAccountAccess() {
+    return !!(state.user && state.user.accountId && !state.pendingSetup);
+  }
+
+  function requireAccountAccess() {
+    if (hasAccountAccess()) return true;
+    showToast('Masuk atau buat akun MetaDetect terlebih dahulu untuk menggunakan fitur ini.', 'warn');
+    switchTab('profile', 2);
+    return false;
+  }
+
+  window.onRequireAccount = function () {
+    if (state.isScanning) setScanningUI(false);
+    requireAccountAccess();
+  };
+
   function runScan() {
+    if (!requireAccountAccess()) return;
     if (state.isScanning) return;
     const lines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     if (!lines.length) {
@@ -4227,6 +4245,11 @@ state.currentResults = [];
 
   let pillStretchTimer = null;
   function switchTab(tabName, index) {
+    if (tabName !== 'profile' && !hasAccountAccess()) {
+      showToast('Masuk atau buat akun MetaDetect terlebih dahulu untuk menggunakan fitur ini.', 'warn');
+      tabName = 'profile';
+      index = 2;
+    }
     const targetView = document.getElementById('view-' + tabName);
     if (!targetView) return;
     const jump = Math.abs(index - state.activeTabIndex);
@@ -4251,6 +4274,7 @@ state.currentResults = [];
   }
 
   async function pasteAndScan() {
+    if (!requireAccountAccess()) return;
     const start = document.getElementById('startScanBtn');
     switchTab('scan', 0);
     if (start.disabled) return showToast('Pemindaian masih berjalan', 'info');
@@ -4363,6 +4387,7 @@ state.currentResults = [];
   }
 
   function openCmdModal() {
+    if (!requireAccountAccess()) return;
     el.cmdModal.classList.add('open');
     el.cmdModal.setAttribute('aria-hidden', 'false');
   }
@@ -4974,6 +4999,7 @@ state.currentResults = [];
     bindEvents();
     updateLineCounter();
     updateAllViews();
+    if (!hasAccountAccess()) switchTab('profile', 2);
     startCooldownTicker();
     el.engineStatusText.textContent = hasAndroidBridge()
       ? 'Aplikasi terhubung'
