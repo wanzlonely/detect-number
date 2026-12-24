@@ -72,8 +72,18 @@ jobs:
             echo "::error::Tambahkan empat GitHub Actions secrets METADETECT_KEYSTORE_BASE64, METADETECT_KEYSTORE_PASSWORD, METADETECT_KEY_ALIAS, dan METADETECT_KEY_PASSWORD. Signing key tetap harus stabil agar SHA-1 Google OAuth tidak berubah setiap build."
             exit 1
           fi
-          printf '%s' "$METADETECT_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/metadetect-ci-debug.p12"
-          test -s "$RUNNER_TEMP/metadetect-ci-debug.p12"
+          KEYSTORE_B64="$(printf '%s' "$METADETECT_KEYSTORE_BASE64" | tr -d '[:space:]')"
+
+          if ! printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/metadetect-ci-debug.p12"; then
+            echo "::error::Base64 keystore tidak valid. Periksa ulang secret METADETECT_KEYSTORE_BASE64."
+            exit 1
+          fi
+
+          if [ ! -s "$RUNNER_TEMP/metadetect-ci-debug.p12" ]; then
+            echo "::error::File keystore hasil decode kosong."
+            exit 1
+          fi
+
           echo "METADETECT_CI_STORE_FILE=$RUNNER_TEMP/metadetect-ci-debug.p12" >> "$GITHUB_ENV"
 
       - name: Build Debug APK
@@ -99,19 +109,4 @@ jobs:
             exit 1
           fi
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/signing-certificate.txt
-          SHA1="$(awk -F': ' '/Signer #1 certificate SHA-1 digest/ {print toupper($2); exit}' app/build/outputs/apk/debug/signing-certificate.txt)"
-          if [ -z "$SHA1" ]; then
-            echo "::error::SHA-1 sertifikat APK tidak dapat dibaca."
-            exit 1
-          fi
-          echo "::notice title=Google OAuth SHA-1::$SHA1"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MetaDetect-APK-debug-v1.0.1
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/signing-certificate.txt
-          if-no-files-found: error
-          retention-days: 14
+          SHA1="$(awk -F': ' '/
