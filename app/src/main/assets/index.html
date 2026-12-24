@@ -1403,6 +1403,84 @@
     50% { transform: translate(-50%, calc(-50% - 4px)) scale(1.05); }
   }
 
+ 
+  /* ── MetaDetect UI polish + Hero Radar v3 (visual-only layer) ── */
+  :root {
+    --surface-border: rgba(191, 205, 255, .14);
+    --surface-fill: rgba(16, 22, 42, .58);
+    --space-section: 24px;
+  }
+  body { background-color:#070914; background-image:
+    radial-gradient(ellipse at 12% -5%, rgba(80,102,190,.23), transparent 42%),
+    radial-gradient(ellipse at 100% 58%, rgba(112,61,166,.17), transparent 38%),
+    linear-gradient(180deg,#080a14 0%,#070914 72%,#090b18 100%); }
+  .app { padding: max(18px, env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
+  .topbar { margin: 3px 2px 20px; }
+  .brand h1 { letter-spacing:-.65px; }
+  .view { animation-duration:.28s; }
+  .section-head { margin-top:var(--space-section); margin-bottom:12px; }
+  .section-head h3 { font-size:14.5px; letter-spacing:-.35px; }
+  .glass-card { border-color:var(--surface-border); background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(18,24,45,.48) 55%,rgba(255,255,255,.025)); }
+  .hero { min-height:194px; padding:23px 20px; border-radius:30px; isolation:isolate; background:
+    linear-gradient(120deg,rgba(21,30,61,.88),rgba(16,19,39,.7) 58%,rgba(38,27,68,.58)),
+    radial-gradient(circle at 88% 18%,rgba(116,144,255,.24),transparent 46%); }
+  .hero-content { position:relative; z-index:4; max-width:65%; }
+  .hero h2 { font-size:clamp(25px,6.5vw,30px); letter-spacing:-1.25px; margin:13px 0 10px; text-wrap:balance; }
+  .hero-title-accent { background:linear-gradient(95deg,#f5f7ff 8%,#b7d8ff 48%,#c9b7ff 95%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { font-size:12px; line-height:1.6; max-width:215px; color:#aab6d5; }
+  .hero-footnote { display:flex; align-items:center; gap:7px; margin-top:17px; font:9px/1.2 var(--font-mono); letter-spacing:1px; color:#8392bd; white-space:nowrap; }
+  .hero-live-mark { width:5px;height:5px;border-radius:50%;background:#6df2c0;box-shadow:0 0 9px #6df2c0;animation:heroLivePulse 1.8s ease-in-out infinite; }
+  .hero-version { padding:3px 5px;border:1px solid rgba(121,199,255,.22);border-radius:5px;color:#9bcfff;background:rgba(121,199,255,.07); }
+  .hero-grid-glow { position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.19;background-image:linear-gradient(rgba(132,160,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(132,160,255,.13) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(100deg,transparent 12%,#000 100%); }
+  .hero-scanline { position:absolute;inset:-45% 0 auto;height:45%;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(116,190,255,.09),transparent);animation:heroScanSweep 6s ease-in-out infinite; }
+  .hero-radar { right:15px;top:43px;width:122px;height:122px;overflow:visible; }
+  .radar-halo { position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(107,147,255,.2),rgba(101,128,255,.04) 55%,transparent 72%);filter:blur(5px);animation:radarHaloPulse 3.6s ease-in-out infinite; }
+  .orbit-ring { border-color:rgba(142,183,255,.3);box-shadow:inset 0 0 12px rgba(109,153,255,.035); }
+  .orbit-ring-one { inset:0;animation:radarOrbit 18s linear infinite; }
+  .orbit-ring-two { inset:12px;border-color:rgba(163,142,255,.4);transform:rotate(60deg) scaleX(1.38);animation:radarOrbitReverse 23s linear infinite; }
+  .orbit-ring-three { inset:24px;border-color:rgba(109,242,192,.3);transform:rotate(-42deg) scaleX(1.52);animation:radarOrbit 12s linear infinite; }
+  .radar-sweep { position:absolute;inset:3px;border-radius:50%;overflow:hidden;background:conic-gradient(from 0deg,transparent 0deg,rgba(109,242,192,.02) 265deg,rgba(109,242,192,.28) 320deg,transparent 355deg);animation:radarSweepSpin 4.2s linear infinite;mask-image:radial-gradient(circle,#000 0%,#000 62%,transparent 72%); }
+  .radar-cross { position:absolute;left:50%;top:50%;background:rgba(135,170,255,.14);transform:translate(-50%,-50%); }
+  .radar-cross-x { width:100%;height:1px; }.radar-cross-y { height:100%;width:1px; }
+  .radar-node { position:absolute;width:5px;height:5px;border-radius:50%;background:#a5e8ff;box-shadow:0 0 10px #79c7ff;z-index:3; }
+  .radar-node-a { top:12%;right:18%;animation:radarNodeBlink 2.1s ease-in-out infinite; }
+  .radar-node-b { bottom:18%;left:12%;background:#6df2c0;box-shadow:0 0 10px #6df2c0;animation:radarNodeBlink 2.8s ease-in-out infinite .7s; }
+  .radar-node-c { top:50%;right:3%;width:3px;height:3px;animation:radarNodeBlink 1.7s ease-in-out infinite 1.1s; }
+  .radar-orbit-dot { position:absolute;top:4px;left:50%;width:6px;height:6px;border-radius:50%;background:#d6e8ff;box-shadow:0 0 12px #79c7ff;transform-origin:0 57px;animation:radarOrbit 5s linear infinite; }
+  .orbit-core { position:relative;z-index:4;width:42px;height:42px;border-radius:14px;box-shadow:0 0 35px rgba(121,199,255,.34),inset 0 1px 0 rgba(255,255,255,.4);animation:heroCoreFloat 4.5s ease-in-out infinite; }
+  .hero.scanning .radar-sweep { animation-duration:1.2s;opacity:1; }
+  .hero.scanning .radar-node { animation-duration:.55s; }
+  .hero.scanning .hero-scanline { animation-duration:1.8s; }
+  .stats-grid { gap:8px; }
+  .stat-card { border-radius:22px;padding:14px 12px 16px; }
+  .stat-card strong { font-size:clamp(22px,6vw,26px); }
+  .input-box,.result-card,.history-card,.profile-card { border-radius:22px; }
+  .primary-btn { border-radius:18px;min-height:54px; }
+  .nav-dock { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .nav-btn { transition:color .2s ease,transform .22s var(--ease-spring),background .2s ease; }
+  .nav-btn:active { transform:scale(.92); }
+  button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid rgba(121,199,255,.7);outline-offset:3px; }
+  @keyframes heroScanSweep { 0%,100% { transform:translateY(-15%);opacity:0; } 28%,65% { opacity:1; } 75% { transform:translateY(270%);opacity:0; } }
+  @keyframes radarOrbit { to { transform:rotate(360deg); } }
+  @keyframes radarOrbitReverse { to { transform:rotate(-360deg) scaleX(1.38); } }
+  @keyframes radarSweepSpin { to { transform:rotate(360deg); } }
+  @keyframes radarHaloPulse { 0%,100% { transform:scale(.9);opacity:.55; } 50% { transform:scale(1.12);opacity:1; } }
+  @keyframes radarNodeBlink { 0%,100% { opacity:.35;transform:scale(.8); } 50% { opacity:1;transform:scale(1.45); } }
+  @keyframes heroCoreFloat { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-4px) rotate(3deg); } }
+  @keyframes heroLivePulse { 0%,100% { opacity:1; } 50% { opacity:.38; } }
+  @media (max-width:360px) {
+    .app { padding-left:12px;padding-right:12px; }
+    .hero { padding:20px 16px;min-height:188px; }
+    .hero-content { max-width:68%; }
+    .hero-radar { right:8px;width:108px;height:108px; }
+    .hero h2 { font-size:24px; }
+    .hero-footnote { font-size:8px;letter-spacing:.7px; }
+    .stat-card { padding:12px 10px 14px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1449,17 +1527,31 @@
 
     <!-- VIEW 1: SCAN WORKSPACE -->
     <section class="view active" id="view-scan" aria-label="Scan Workspace">
-      <!-- Hero Glass Card -->
+      <!-- Hero Glass Card / Animated Holographic Radar -->
       <div class="hero glass-card" id="heroCard">
         <div class="hero-glow"></div>
-        <div class="engine-pill">
-          <span class="engine-dot"></span>
-          <span id="engineStatusText">METADETECT · SIAGA</span>
+        <div class="hero-grid-glow" aria-hidden="true"></div>
+        <div class="hero-scanline" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="engine-pill">
+            <span class="engine-dot"></span>
+            <span id="engineStatusText">METADETECT · SIAGA</span>
+          </div>
+          <h2>Deteksi cerdas<br><span class="hero-title-accent">nomor WhatsApp.</span></h2>
+          <p>Pemindaian real-time · status Ready, Cooldown, dan detail akun.</p>
+          <div class="hero-footnote"><span class="hero-live-mark"></span> INTELLIGENCE SCANNER <span class="hero-version">V2</span></div>
         </div>
-        <h2>Deteksi cerdas<br>nomor WhatsApp.</h2>
-        <p>Pemindaian real-time · status Ready, Cooldown, dan detail akun.</p>
-        <div class="orbit-wrap" aria-hidden="true">
-          <div class="orbit-ring"></div>
+        <div class="orbit-wrap hero-radar" aria-hidden="true">
+          <div class="radar-halo"></div>
+          <div class="orbit-ring orbit-ring-one"></div>
+          <div class="orbit-ring orbit-ring-two"></div>
+          <div class="orbit-ring orbit-ring-three"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-cross radar-cross-x"></div>
+          <div class="radar-cross radar-cross-y"></div>
+          <span class="radar-node radar-node-a"></span>
+          <span class="radar-node radar-node-b"></span>
+          <span class="radar-node radar-node-c"></span>
           <div class="orbit-core">
             <svg class="svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
               <polygon points="12,2.4 20.6,12 12,21.6 3.4,12" stroke="#FFFFFF" stroke-width="1.65" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
@@ -1467,6 +1559,7 @@
               <circle cx="12" cy="12" r="1.7" fill="#6DF2C0"/>
             </svg>
           </div>
+          <div class="radar-orbit-dot"></div>
         </div>
       </div>
 
