@@ -52,7 +52,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import java.security.SecureRandom
@@ -986,9 +986,9 @@ class MainActivity : AppCompatActivity() {
         scope.launch {
             setGoogleSignInLoading(true)
             try {
-                val googleOption = GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(WEB_CLIENT_ID)
+                val googleOption = GetSignInWithGoogleOption.Builder(
+                    serverClientId = WEB_CLIENT_ID
+                )
                     .setNonce(makeGoogleNonce())
                     .build()
 
