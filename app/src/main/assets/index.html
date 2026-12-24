@@ -2183,7 +2183,7 @@
             <h1>MetaDetect</h1>
             <span class="build-pill">V2.8</span>
           </div>
-          <small>MetaDetect Spatial Kinetic Engine</small>
+          <small>MetaDetect Spatial Kinetic Engine · 1.0</small>
         </div>
       </div>
       <div class="header-actions">
@@ -3053,7 +3053,7 @@
       RATE_LIMITED_COOLDOWN: 'Terlalu banyak percobaan',
       IN_COOLDOWN: 'Cooldown aktif',
       UNKNOWN: 'Status belum diketahui',
-      ERROR: /timeout/i.test(String(data.description || '')) ? 'Koneksi timeout' : 'Pemeriksaan gagal'
+      ERROR: /timeout|timed\s*out/i.test(String(data.description || '')) ? 'Koneksi timeout' : 'Pemeriksaan gagal'
     };
     return labels[stateName] || 'Perlu diperiksa';
   }
