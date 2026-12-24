@@ -53,15 +53,27 @@ Di Google Cloud Console, buat dua OAuth Client ID dalam project Google Cloud yan
 1. **Web application**: ID-nya harus sama dengan WEB_CLIENT_ID di aplikasi dan GOOGLE_WEB_CLIENT_ID di Vercel.
 2. **Android**: package name harus tepat `com.wadetector.app`, dan SHA-1 harus sama dengan sertifikat APK yang dipasang.
 
-CI menggunakan signing key yang tetap. Simpan file keystore secara pribadi, lalu buat GitHub Actions repository secrets:
-- `METADETECT_KEYSTORE_BASE64`: isi base64 satu baris dari file `metadetect-ci-debug.p12`.
-- `METADETECT_KEYSTORE_PASSWORD`: isi file `KEYSTORE_PASSWORD.txt` di paket signing key.
+CI menggunakan signing key tetap dari paket privat `MetaDetect-CI-Signing-Key.zip`.
+
+Buat Android OAuth Client di Google Cloud Console dengan:
+- Package name: `com.wadetector.app`
+- SHA-1: `DF:05:1C:39:9C:21:6C:F2:8C:ED:BB:39:84:F4:90:A3:13:D8:61:8B`
+
+Buat GitHub Actions repository secrets:
+- `METADETECT_KEYSTORE_BASE64`: base64 satu baris dari file `metadetect-ci-debug.p12`.
+- `METADETECT_KEYSTORE_PASSWORD`: isi `KEYSTORE_PASSWORD.txt` dari paket signing key.
 - `METADETECT_KEY_ALIAS`: `metadetect-ci`.
-- `METADETECT_KEY_PASSWORD`: isi file `KEY_PASSWORD.txt` (PKCS12 memakai password yang sama dengan keystore).
+- `METADETECT_KEY_PASSWORD`: isi `KEY_PASSWORD.txt` dari paket signing key.
 
-Jangan commit file keystore atau password ke repository publik. Workflow akan gagal sebelum build bila signing secrets belum lengkap, agar tidak menghasilkan APK dengan SHA-1 acak.
+Contoh membuat base64 di Termux setelah mengekstrak ZIP:
+```sh
+cd metadetect-ci-signing
+base64 metadetect-ci-debug.p12 | tr -d '\\n'
+```
 
-Setelah menambahkan secrets, jalankan ulang workflow **Build Android APK**. SHA-1 sertifikat APK juga dicetak pada langkah **Verify APK signing certificate** dan disertakan di artifact.
+Jangan commit file keystore atau password ke repository publik dan jangan bagikan isi secrets. Workflow sengaja menghentikan build jika signing secrets belum lengkap, agar APK tidak ditandatangani dengan SHA-1 acak.
+
+Setelah empat secrets disimpan, jalankan **Actions → Build Android APK → Run workflow**. Versi APK berikutnya adalah 1.0.1. SHA-1 juga dicetak pada langkah **Verify APK signing certificate**.
 
 Jangan pernah menaruh Google OAuth client secret di aplikasi Android.
 
