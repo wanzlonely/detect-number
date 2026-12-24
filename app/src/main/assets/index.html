@@ -1,23 +1,129 @@
 <!doctype html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080a12">
-<title>MetaDetect — Liquid Glass UI</title>
+<title>MetaDetect</title>
 <style>
-/* PLACEHOLDER - will be replaced via multi-step */
-body{background:#080a12;color:#fff;font-family:sans-serif;padding:40px;text-align:center}
-</style>
-</head>
-<body>
-<p>Loading full UI...</p>
+:root{color-scheme:dark;--bg:#080a12;--ink:#f5f6ff;--muted:#929bb5;--mint:#6df2c0;--amber:#ffc66d;--rose:#ff7b9b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 18% 0%,#202850,transparent 45%),radial-gradient(ellipse at 92% 70%,#241642,transparent 44%),var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+.app{max-width:480px;margin:auto;padding:20px 18px 100px}
+.glass{border:1px solid #ffffff2b;background:linear-gradient(145deg,#ffffff18,#ffffff06);backdrop-filter:blur(24px);border-radius:20px;padding:16px;margin-bottom:12px}
+h1{font-size:18px;margin:0}small{color:var(--muted)}
+.hero h2{font-size:26px;margin:12px 0 8px;letter-spacing:-1px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat strong{display:block;font-size:22px;margin-top:6px}
+textarea{width:100%;height:100px;background:transparent;border:0;color:#eef1ff;font:13px/1.6 monospace;outline:0}
+.btn{width:100%;margin-top:12px;padding:14px;border-radius:18px;border:1px solid #c8c8ff88;background:linear-gradient(110deg,#8173f8,#536ff2 55%,#69baff);color:#fff;font-weight:700;font-size:14px}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.small{border:1px solid #ffffff25;background:#ffffff0c;color:#bfc9e2;border-radius:12px;padding:8px 12px;font-size:11px}
+.result{display:flex;gap:10px;align-items:center;padding:12px;margin-bottom:8px;border-radius:16px;border:1px solid #ffffff22;background:#ffffff0a}
+.iso{width:32px;height:32px;border-radius:10px;background:#ffffff12;display:grid;place-items:center;font-size:10px}
+.tag{font-size:9px;padding:5px 8px;border-radius:8px;color:var(--mint);border:1px solid #6df2c033;background:#6df2c015}
+.tag.w{color:var(--amber);border-color:#ffc66d33;background:#ffc66d15}
+.tag.o{color:var(--rose);border-color:#ff7b9b33;background:#ff7b9b15}
+.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 28px));display:flex;justify-content:space-around;padding:10px;border-radius:22px;border:1px solid #ffffff35;background:#171a2add;backdrop-filter:blur(28px)}
+.nav button{background:0;border:0;color:#8c96b3;font-size:10px}
+.nav button.on{color:#c7baff}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#292d48;border:1px solid #ffffff38;padding:10px 14px;border-radius:14px;font-size:12px;opacity:0;transition:.25s}
+.toast.on{opacity:1}
+.prog{height:5px;background:#ffffff15;border-radius:9px;overflow:hidden;margin-top:10px;display:none}
+.prog.on{display:block}.prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b7aff,#69c9ff);transition:width .2s}
+.view{display:none}.view.on{display:block}
+</style></head><body>
+<main class="app">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+<div><h1>◈ MetaDetect</h1><small id="eng">ENGINE / STANDBY</small></div>
+</div>
+<section class="view on" id="v-scan">
+<div class="glass hero"><h2>See beyond the number.</h2><p style="color:#aeb8d2;font-size:13px;margin:0">Scan real via Android engine.</p></div>
+<div class="stats">
+<div class="glass stat"><small>Ready</small><strong id="r">0</strong></div>
+<div class="glass stat"><small>Cooldown</small><strong id="c">0</strong></div>
+<div class="glass stat"><small>Other</small><strong id="o">0</strong></div>
+</div>
+<div class="glass" style="margin-top:12px">
+<textarea id="numbers" placeholder="Satu nomor per baris"></textarea>
+<div class="row">
+<button class="small" id="paste">Paste</button>
+<button class="small" id="sample">Sample</button>
+<button class="small" id="clear">Clear</button>
+</div>
+</div>
+<button class="btn" id="start">Mulai Pemindaian</button>
+<button class="small" id="stop" style="display:none;width:100%;margin-top:8px;text-align:center">Stop</button>
+<div class="prog" id="prog"><span id="bar"></span></div>
+<p id="plab" style="font-size:11px;color:var(--muted)"></p>
+<div id="recent"></div>
+</section>
+<section class="view" id="v-results">
+<div class="row" style="margin-bottom:10px">
+<button class="small" id="copyReady">Copy Ready</button>
+<button class="small" id="export">Export</button>
+</div>
+<div id="all"></div>
+</section>
+<section class="view" id="v-hist"><div id="hist"></div></section>
+</main>
+<nav class="nav">
+<button class="on" data-t="scan">◈ Scan</button>
+<button data-t="results">⌁ Results</button>
+<button data-t="hist">◷ History</button>
+</nav>
+<div class="toast" id="toast"></div>
 <script>
-window.onNativeEngineReady=function(){};
-window.onNativeScanStarted=function(){};
-window.onNativeScanProgress=function(){};
-window.onNativeScanResult=function(){};
-window.onNativeScanFinished=function(){};
+(()=>{
+const $=id=>document.getElementById(id);
+let results=[],hist=[],scanning=false;
+const samples=['+62 812-8890-4410','+62 857-3321-7790','+60 12-449-8821','+65 9182-6640','+1 415-890-3319','+44 7700-900412'];
+const toast=s=>{const t=$('toast');t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const bridge=()=>!!(window.AndroidBridge&&AndroidBridge.startBatchCheck);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
+function card(r){
+  const d=document.createElement('div');d.className='result';
+  const tc=r.status==='READY'?'':r.status==='COOLDOWN'?'w':'o';
+  d.innerHTML='<div class="iso">'+esc(r.iso||'--')+'</div><div style="flex:1;font:12px monospace">'+esc(r.number)+'<div style="font:10px system-ui;color:#929bb5;margin-top:4px">'+esc(r.country||'')+' · '+esc(r.detail||'')+'</div></div><span class="tag '+tc+'">'+esc(r.status)+'</span>';
+  d.onclick=()=>{if(bridge())AndroidBridge.copyText(r.number||'')};
+  return d;
+}
+function update(){
+  const a=results.filter(x=>x.status==='READY').length,b=results.filter(x=>x.status==='COOLDOWN').length;
+  $('r').textContent=a;$('c').textContent=b;$('o').textContent=results.length-a-b;
+  $('recent').replaceChildren(...results.slice(0,8).map(card));
+  $('all').replaceChildren(...results.map(card));
+  if(!results.length){$('recent').innerHTML='<div class="glass" style="color:#929bb5;font-size:12px;text-align:center">Hasil engine muncul setelah scan.</div>';$('all').innerHTML=$('recent').innerHTML}
+}
+function setScan(on){
+  scanning=on;$('start').disabled=on;$('stop').style.display=on?'block':'none';
+  $('prog').classList.toggle('on',on);$('eng').textContent=on?'ENGINE / SCANNING':'ENGINE / STANDBY';
+}
+$('start').onclick=()=>{
+  const ns=$('numbers').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!ns.length){toast('Masukkan nomor');return}
+  if(!bridge()){toast('Buka via APK MetaDetect');$('eng').textContent='ENGINE / NO BRIDGE';return}
+  results=[];update();setScan(true);$('plab').textContent='Menghubungkan engine…';
+  try{AndroidBridge.startBatchCheck(JSON.stringify(ns))}catch(e){setScan(false);toast('Gagal start')}
+};
+$('stop').onclick=()=>{if(bridge())AndroidBridge.stopBatchCheck()};
+$('sample').onclick=()=>{$('numbers').value=samples.join('\n');toast('Sample dimuat')};
+$('clear').onclick=()=>{$('numbers').value=''};
+$('paste').onclick=()=>{if(bridge())AndroidBridge.pasteText();else toast('Paste di APK')};
+$('copyReady').onclick=()=>{if(bridge())AndroidBridge.copyReady()};
+$('export').onclick=()=>{if(bridge())AndroidBridge.exportReport()};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('[data-t]').forEach(x=>x.classList.remove('on'));
+  $('v-'+b.dataset.t).classList.add('on');b.classList.add('on');
+});
+window.onNativeScanStarted=n=>{setScan(true);results=[];update();$('plab').textContent='0 / '+n;$('bar').style.width='0%'};
+window.onNativeScanProgress=(i,n,p)=>{$('plab').textContent=i+' / '+n+' · '+(p||'');$('bar').style.width=Math.round(i/Math.max(n,1)*100)+'%'};
+window.onNativeScanResult=json=>{try{const d=typeof json==='string'?JSON.parse(json):json;const s=d.isReady?'READY':d.isCooldown?'COOLDOWN':'OTHER';let det=d.description||d.state||'';if(s==='READY'&&!det)det='Active · verified';if(s==='COOLDOWN'&&d.cooldownFormatted)det='Sisa '+d.cooldownFormatted;results.unshift({number:d.phone||'',iso:d.iso||'--',country:d.country||'',status:s,detail:det});update()}catch(e){}};
+window.onNativeScanFinished=(n,st)=>{setScan(false);if(results.length){hist.unshift({t:'Batch · '+results.length,items:results.slice()});$('hist').replaceChildren(...hist.map(h=>{const d=document.createElement('div');d.className='glass';d.innerHTML='<b>'+esc(h.t)+'</b>';d.onclick=()=>{results=h.items.slice();update();document.querySelector('[data-t=results]').click()};return d}))}toast(st?'Dihentikan':'Selesai · '+(n||results.length))};
+window.onNativeEngineReady=()=>{$('eng').textContent='ENGINE / READY';toast('Engine siap')};
+$('eng').textContent=bridge()?'ENGINE / LINKED':'ENGINE / WAITING APK';
+update();
+})();
 </script>
-</body>
-</html>
+</body></html>
