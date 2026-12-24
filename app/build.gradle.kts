@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.wadetector.app"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.wadetector.app"
