@@ -592,7 +592,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ── scan flow ────────────────────────────────────────────
+    private fun requireAccountSessionForScan(): Boolean {
+        val hasSession = try {
+            AccountSessionStore.load(this) != null
+        } catch (error: Exception) {
+            Log.w("MetaDetectAuth", "Sesi akun lokal tidak dapat dibaca", error)
+            false
+        }
+        if (hasSession) return true
+
+        Toast.makeText(
+            this,
+            "Masuk atau buat akun MetaDetect terlebih dahulu.",
+            Toast.LENGTH_SHORT
+        ).show()
+        if (::uiWebView.isInitialized) {
+            uiWebView.post {
+                uiWebView.evaluateJavascript(
+                    "window.onRequireAccount && window.onRequireAccount();",
+                    null
+                )
+            }
+        }
+        return false
+    }
+
     private fun startBatchCheck() {
+        if (!requireAccountSessionForScan()) return
         if (!engineReady) {
             Toast.makeText(this, "Engine belum siap", Toast.LENGTH_SHORT).show()
             if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(0, true);", null)
