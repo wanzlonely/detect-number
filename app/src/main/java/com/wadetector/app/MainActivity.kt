@@ -96,6 +96,9 @@ class MainActivity : AppCompatActivity() {
         pendingFileChooser = null
     }
     private var scanJob: Job? = null
+    private var pendingSetupToken: String? = null
+
+    private class AuthApiException(val statusCode: Int, message: String) : Exception(message)
 
     private lateinit var webView: WebView
     private lateinit var uiWebView: WebView
@@ -484,6 +487,7 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     visibility = View.VISIBLE
+                    restoreStoredAuthSession()
                 }
             }
             loadUrl("file:///android_asset/index.html?v=" + System.currentTimeMillis())
@@ -588,7 +592,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ── scan flow ────────────────────────────────────────────
+    private fun requireAccountSessionForScan(): Boolean {
+        val hasSession = try {
+            AccountSessionStore.load(this) != null
+        } catch (error: Exception) {
+            Log.w("MetaDetectAuth", "Sesi akun lokal tidak dapat dibaca", error)
+            false
+        }
+        if (hasSession) return true
+
+        Toast.makeText(
+            this,
+            "Masuk atau buat akun MetaDetect terlebih dahulu.",
+            Toast.LENGTH_SHORT
+        ).show()
+        if (::uiWebView.isInitialized) {
+            uiWebView.post {
+                uiWebView.evaluateJavascript(
+                    "window.onRequireAccount && window.onRequireAccount();",
+                    null
+                )
+            }
+        }
+        return false
+    }
+
     private fun startBatchCheck() {
+        if (!requireAccountSessionForScan()) return
         if (!engineReady) {
             Toast.makeText(this, "Engine belum siap", Toast.LENGTH_SHORT).show()
             if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(0, true);", null)
@@ -946,13 +976,202 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun makeGoogleNonce(): String {
-        val bytes = ByteArray(32)
-        SecureRandom().nextBytes(bytes)
-        return Base64.encodeToString(
-            bytes,
-            Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP
+    private suspend fun authApiRequest(
+        path: String,
+        method: String = "POST",
+        payload: JSONObject? = null,
+        bearer: String? = null
+    ): JSONObject = withContext(Dispatchers.IO) {
+        val baseUrl = BuildConfig.AUTH_API_BASE_URL.trim().trimEnd('/')
+        if (baseUrl.isBlank() || baseUrl.contains("YOUR-VERCEL", ignoreCase = true)) {
+            throw IllegalStateException("Alamat backend belum dikonfigurasi. Isi METADETECT_AUTH_API_BASE_URL saat build APK.")
+        }
+
+        val builder = Request.Builder()
+            .url(baseUrl + path)
+            .header("Accept", "application/json")
+        if (!bearer.isNullOrBlank()) {
+            builder.header("Authorization", "Bearer " + bearer)
+        }
+
+        val jsonBody = (payload ?: JSONObject())
+            .toString()
+            .toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        val request = when (method.uppercase()) {
+            "GET" -> builder.get().build()
+            "POST" -> builder.post(jsonBody).build()
+            else -> throw IllegalArgumentException("Unsupported auth request method")
+        }
+
+        httpClient.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            val data = try {
+                JSONObject(raw)
+            } catch (_: Exception) {
+                JSONObject()
+            }
+            if (!response.isSuccessful) {
+                throw AuthApiException(
+                    response.code,
+                    data.optString("error", "Permintaan akun gagal (" + response.code + ").")
+                )
+            }
+            data
+        }
+    }
+
+    private fun dispatchAuthSuccess(account: JSONObject, offline: Boolean = false) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onAuthSuccess && window.onAuthSuccess(" +
+                JSONObject.quote(account.toString()) + "," + offline + ");",
+            null
         )
+    }
+
+    private fun dispatchAuthCleared() {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript("window.onAuthCleared && window.onAuthCleared();", null)
+    }
+
+    private fun dispatchAuthError(message: String) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onGoogleSignInError && window.onGoogleSignInError(" +
+                JSONObject.quote(message) + ");",
+            null
+        )
+    }
+
+    private fun dispatchOwnerLookup(result: JSONObject) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onOwnerLookupResult && window.onOwnerLookupResult(" +
+                JSONObject.quote(result.toString()) + ");",
+            null
+        )
+    }
+
+    private suspend fun persistAuthResponse(response: JSONObject) {
+        val token = response.optString("session")
+        val account = response.optJSONObject("account")
+            ?: throw IllegalStateException("Server tidak mengirim data akun.")
+        if (token.length !in 40..100) {
+            throw IllegalStateException("Server mengirim sesi yang tidak valid.")
+        }
+        withContext(Dispatchers.IO) {
+            AccountSessionStore.save(this@MainActivity, token, account)
+        }
+        pendingSetupToken = null
+        dispatchAuthSuccess(account, false)
+    }
+
+    private fun restoreStoredAuthSession() {
+        val cached = AccountSessionStore.load(this) ?: return
+        scope.launch {
+            try {
+                val response = authApiRequest(
+                    path = "/api/auth/me",
+                    method = "GET",
+                    bearer = cached.token
+                )
+                val account = response.optJSONObject("account")
+                    ?: throw IllegalStateException("Data akun dari server tidak lengkap.")
+                withContext(Dispatchers.IO) {
+                    AccountSessionStore.save(this@MainActivity, cached.token, account)
+                }
+                dispatchAuthSuccess(account, false)
+            } catch (error: AuthApiException) {
+                if (error.statusCode == 401) {
+                    AccountSessionStore.clear(this@MainActivity)
+                    dispatchAuthCleared()
+                } else {
+                    dispatchAuthSuccess(cached.account, true)
+                }
+            } catch (error: Exception) {
+                Log.w("MetaDetectAuth", "Sesi akun belum dapat diverifikasi", error)
+                dispatchAuthSuccess(cached.account, true)
+            }
+        }
+    }
+
+    private fun submitAccountSetup(username: String, password: String, displayName: String) {
+        val setupToken = pendingSetupToken
+        if (setupToken.isNullOrBlank()) {
+            dispatchAuthError("Sesi pendaftaran sudah berakhir. Masuk dengan Google kembali.")
+            return
+        }
+        scope.launch {
+            try {
+                setGoogleSignInLoading(true)
+                val response = authApiRequest(
+                    path = "/api/auth/setup",
+                    payload = JSONObject()
+                        .put("setupToken", setupToken)
+                        .put("username", username.trim())
+                        .put("password", password)
+                        .put("displayName", displayName.trim())
+                )
+                persistAuthResponse(response)
+                Toast.makeText(this@MainActivity, "Akun MetaDetect berhasil dibuat", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                dispatchAuthError(error.message ?: "Pendaftaran akun gagal.")
+            } finally {
+                setGoogleSignInLoading(false)
+            }
+        }
+    }
+
+    private fun searchOwnerAccounts(query: String) {
+        val cached = AccountSessionStore.load(this)
+        if (cached == null) {
+            dispatchOwnerLookup(JSONObject().put("error", "Silakan login kembali."))
+            return
+        }
+        val cleanQuery = query.trim()
+        if (cleanQuery.length < 3 || cleanQuery.length > 120) {
+            dispatchOwnerLookup(JSONObject().put("error", "Masukkan minimal 3 karakter."))
+            return
+        }
+        scope.launch {
+            try {
+                val encoded = java.net.URLEncoder.encode(cleanQuery, "UTF-8")
+                val response = authApiRequest(
+                    path = "/api/owner/accounts?q=" + encoded,
+                    method = "GET",
+                    bearer = cached.token
+                )
+                dispatchOwnerLookup(response)
+            } catch (error: Exception) {
+                dispatchOwnerLookup(
+                    JSONObject().put("error", error.message ?: "Pencarian akun gagal.")
+                )
+            }
+        }
+    }
+
+    private fun logoutAccount() {
+        scope.launch {
+            val cached = AccountSessionStore.load(this@MainActivity)
+            try {
+                if (cached != null) {
+                    authApiRequest(
+                        path = "/api/auth/logout",
+                        method = "POST",
+                        payload = JSONObject(),
+                        bearer = cached.token
+                    )
+                }
+            } catch (error: Exception) {
+                Log.w("MetaDetectAuth", "Sesi lokal dihapus; pencabutan server belum terkonfirmasi", error)
+            } finally {
+                AccountSessionStore.clear(this@MainActivity)
+                pendingSetupToken = null
+                clearGoogleCredentialState()
+                dispatchAuthCleared()
+            }
+        }
     }
 
     private fun setGoogleSignInLoading(loading: Boolean) {
@@ -978,17 +1197,23 @@ class MainActivity : AppCompatActivity() {
      */
     private fun startGoogleSignIn() {
         if (WEB_CLIENT_ID.isBlank() || WEB_CLIENT_ID.contains("YOUR_CLIENT_ID")) {
-            dispatchGoogleSignInError("Konfigurasi Google Client ID belum tersedia.")
+            dispatchAuthError("Konfigurasi Google Client ID belum tersedia.")
             return
         }
 
         scope.launch {
             setGoogleSignInLoading(true)
             try {
+                val nonceResponse = authApiRequest("/api/auth/nonce")
+                val nonce = nonceResponse.optString("nonce")
+                if (nonce.length < 32) {
+                    throw IllegalStateException("Server tidak memberikan tantangan login yang valid.")
+                }
+
                 val googleOption = GetSignInWithGoogleOption.Builder(
                     serverClientId = WEB_CLIENT_ID
                 )
-                    .setNonce(makeGoogleNonce())
+                    .setNonce(nonce)
                     .build()
 
                 val request = GetCredentialRequest.Builder()
@@ -1008,39 +1233,47 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val googleAccount = GoogleIdTokenCredential.createFrom(credential.data)
-                val email = googleAccount.id.trim()
-                if (email.isBlank()) {
-                    throw IllegalStateException("Email Google tidak tersedia.")
+                val idToken = googleAccount.idToken
+                if (idToken.isBlank()) {
+                    throw IllegalStateException("Google tidak mengirim ID token.")
                 }
 
-                // Only profile fields are passed to the UI. The ID token remains native.
-                val profile = JSONObject().apply {
-                    put("provider", "google")
-                    put("name", googleAccount.displayName?.takeIf { it.isNotBlank() }
-                        ?: googleAccount.givenName?.takeIf { it.isNotBlank() }
-                        ?: email.substringBefore("@"))
-                    put("email", email)
-                    put("photo", googleAccount.profilePictureUri?.toString() ?: "")
-                }
-
-                uiWebView.evaluateJavascript(
-                    "window.onGoogleSignInResult && window.onGoogleSignInResult(${JSONObject.quote(profile.toString())});",
-                    null
+                val response = authApiRequest(
+                    path = "/api/auth/google",
+                    payload = JSONObject()
+                        .put("idToken", idToken)
+                        .put("nonce", nonce)
                 )
-                Toast.makeText(this@MainActivity, "Akun Google berhasil dipilih", Toast.LENGTH_SHORT).show()
+
+                if (response.optBoolean("setupRequired")) {
+                    val setupToken = response.optString("setupToken")
+                    if (setupToken.length !in 40..100) {
+                        throw IllegalStateException("Server tidak memberikan sesi pendaftaran yang valid.")
+                    }
+                    pendingSetupToken = setupToken
+                    val googleProfile = response.optJSONObject("google") ?: JSONObject()
+                    uiWebView.evaluateJavascript(
+                        "window.onGoogleSetupRequired && window.onGoogleSetupRequired(" +
+                            JSONObject.quote(googleProfile.toString()) + ");",
+                        null
+                    )
+                } else {
+                    persistAuthResponse(response)
+                    Toast.makeText(this@MainActivity, "Berhasil masuk ke MetaDetect", Toast.LENGTH_SHORT).show()
+                }
             } catch (e: GetCredentialCancellationException) {
-                dispatchGoogleSignInError("Login Google dibatalkan.")
+                dispatchAuthError("Login Google dibatalkan.")
             } catch (e: NoCredentialException) {
-                dispatchGoogleSignInError("Tidak ada akun Google yang tersedia di perangkat.")
+                dispatchAuthError("Tidak ada akun Google yang tersedia di perangkat.")
             } catch (e: GoogleIdTokenParsingException) {
                 Log.w("MetaDetectAuth", "Google ID token tidak dapat dibaca", e)
-                dispatchGoogleSignInError("Respons login Google tidak dapat dibaca.")
+                dispatchAuthError("Respons login Google tidak dapat dibaca.")
             } catch (e: GetCredentialException) {
                 Log.w("MetaDetectAuth", "Credential Manager gagal", e)
-                dispatchGoogleSignInError("Login Google gagal. Periksa Google Play Services dan konfigurasi OAuth.")
+                dispatchAuthError("Login Google gagal. Periksa Google Play Services dan konfigurasi OAuth.")
             } catch (e: Exception) {
-                Log.e("MetaDetectAuth", "Google sign-in error", e)
-                dispatchGoogleSignInError(e.message ?: "Login Google gagal.")
+                Log.e("MetaDetectAuth", "Google sign-in/backend error", e)
+                dispatchAuthError(e.message ?: "Login Google gagal.")
             } finally {
                 setGoogleSignInLoading(false)
             }
@@ -1077,7 +1310,25 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun signOut() {
-            runOnUiThread { clearGoogleCredentialState() }
+            runOnUiThread { logoutAccount() }
+        }
+
+        @JavascriptInterface
+        fun submitAccountSetup(username: String, password: String, displayName: String) {
+            runOnUiThread { this@MainActivity.submitAccountSetup(username, password, displayName) }
+        }
+
+        @JavascriptInterface
+        fun cancelAccountSetup() {
+            runOnUiThread {
+                pendingSetupToken = null
+                dispatchAuthCleared()
+            }
+        }
+
+        @JavascriptInterface
+        fun searchOwnerAccounts(query: String) {
+            runOnUiThread { this@MainActivity.searchOwnerAccounts(query) }
         }
 
         @JavascriptInterface

@@ -2,13 +2,21 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,19 +24,53 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Setup Gradle
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate API JavaScript syntax
+        run: |
+          find api -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: "8.7"
+
+      - name: Validate backend URL secret
+        env:
+          METADETECT_AUTH_API_BASE_URL: ${{ secrets.METADETECT_AUTH_API_BASE_URL }}
+        run: |
+          if [ -z "$METADETECT_AUTH_API_BASE_URL" ]; then
+            echo "::error::Repository Actions secret METADETECT_AUTH_API_BASE_URL belum diisi."
+            exit 1
+          fi
+          case "$METADETECT_AUTH_API_BASE_URL" in
+            https://*) ;;
+            *)
+              echo "::error::METADETECT_AUTH_API_BASE_URL harus berupa URL HTTPS domain backend Vercel."
+              exit 1
+              ;;
+          esac
+          if printf '%s' "$METADETECT_AUTH_API_BASE_URL" | grep -Eq '[[:space:]<>]'; then
+            echo "::error::METADETECT_AUTH_API_BASE_URL berisi karakter atau placeholder yang tidak valid."
+            exit 1
+          fi
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        env:
+          METADETECT_AUTH_API_BASE_URL: ${{ secrets.METADETECT_AUTH_API_BASE_URL }}
+        run: |
+          gradle assembleDebug --no-daemon -PmetadetectAuthApiBaseUrl="$METADETECT_AUTH_API_BASE_URL"
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MetaDetect-APK
+          name: MetaDetect-APK-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -2746,6 +2746,23 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
         </button>
       </div>
 
+      <div id="profileSetup" class="glass-card" style="display: none; border-radius: 20px; padding: 18px; margin-bottom: 14px">
+        <div style="font-size: 10px; letter-spacing: .16em; color: var(--accent, #79aaff); font-weight: 800; margin-bottom: 8px">LANGKAH TERAKHIR</div>
+        <h3 style="margin: 0 0 6px; font-size: 18px">Atur akun MetaDetect</h3>
+        <p style="color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 14px">Akun Google sudah diverifikasi. Buat username dan password untuk menyelesaikan pendaftaran.</p>
+        <div id="setupGoogleEmail" style="font-size: 12px; color: var(--muted); margin-bottom: 12px"></div>
+        <label for="setupDisplayName" style="display:block;font-size:11px;color:var(--muted);margin:10px 0 6px">Nama tampilan</label>
+        <input id="setupDisplayName" type="text" maxlength="40" autocomplete="name" placeholder="Nama yang ditampilkan" style="width:100%;box-sizing:border-box;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.055);color:var(--text,#fff);font:inherit;outline:none">
+        <label for="setupUsername" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Username</label>
+        <input id="setupUsername" type="text" minlength="3" maxlength="20" autocapitalize="none" autocomplete="username" placeholder="contoh: ridwan_01" style="width:100%;box-sizing:border-box;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.055);color:var(--text,#fff);font:inherit;outline:none">
+        <label for="setupPassword" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Password baru</label>
+        <input id="setupPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Minimal 10 karakter" style="width:100%;box-sizing:border-box;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.055);color:var(--text,#fff);font:inherit;outline:none">
+        <label for="setupPasswordConfirm" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Ulangi password</label>
+        <input id="setupPasswordConfirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Masukkan password sekali lagi" style="width:100%;box-sizing:border-box;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.055);color:var(--text,#fff);font:inherit;outline:none">
+        <button type="button" id="btnCreateAccount" class="google-login-btn ripple-target" style="width:100%;margin-top:16px">Buat akun MetaDetect</button>
+        <button type="button" id="btnCancelSetup" class="action-pill ripple-target" style="width:100%;margin-top:9px">Batalkan pendaftaran</button>
+      </div>
+
       <div id="profileUser" style="display: none">
         <div class="glass-card" style="border-radius: 20px; padding: 15px 17px; display: flex; gap: 14px; align-items: center; margin-bottom: 14px">
           <div id="profileAvatarFallback" style="position: relative; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, rgba(0,122,255,1.000), rgba(0,122,255,1.000)); display: grid; place-items: center; font-weight: 700; font-size: 19px; flex-shrink: 0">
@@ -2755,9 +2772,21 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
           <div style="flex: 1; min-width: 0">
             <div id="profileName" style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">User</div>
             <div id="profileEmail" style="color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"></div>
+            <div id="profileAccountMeta" style="color: var(--muted); font-size: 10px; margin-top: 5px; overflow-wrap: anywhere"></div>
           </div>
           <button type="button" id="btnLogout" class="action-pill ripple-target">Keluar</button>
         </div>
+      </div>
+
+      <div id="ownerPanel" class="glass-card" style="display:none;border-radius:20px;padding:17px;margin:0 0 14px">
+        <div style="font-size:10px;letter-spacing:.16em;color:#79aaff;font-weight:800;margin-bottom:6px">OWNER CONSOLE</div>
+        <h3 style="margin:0 0 6px;font-size:16px">Cari akun pengguna</h3>
+        <p style="color:var(--muted);font-size:12px;line-height:1.45;margin:0 0 12px">Cari menggunakan Account ID, username, atau email. Data sensitif seperti password tidak ditampilkan.</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="ownerLookupInput" type="search" maxlength="120" placeholder="MD-… / username / email" style="min-width:0;flex:1;box-sizing:border-box;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:12px;padding:12px;background:rgba(255,255,255,.055);color:var(--text,#fff);font:inherit;outline:none">
+          <button type="button" id="ownerLookupBtn" class="action-pill ripple-target">Cari</button>
+        </div>
+        <div id="ownerLookupResult" aria-live="polite" style="margin-top:12px"></div>
       </div>
 
       <div class="section-head">
@@ -3010,7 +3039,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 
   const STORAGE_KEY_HISTORY = 'metadetect_v2_history';
   const STORAGE_KEY_SETTINGS = 'metadetect_v2_settings';
-  const STORAGE_KEY_PROFILE = 'metadetect_profile';
   const THEMES = ['prism', 'emerald', 'cobalt', 'amber'];
   const CHUNK_SIZE = 35;
 
@@ -3069,7 +3097,8 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     hdFilterStatus: 'ALL',
     hdSearchQuery: '',
     settings: { ...DEFAULT_SETTINGS },
-    user: null
+    user: null,
+    pendingSetup: null
   };
 
   const el = {
@@ -3306,15 +3335,9 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     } catch (e) {
       state.history = [];
     }
-    try {
-      const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || 'null');
-      if (savedProfile && savedProfile.email) {
-        state.user = savedProfile;
-      }
-    } catch (e) {
-      state.user = null;
-    }
-    state.currentResults = [];
+    state.user = null;
+    state.pendingSetup = null;
+state.currentResults = [];
     state.counts = { ready: 0, cooldown: 0, other: 0 };
   }
 
@@ -3732,44 +3755,59 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 
   function renderProfile() {
     const guest = document.getElementById('profileGuest');
+    const setup = document.getElementById('profileSetup');
     const user = document.getElementById('profileUser');
-    if (guest && user) {
-      if (state.user && state.user.email) {
-        guest.style.display = 'none';
-        user.style.display = 'block';
-        const name = state.user.name || 'Pengguna Google';
-        const nameNode = document.getElementById('profileName');
-        const emailNode = document.getElementById('profileEmail');
-        const initialNode = document.getElementById('profileAvatarInitial');
-        const photoNode = document.getElementById('profileAvatarPhoto');
+    const ownerPanel = document.getElementById('ownerPanel');
+    const isSignedIn = !!(state.user && state.user.email);
+    const isSettingUp = !!state.pendingSetup;
 
-        if (nameNode) nameNode.textContent = name;
-        if (emailNode) emailNode.textContent = state.user.email || '';
-        if (initialNode) {
-          initialNode.textContent = (name[0] || '?').toUpperCase();
-          initialNode.style.display = 'grid';
-        }
-        if (photoNode) {
-          const photoUrl = String(state.user.photo || '');
-          if (photoUrl.startsWith('https://')) {
-            photoNode.onerror = () => {
-              photoNode.style.display = 'none';
-              if (initialNode) initialNode.style.display = 'grid';
-            };
-            photoNode.onload = () => {
-              photoNode.style.display = 'block';
-              if (initialNode) initialNode.style.display = 'none';
-            };
-            photoNode.src = photoUrl;
-          } else {
-            photoNode.removeAttribute('src');
-            photoNode.style.display = 'none';
-          }
-        }
-      } else {
-        guest.style.display = 'block';
-        user.style.display = 'none';
+    if (guest) guest.style.display = (!isSignedIn && !isSettingUp) ? 'block' : 'none';
+    if (setup) setup.style.display = (!isSignedIn && isSettingUp) ? 'block' : 'none';
+    if (user) user.style.display = isSignedIn ? 'block' : 'none';
+
+    if (isSignedIn) {
+      const name = state.user.name || 'Pengguna MetaDetect';
+      const nameNode = document.getElementById('profileName');
+      const emailNode = document.getElementById('profileEmail');
+      const metaNode = document.getElementById('profileAccountMeta');
+      const initialNode = document.getElementById('profileAvatarInitial');
+      const photoNode = document.getElementById('profileAvatarPhoto');
+
+      if (nameNode) nameNode.textContent = name;
+      if (emailNode) emailNode.textContent = state.user.email || '';
+      if (metaNode) {
+        const idText = state.user.accountId ? 'ID: ' + state.user.accountId : 'ID belum tersedia';
+        const userText = state.user.username ? ' · @' + state.user.username : '';
+        const roleText = state.user.role === 'owner' ? ' · OWNER' : '';
+        const offlineText = state.user.offline ? ' · Offline' : '';
+        metaNode.textContent = idText + userText + roleText + offlineText;
       }
+      if (initialNode) {
+        initialNode.textContent = (name[0] || '?').toUpperCase();
+        initialNode.style.display = 'grid';
+      }
+      if (photoNode) {
+        const photoUrl = String(state.user.photo || '');
+        if (photoUrl.startsWith('https://')) {
+          photoNode.onerror = () => {
+            photoNode.style.display = 'none';
+            if (initialNode) initialNode.style.display = 'grid';
+          };
+          photoNode.onload = () => {
+            photoNode.style.display = 'block';
+            if (initialNode) initialNode.style.display = 'none';
+          };
+          photoNode.src = photoUrl;
+        } else {
+          photoNode.removeAttribute('src');
+          photoNode.style.display = 'none';
+        }
+      }
+    }
+
+    if (ownerPanel) {
+      ownerPanel.style.display = (isSignedIn && state.user.role === 'owner' && !state.user.offline)
+        ? 'block' : 'none';
     }
 
     const histItems = (state.history || []).reduce((acc, h) => acc.concat(h.items || []), []);
@@ -4040,23 +4078,99 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
   }
   document.getElementById('loginFx').addEventListener('click', () => loginFx(''));
 
-  window.onGoogleSignInResult = function (json) {
+  window.onGoogleSetupRequired = function (json) {
     try {
       const d = typeof json === 'string' ? JSON.parse(json) : json;
       if (!d || !d.email) throw new Error('Email Google tidak tersedia');
-      state.user = {
-        provider: 'google',
-        name: d.name || d.displayName || 'Pengguna Google',
-        email: d.email,
-        photo: d.photo || d.photoUrl || ''
+      state.user = null;
+      state.pendingSetup = {
+        email: String(d.email || ''),
+        name: String(d.name || d.email.split('@')[0]),
+        photo: String(d.photo || '')
       };
-      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(state.user));
+      const emailNode = document.getElementById('setupGoogleEmail');
+      const nameInput = document.getElementById('setupDisplayName');
+      if (emailNode) emailNode.textContent = 'Google terverifikasi: ' + state.pendingSetup.email;
+      if (nameInput && !nameInput.value) nameInput.value = state.pendingSetup.name;
       renderProfile();
-      loginFx('success', 'Halo, ' + state.user.name);
+      loginFx('success', 'Lengkapi akun MetaDetect');
+      showToast('Buat username dan password untuk melanjutkan.', 'info');
     } catch (e) {
       loginFx('');
       showToast('Data akun Google tidak dapat dibaca', 'warn');
     }
+  };
+
+  window.onAuthSuccess = function (json, offline) {
+    try {
+      const d = typeof json === 'string' ? JSON.parse(json) : json;
+      if (!d || !d.email || !d.accountId) throw new Error('Data akun server tidak lengkap');
+      state.user = {
+        provider: 'google',
+        name: d.displayName || 'Pengguna MetaDetect',
+        email: d.email,
+        photo: d.photo || '',
+        accountId: d.accountId,
+        username: d.username || '',
+        role: d.role === 'owner' ? 'owner' : 'user',
+        offline: !!offline
+      };
+      state.pendingSetup = null;
+      ['setupPassword', 'setupPasswordConfirm'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+      });
+      renderProfile();
+      loginFx('success', 'Halo, ' + state.user.name);
+      if (offline) showToast('Sesi tersimpan, tetapi server belum dapat diverifikasi.', 'info');
+      else showToast('Akun MetaDetect terhubung.', 'ok');
+    } catch (e) {
+      loginFx('');
+      showToast('Data akun server tidak dapat dibaca', 'warn');
+    }
+  };
+
+  window.onAuthCleared = function () {
+    state.user = null;
+    state.pendingSetup = null;
+    renderProfile();
+    switchTab('profile', 2);
+  };
+
+  window.onOwnerLookupResult = function (json) {
+    const target = document.getElementById('ownerLookupResult');
+    if (!target) return;
+    target.replaceChildren();
+    let data;
+    try { data = typeof json === 'string' ? JSON.parse(json) : json; }
+    catch (e) { data = { error: 'Respons pencarian tidak valid.' }; }
+    if (data.error) {
+      const error = document.createElement('div');
+      error.style.cssText = 'font-size:12px;color:#ff9aab;line-height:1.45';
+      error.textContent = String(data.error);
+      target.appendChild(error);
+      return;
+    }
+    const account = data.account || {};
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:14px;padding:13px;background:rgba(255,255,255,.035)';
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:750;font-size:14px;margin-bottom:5px';
+    title.textContent = String(account.displayName || account.username || 'Akun MetaDetect');
+    card.appendChild(title);
+    [
+      ['Account ID', account.accountId],
+      ['Username', account.username ? '@' + account.username : '—'],
+      ['Email', account.email],
+      ['Role', account.role],
+      ['Dibuat', account.createdAt ? new Date(account.createdAt).toLocaleString() : '—']
+    ].forEach(row => {
+      const line = document.createElement('div');
+      line.style.cssText = 'font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere';
+      line.textContent = row[0] + ': ' + String(row[1] || '—');
+      card.appendChild(line);
+    });
+    target.appendChild(card);
   };
 
   window.onGoogleSignInLoading = function (loading) {
@@ -4075,7 +4189,24 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     showToast(String(message || 'Login Google gagal'), 'warn');
   };
 
+  function hasAccountAccess() {
+    return !!(state.user && state.user.accountId && !state.pendingSetup);
+  }
+
+  function requireAccountAccess() {
+    if (hasAccountAccess()) return true;
+    showToast('Masuk atau buat akun MetaDetect terlebih dahulu untuk menggunakan fitur ini.', 'warn');
+    switchTab('profile', 2);
+    return false;
+  }
+
+  window.onRequireAccount = function () {
+    if (state.isScanning) setScanningUI(false);
+    switchTab('profile', 2);
+  };
+
   function runScan() {
+    if (!requireAccountAccess()) return;
     if (state.isScanning) return;
     const lines = el.numbers.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     if (!lines.length) {
@@ -4114,6 +4245,11 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 
   let pillStretchTimer = null;
   function switchTab(tabName, index) {
+    if (tabName !== 'profile' && !hasAccountAccess()) {
+      showToast('Masuk atau buat akun MetaDetect terlebih dahulu untuk menggunakan fitur ini.', 'warn');
+      tabName = 'profile';
+      index = 2;
+    }
     const targetView = document.getElementById('view-' + tabName);
     if (!targetView) return;
     const jump = Math.abs(index - state.activeTabIndex);
@@ -4138,6 +4274,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
   }
 
   async function pasteAndScan() {
+    if (!requireAccountAccess()) return;
     const start = document.getElementById('startScanBtn');
     switchTab('scan', 0);
     if (start.disabled) return showToast('Pemindaian masih berjalan', 'info');
@@ -4250,6 +4387,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
   }
 
   function openCmdModal() {
+    if (!requireAccountAccess()) return;
     el.cmdModal.classList.add('open');
     el.cmdModal.setAttribute('aria-hidden', 'false');
   }
@@ -4774,14 +4912,62 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       }
     });
 
-    document.getElementById('btnLogout').addEventListener('click', () => {
-      state.user = null;
-      localStorage.removeItem(STORAGE_KEY_PROFILE);
-      if (window.AndroidBridge && typeof AndroidBridge.signOut === 'function') {
-        try { AndroidBridge.signOut(); } catch (e) {}
+    document.getElementById('btnCreateAccount').addEventListener('click', () => {
+      const name = document.getElementById('setupDisplayName').value.trim();
+      const username = document.getElementById('setupUsername').value.trim().toLowerCase();
+      const password = document.getElementById('setupPassword').value;
+      const confirm = document.getElementById('setupPasswordConfirm').value;
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        showToast('Username 3–20 karakter: huruf kecil, angka, underscore.', 'warn');
+        return;
       }
-      renderProfile();
-      showToast('Keluar dari akun', 'ok');
+      if (password.length < 10 || password.length > 128) {
+        showToast('Password harus 10–128 karakter.', 'warn');
+        return;
+      }
+      if (password !== confirm) {
+        showToast('Konfirmasi password belum sama.', 'warn');
+        return;
+      }
+      if (!name || name.length > 40) {
+        showToast('Isi nama tampilan maksimal 40 karakter.', 'warn');
+        return;
+      }
+      if (window.AndroidBridge && typeof AndroidBridge.submitAccountSetup === 'function') {
+        AndroidBridge.submitAccountSetup(username, password, name);
+      } else {
+        showToast('Layanan pendaftaran tidak tersedia.', 'warn');
+      }
+    });
+
+    document.getElementById('btnCancelSetup').addEventListener('click', () => {
+      if (window.AndroidBridge && typeof AndroidBridge.cancelAccountSetup === 'function') {
+        AndroidBridge.cancelAccountSetup();
+      } else {
+        state.pendingSetup = null;
+        renderProfile();
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      if (window.AndroidBridge && typeof AndroidBridge.signOut === 'function') {
+        AndroidBridge.signOut();
+        showToast('Menutup sesi akun…', 'info');
+      } else {
+        state.user = null;
+        renderProfile();
+      }
+    });
+
+    document.getElementById('ownerLookupBtn').addEventListener('click', () => {
+      const query = document.getElementById('ownerLookupInput').value.trim();
+      const target = document.getElementById('ownerLookupResult');
+      if (target) target.textContent = 'Mencari akun…';
+      if (window.AndroidBridge && typeof AndroidBridge.searchOwnerAccounts === 'function') {
+        AndroidBridge.searchOwnerAccounts(query);
+      } else {
+        if (target) target.textContent = 'Pencarian owner hanya tersedia di aplikasi Android.';
+      }
     });
 
     const wipeBtn = document.getElementById('btnClearSecure'), wipeText = wipeBtn.querySelector('span');
@@ -4813,6 +4999,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     bindEvents();
     updateLineCounter();
     updateAllViews();
+    if (!hasAccountAccess()) switchTab('profile', 2);
     startCooldownTicker();
     el.engineStatusText.textContent = hasAndroidBridge()
       ? 'Aplikasi terhubung'
