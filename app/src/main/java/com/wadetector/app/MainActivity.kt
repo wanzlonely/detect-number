@@ -523,6 +523,7 @@ class MainActivity : AppCompatActivity() {
     private fun startBatchCheck() {
         if (!engineReady) {
             Toast.makeText(this, "Engine belum siap", Toast.LENGTH_SHORT).show()
+            if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(0, true);", null)
             return
         }
         val numbers = inputPhones.text.toString()
