@@ -807,8 +807,11 @@ class MainActivity : AppCompatActivity() {
         val logLine = "$raw | $label | $extra".trim()
         fullLogs.add(logLine)
 
+        // Forward the full engine response to the UI callback defined in index.html.
+        // The former onNativeResult callback did not exist in the WebView UI,
+        // so scan cards were only added to the hidden native compatibility view.
         uiWebView.evaluateJavascript(
-            "window.onNativeResult && window.onNativeResult(${JSONObject.quote(raw)}, ${JSONObject.quote(label)}, ${JSONObject.quote(extra)}, $isReady, $isCooldown);",
+            "window.onNativeScanResult && window.onNativeScanResult(${JSONObject.quote(result.toString())});",
             null
         )
     }
