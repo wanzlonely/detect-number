@@ -413,9 +413,13 @@ class MainActivity : AppCompatActivity() {
 
         scrollView.addView(body)
         column.addView(scrollView)
+        // Legacy native screen is retained only as an invisible compatibility layer for scan callbacks.
+        // It is never attached as a visible app surface; Liquid Glass is the sole user-facing UI.
+        column.visibility = View.GONE
         root.addView(column)
 
-        // Visible Liquid Glass UI; native scan controls remain behind as a compatibility layer.
+        // Liquid Glass is the only visible UI. Use an opaque matching background so the legacy
+        // native screen cannot flash through while the local HTML page is loading.
         uiWebView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -426,7 +430,14 @@ class MainActivity : AppCompatActivity() {
             clearHistory()
             addJavascriptInterface(UiBridge(), "AndroidBridge")
             webViewClient = WebViewClient()
-            setBackgroundColor(Color.TRANSPARENT)
+            setBackgroundColor(Color.parseColor("#080a12"))
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            visibility = View.INVISIBLE
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    visibility = View.VISIBLE
+                }
+            }
             loadUrl("file:///android_asset/index.html?v=" + System.currentTimeMillis())
         }
         root.addView(uiWebView, FrameLayout.LayoutParams(
@@ -453,7 +464,7 @@ class MainActivity : AppCompatActivity() {
             }
             attachMagnetic(this, 0.9f)
         }
-        root.addView(fabTop)
+        // Legacy native back-to-top control is intentionally not attached to the Liquid Glass UI.
 
         setContentView(root)
     }
