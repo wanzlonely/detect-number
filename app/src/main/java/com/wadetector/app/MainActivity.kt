@@ -705,10 +705,20 @@ class MainActivity : AppCompatActivity() {
         val deferred = CompletableDeferred<String>()
         pendingBuilds[id] = deferred
         withContext(Dispatchers.Main) {
-            webView.evaluateJavascript(
-                "window.buildDualPayload && window.buildDualPayload(${JSONObject.quote(id)}, ${JSONObject.quote(phone)});",
-                null
-            )
+            val js = """
+                (function() {
+                    try {
+                        if (typeof window.runDualBuild !== 'function') {
+                            AndroidBridge.onError(${JSONObject.quote(id)}, 'Wrapper runDualBuild tidak ditemukan di wa_engine.html');
+                            return;
+                        }
+                        window.runDualBuild(${JSONObject.quote(id)}, ${JSONObject.quote(phone)}, '{}');
+                    } catch (error) {
+                        AndroidBridge.onError(${JSONObject.quote(id)}, String(error && error.message ? error.message : error));
+                    }
+                })();
+            """.trimIndent()
+            webView.evaluateJavascript(js, null)
         }
         return try {
             withTimeout(8000) { deferred.await() }
@@ -722,10 +732,25 @@ class MainActivity : AppCompatActivity() {
         val deferred = CompletableDeferred<String>()
         pendingParses[id] = deferred
         withContext(Dispatchers.Main) {
-            webView.evaluateJavascript(
-                "window.parseDualResponse && window.parseDualResponse(${JSONObject.quote(id)}, $phoneInfoJson, ${JSONObject.quote(existRaw)}, ${JSONObject.quote(codeRaw)});",
-                null
-            )
+            val js = """
+                (function() {
+                    try {
+                        if (typeof window.runDualParse !== 'function') {
+                            AndroidBridge.onError(${JSONObject.quote(id)}, 'Wrapper runDualParse tidak ditemukan di wa_engine.html');
+                            return;
+                        }
+                        window.runDualParse(
+                            ${JSONObject.quote(id)},
+                            $phoneInfoJson,
+                            ${JSONObject.quote(existRaw)},
+                            ${JSONObject.quote(codeRaw)}
+                        );
+                    } catch (error) {
+                        AndroidBridge.onError(${JSONObject.quote(id)}, String(error && error.message ? error.message : error));
+                    }
+                })();
+            """.trimIndent()
+            webView.evaluateJavascript(js, null)
         }
         return try {
             withTimeout(8000) { deferred.await() }
