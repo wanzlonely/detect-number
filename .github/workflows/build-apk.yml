@@ -104,9 +104,32 @@ jobs:
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+
           if [ -z "$APKSIGNER" ]; then
             echo "::error::apksigner tidak ditemukan pada Android SDK runner."
             exit 1
           fi
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/signing-certificate.txt
-          SHA1="$(awk -F': ' '/
+
+          CERT_FILE="app/build/outputs/apk/debug/signing-certificate.txt"
+
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee "$CERT_FILE"
+
+          SHA1="$(awk -F': ' '/certificate SHA-1 digest:/ {print $2; exit}' "$CERT_FILE")"
+
+          if [ -z "$SHA1" ]; then
+            echo "::error::SHA-1 sertifikat gagal dibaca."
+            exit 1
+          fi
+
+          echo "APK signing SHA-1: $SHA1"
+          echo "METADETECT_SIGNING_SHA1=$SHA1" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetaDetect-APK-debug-v1.0.1
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/signing-certificate.txt
+          if-no-files-found: error
+          retention-days: 14
