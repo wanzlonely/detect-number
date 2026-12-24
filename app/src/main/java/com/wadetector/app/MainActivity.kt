@@ -492,6 +492,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     engineReady = true
                     statusText.text = "◈  ENGINE SIAP • v2.26.42.77"
+                    if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeEngineReady && window.onNativeEngineReady();", null)
                 }
             }
             loadUrl("file:///android_asset/wa_engine.html")
@@ -539,6 +540,7 @@ class MainActivity : AppCompatActivity() {
         countOther = 0
         updateStats()
 
+        uiWebView.evaluateJavascript("window.onNativeScanStarted && window.onNativeScanStarted(${numbers.size});", null)
         btnStart.isEnabled = false
         btnStart.alpha = 0.5f
         btnStop.isEnabled = true
@@ -549,6 +551,7 @@ class MainActivity : AppCompatActivity() {
                 if (!isActive) break
                 val raw = numbers[i]
                 statusText.text = "◐  MEMERIKSA ${i + 1}/${numbers.size}  •  $raw"
+                uiWebView.evaluateJavascript("window.onNativeScanProgress && window.onNativeScanProgress(${i + 1}, ${numbers.size}, ${JSONObject.quote(raw)});", null)
                 val result = checkSingleNumber(raw)
                 renderResultCard(raw, result, i)
                 if (i < numbers.lastIndex && isActive) {
@@ -556,6 +559,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             statusText.text = "◈  SELESAI  •  ${fullLogs.size}/${numbers.size} DIPROSES"
+            uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(${fullLogs.size}, false);", null)
             btnStart.isEnabled = true
             btnStart.alpha = 1f
             btnStop.isEnabled = false
@@ -566,7 +570,7 @@ class MainActivity : AppCompatActivity() {
     private fun stopBatchCheck() {
         scanJob?.cancel()
         statusText.text = "⊘  DIHENTIKAN PENGGUNA"
-        btnStart.isEnabled = true
+        uiWebView.evaluateJavascript("window.onNativeScanFinished && window.onNativeScanFinished(${fullLogs.size}, true);", null)
         btnStart.alpha = 1f
         btnStop.isEnabled = false
         btnStop.alpha = 0.5f
@@ -732,6 +736,7 @@ class MainActivity : AppCompatActivity() {
             else -> countOther++
         }
         updateStats()
+        if (::uiWebView.isInitialized) uiWebView.evaluateJavascript("window.onNativeScanResult && window.onNativeScanResult(${JSONObject.quote(data.toString())});", null)
 
         val metaParts = mutableListOf<String>()
         if (country.isNotEmpty()) metaParts.add(country)
