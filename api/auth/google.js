@@ -1,2 +1,44 @@
-const {redis,verifyGoogleIdToken,makeSession,safeAccount,json,method}=require("./_lib");
-module.exports=async function(req,res){if(!method(req,res,"POST"))return;try{const g=await verifyGoogleIdToken(req.body&&req.body.idToken);const id=await redis(["GET","account:google:"+g.sub]);if(!id)return json(res,200,{setupRequired:true,google:{email:g.email,name:g.name,photo:g.picture}});const raw=await redis(["GET","account:"+id]);if(!raw)return json(res,409,{error:"Account record missing; contact owner"});const a=JSON.parse(raw);return json(res,200,{setupRequired:false,account:safeAccount(a),session:makeSession(a)});}catch(e){return json(res,401,{error:e.message||"Google sign-in failed"});}};
+const {
+  redis, rateLimit, verifyGoogleIdToken, isOwner, createSetupTicket,
+  createSession, safeAccount, json, method
+} = require("./_lib");
+
+module.exports = async function handler(req, res) {
+  if (!method(req, res, "POST")) return;
+  try {
+    if (!await rateLimit(req, "google-auth", 12, 600)) {
+      return json(res, 429, { error: "Terlalu banyak percobaan. Coba lagi beberapa menit." });
+    }
+
+    const body = req.body || {};
+    const google = await verifyGoogleIdToken(body.idToken, body.nonce);
+    const accountId = await redis(["GET", "account:google:" + google.sub]);
+
+    if (!accountId) {
+      const setupToken = await createSetupTicket(google);
+      return json(res, 200, {
+        setupRequired: true,
+        setupToken,
+        google: { email: google.email, name: google.name, photo: google.picture }
+      });
+    }
+
+    const raw = await redis(["GET", "account:" + accountId]);
+    if (!raw) return json(res, 409, { error: "Data akun tidak ditemukan. Hubungi owner." });
+
+    const account = JSON.parse(raw);
+    if (isOwner(google) && account.role !== "owner") {
+      account.role = "owner";
+      await redis(["SET", "account:" + accountId, JSON.stringify(account)]);
+    }
+
+    const session = await createSession(account);
+    return json(res, 200, {
+      setupRequired: false,
+      account: safeAccount(account),
+      session
+    });
+  } catch (error) {
+    return json(res, 401, { error: error.message || "Login Google gagal." });
+  }
+};
