@@ -872,6 +872,55 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "Disalin: $label", Toast.LENGTH_SHORT).show()
     }
 
+    inner class UiBridge {
+        @JavascriptInterface
+        fun startBatchCheck(numbersJson: String) {
+            runOnUiThread {
+                try {
+                    val array = JSONArray(numbersJson)
+                    val lines = (0 until array.length()).map { array.optString(it) }
+                    inputPhones.setText(lines.joinToString("\n"))
+                    startBatchCheck()
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Input scan tidak valid", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopBatchCheck() {
+            runOnUiThread { stopBatchCheck() }
+        }
+
+        @JavascriptInterface
+        fun copyText(text: String) {
+            runOnUiThread { copyTextToClipboard("MetaDetect", text) }
+        }
+
+        @JavascriptInterface
+        fun copyReady() {
+            runOnUiThread { copyTextToClipboard("Ready Numbers", readyNumbers.joinToString("\n")) }
+        }
+
+        @JavascriptInterface
+        fun pasteText() {
+            runOnUiThread {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = cm.primaryClip
+                val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this@MainActivity).toString() else ""
+                uiWebView.evaluateJavascript("document.getElementById('numbers').value = ${JSONObject.quote(text)}; document.getElementById('numbers').dispatchEvent(new Event('input'));", null)
+            }
+        }
+
+        @JavascriptInterface
+        fun exportReport() {
+            runOnUiThread {
+                copyTextToClipboard("MetaDetect Report", fullLogs.joinToString("\n"))
+                Toast.makeText(this@MainActivity, "Laporan disalin. Tempel ke file .txt untuk menyimpan.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     inner class JsBridge {
         @JavascriptInterface
         fun onDualPayloadReady(id: String, resultJson: String) {
