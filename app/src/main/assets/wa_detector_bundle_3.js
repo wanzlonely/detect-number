@@ -21,8 +21,117 @@ var WADetector = (() => {
   var bridge_entry_exports = {};
   __export(bridge_entry_exports, {
     buildDualPayloads: () => buildDualPayloads,
-    parseDualResponse: () => parseDualResponse
+    parseDualResponse: () => parseDualResponse,
+    configureDetector: () => configureDetector,
+    getEngineInfo: () => getEngineInfo,
+    validatePhone: () => validatePhone,
+    parseWhatsAppDiagnostics: () => parseWhatsAppDiagnostics
   });
+
+  var ENGINE_VERSION = "3.2.0-challenge";
+  var ENGINE_BUILD = "2026.12.24-accuracy";
+  var __runtimeCfg = {
+    version: null,
+    iosVersion: "18.1",
+    device: "iPhone_15_Pro",
+    defaultCountry: "ID",
+    business: true,
+    rotateDevice: false,
+    rotateIos: false
+  };
+
+  function configureDetector(cfg) {
+    if (!cfg || typeof cfg !== "object") return getEngineInfo();
+    if (cfg.version) __runtimeCfg.version = String(cfg.version).trim();
+    if (cfg.iosVersion) __runtimeCfg.iosVersion = String(cfg.iosVersion).trim();
+    if (cfg.device) __runtimeCfg.device = String(cfg.device).trim();
+    if (cfg.defaultCountry) __runtimeCfg.defaultCountry = String(cfg.defaultCountry).trim().toUpperCase();
+    if (typeof cfg.business === "boolean") __runtimeCfg.business = cfg.business;
+    if (typeof cfg.rotateDevice === "boolean") __runtimeCfg.rotateDevice = cfg.rotateDevice;
+    if (typeof cfg.rotateIos === "boolean") __runtimeCfg.rotateIos = cfg.rotateIos;
+    return getEngineInfo();
+  }
+
+  function getEngineInfo() {
+    return {
+      engineVersion: ENGINE_VERSION,
+      engineBuild: ENGINE_BUILD,
+      baseProtocol: "dual_probe_exist_code_wa_old",
+      defaultVersion: "2.26.42.77",
+      config: Object.assign({}, __runtimeCfg),
+      improvements: [
+        "partial_response_recovery",
+        "html_error_body_detection",
+        "signal_agreement_confidence",
+        "null_safe_surface",
+        "exist_or_code_solo_diagnosis",
+        "id_bare_mobile_parse"
+      ]
+    };
+  }
+
+  function sanitizePhoneInput(raw) {
+    var s = String(raw == null ? "" : raw);
+    s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD]/g, "");
+    s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+    return s.trim();
+  }
+
+  var NATIONAL_LEN = {
+    "1": [10, 10], "7": [10, 10], "20": [9, 10], "27": [9, 9],
+    "33": [9, 9], "34": [9, 9], "39": [9, 11], "44": [10, 10],
+    "49": [10, 13], "52": [10, 10], "55": [10, 11], "60": [9, 10],
+    "61": [9, 9], "62": [9, 13], "63": [10, 10], "65": [8, 8],
+    "66": [8, 9], "81": [10, 11], "82": [9, 11], "84": [9, 10],
+    "86": [11, 11], "90": [10, 10], "91": [10, 10], "92": [10, 10],
+    "234": [10, 11], "351": [9, 9], "852": [8, 8], "880": [10, 10],
+    "966": [9, 9], "971": [9, 9]
+  };
+
+  function softLengthCheck(cc, national) {
+    var rule = NATIONAL_LEN[String(cc)];
+    if (!rule) return { ok: true, note: "no_rule" };
+    var mn = rule[0], mx = rule[1];
+    if (national.length < mn) return { ok: false, note: "too_short", expected: rule };
+    if (national.length > mx) return { ok: false, note: "too_long", expected: rule };
+    return { ok: true, note: "ok", expected: rule };
+  }
+
+  function validatePhone(rawPhone) {
+    var cleaned = sanitizePhoneInput(rawPhone);
+    var parsed = parsePhoneNumber(cleaned, null, null, __runtimeCfg.defaultCountry);
+    if (!parsed || !parsed.valid) {
+      return { valid: false, error: (parsed && parsed.error) || "invalid", input: cleaned };
+    }
+    var len = softLengthCheck(parsed.cc, parsed.in);
+    return { valid: true, phone: parsed, lengthCheck: len, softWarning: len.ok ? null : len.note };
+  }
+
+  function isTransportErrorBody(obj) {
+    if (!obj || typeof obj !== "object") return true;
+    if (obj.error_type === "MALFORMED_JSON" || obj.reason === "non_json") return true;
+    if (obj.error_type === "EDGE_BLOCK_HTML") return true;
+    if (obj.status === "error" && obj.error_type) return true;
+    if (Object.keys(obj).length === 0) return true;
+    return false;
+  }
+
+  function isUsableWaPayload(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    if (isTransportErrorBody(obj)) return false;
+    return (
+      obj.status != null ||
+      obj.reason != null ||
+      obj.sms_wait != null ||
+      obj.retry_after != null ||
+      obj.login != null ||
+      obj.custom_block_screen != null ||
+      obj.wa_old_eligible != null ||
+      obj.email_otp_eligible != null ||
+      obj.violation_type != null
+    );
+  }
+
 
   // src/countries.js
   var MCC_MAP = {
@@ -621,6 +730,13 @@ var WADetector = (() => {
       }
       if (fallbackCc) {
         digits = fallbackCc + digits.slice(1);
+      }
+    }
+    // Bare ID mobile: 8xxxxxxxxxx pasted without 0 or +62
+    if (!hasPlus && digits.startsWith("8") && !digits.startsWith("62") && digits.length >= 10 && digits.length <= 13) {
+      const dc = defaultCountry ? String(defaultCountry).toUpperCase() : "ID";
+      if (dc === "ID" || dc === "62" || !defaultCountry) {
+        digits = "62" + digits;
       }
     }
     for (let len = 3; len >= 1; len--) {
@@ -2227,17 +2343,18 @@ var WADetector = (() => {
   ]);
   var DEFAULT_WA_BUSINESS_VERSION = "2.26.42.77";
   var VERSION_CACHE_TTL_MS = 30 * 60 * 1e3;
-  function buildUserAgent(version = DEFAULT_WA_BUSINESS_VERSION, platform = "smb_ios", device = null) {
+  function buildUserAgent(version = DEFAULT_WA_BUSINESS_VERSION, platform = "smb_ios", device = null, iosVer = null) {
+    const ios = iosVer || (__runtimeCfg && __runtimeCfg.iosVersion) || "18.1";
     if (platform === "ios" || platform === "personal_ios") {
       const dev2 = device || "iPhone_15_Pro";
-      return `WhatsApp/${version} iOS/18.1 Device/${dev2}`;
+      return `WhatsApp/${version} iOS/${ios} Device/${dev2}`;
     }
     if (platform === "smba" || platform === "business_android") {
       const dev2 = device || "Samsung-SM-S928B";
       return `WhatsApp/${version} SMBA/14 Device/${dev2}`;
     }
     const dev = device || "iPhone_15_Pro";
-    return `WhatsApp/${version} SMB iOS/18.1 Device/${dev}`;
+    return `WhatsApp/${version} SMB iOS/${ios} Device/${dev}`;
   }
   function randomBytes(length) {
     const buf = new Uint8Array(length);
@@ -2459,15 +2576,25 @@ var WADetector = (() => {
   }
 
   function parseWhatsAppDiagnostics(existRaw, codeRaw, parsedPhone, metaInfo) {
-    const rawExist = existRaw || {};
-    const rawCode = codeRaw || {};
+    let rawExist = existRaw || {};
+    let rawCode = codeRaw || {};
 
-    const hasExistError = Boolean(rawExist.status === "error" || rawExist.error_type || rawExist.reason === "non_json" || Object.keys(rawExist).length === 0);
-    const hasCodeError = Boolean(rawCode.status === "error" || rawCode.error_type || rawCode.reason === "non_json" || Object.keys(rawCode).length === 0);
+    if (rawExist && typeof rawExist.raw === "string" && /<!DOCTYPE|<html|cloudflare|access denied/i.test(rawExist.raw)) {
+      rawExist = { status: "error", error_type: "EDGE_BLOCK_HTML", reason: "html_body" };
+    }
+    if (rawCode && typeof rawCode.raw === "string" && /<!DOCTYPE|<html|cloudflare|access denied/i.test(rawCode.raw)) {
+      rawCode = { status: "error", error_type: "EDGE_BLOCK_HTML", reason: "html_body" };
+    }
 
-    if (hasExistError || hasCodeError) {
-      const errType = rawExist.error_type || rawCode.error_type || "NETWORK_OR_TRANSPORT_ERROR";
-      const errReason = rawExist.reason || rawCode.reason || "unknown_error";
+    const existUsable = isUsableWaPayload(rawExist);
+    const codeUsable = isUsableWaPayload(rawCode);
+    const hasExistError = !existUsable;
+    const hasCodeError = !codeUsable;
+
+    // CHALLENGE: only hard-fail when BOTH sides unusable (original failed if either failed)
+    if (hasExistError && hasCodeError) {
+      const errType = (rawExist && rawExist.error_type) || (rawCode && rawCode.error_type) || "NETWORK_OR_TRANSPORT_ERROR";
+      const errReason = (rawExist && rawExist.reason) || (rawCode && rawCode.reason) || "unknown_error";
       return {
         success: false,
         phone: {
@@ -2510,14 +2637,17 @@ var WADetector = (() => {
         },
         eligibility: {},
         otp_lengths: {},
-        worker_meta: metaInfo,
-        raw_whatsapp_response: { exist: existRaw, code: codeRaw }
+        worker_meta: Object.assign({}, metaInfo || {}, { partial: false, exist_ok: false, code_ok: false }),
+        raw_whatsapp_response: { exist: existRaw, code: codeRaw },
+        confidence: 5,
+        confidenceLabel: "low"
       };
     }
 
-    const exist = rawExist;
-    const code = rawCode;
+    const exist = existUsable ? rawExist : {};
+    const code = codeUsable ? rawCode : {};
     const isCodeSent = code.status === "sent";
+    const partialMode = hasExistError !== hasCodeError;
 
     const customBlock = exist.custom_block_screen || code.custom_block_screen || null;
     const hasCustomBlock = Boolean(customBlock);
@@ -2775,23 +2905,55 @@ var WADetector = (() => {
         email_otp: exist.email_otp_length ?? 6,
         wa_old: exist.wa_old_length ?? 6
       },
-      worker_meta: metaInfo,
+      worker_meta: Object.assign({}, metaInfo || {}, {
+        partial: partialMode,
+        exist_ok: existUsable,
+        code_ok: codeUsable
+      }),
       raw_whatsapp_response: {
         exist: existRaw,
         code: codeRaw
-      }
+      },
+      confidence: (function calcConf() {
+        let c = 50;
+        if (existUsable && codeUsable) c += 25;
+        else if (existUsable || codeUsable) c += 5;
+        if (accountState && accountState !== "UNKNOWN" && accountState !== "ERROR") c += 12;
+        if (isBanned || isSecurityBlock || isUnofficialAppBlock) c += 8;
+        if (maskedEmail || oldDeviceName) c += 5;
+        if (isOtpReady) c += 6;
+        if (partialMode) c -= 12;
+        if (accountState === "UNKNOWN") c -= 15;
+        return Math.max(0, Math.min(100, c));
+      })()
     };
   }
 
   // bridge_entry.js
-  async function buildDualPayloads(inputPhone) {
-    const parsed = parsePhoneNumber(inputPhone);
-    if (!parsed || !parsed.valid) {
-      return { success: false, error: "Format nomor tidak valid" };
+  async function buildDualPayloads(inputPhone, options) {
+    const opts = (options && typeof options === "object") ? options : {};
+    const cleaned = sanitizePhoneInput(inputPhone);
+    if (!cleaned) {
+      return { success: false, error: "Nomor kosong", error_code: "EMPTY_INPUT" };
     }
-    const platform = "smb_ios";
-    const version = DEFAULT_WA_BUSINESS_VERSION;
-    const userAgent = buildUserAgent(version, platform, "iPhone_15_Pro");
+    const defaultCc = opts.defaultCountry || (__runtimeCfg && __runtimeCfg.defaultCountry) || "ID";
+    const parsed = parsePhoneNumber(cleaned, opts.cc || null, opts.in || null, defaultCc);
+    if (!parsed || !parsed.valid) {
+      return { success: false, error: (parsed && parsed.error) || "Format nomor tidak valid", error_code: "INVALID_FORMAT", input: cleaned };
+    }
+    const lenCheck = softLengthCheck(parsed.cc, parsed.in);
+    const accuracyFlags = [];
+    if (!lenCheck.ok) accuracyFlags.push(lenCheck.note);
+    if (parsed.cc === "62" && !String(parsed.in).startsWith("8")) accuracyFlags.push("id_not_mobile_prefix");
+
+    // Keep proven defaults — do NOT force new version (that was the v4 downgrade mistake)
+    const platform = opts.platform || "smb_ios";
+    const version = opts.version || (__runtimeCfg && __runtimeCfg.version) || DEFAULT_WA_BUSINESS_VERSION;
+    const isBusiness = opts.business !== undefined ? !!opts.business : (__runtimeCfg ? __runtimeCfg.business : true);
+    const device = opts.device || (__runtimeCfg && __runtimeCfg.device) || "iPhone_15_Pro";
+    const iosVer = opts.iosVersion || (__runtimeCfg && __runtimeCfg.iosVersion) || "18.1";
+    const userAgent = buildUserAgent(version, platform, device, iosVer);
+
     const session = createRegistrationSession(parsed.cc, parsed.in, {
       platform,
       lg: parsed.lg || "id",
@@ -2799,7 +2961,7 @@ var WADetector = (() => {
       mcc: parsed.mcc || "510",
       mnc: parsed.mnc || "010"
     });
-    const waToken = computeWAMobileToken(version, parsed.in, true);
+    const waToken = computeWAMobileToken(version, parsed.in, isBusiness);
     const commonExtraPairs = [
       ["hasinrc", "1"],
       ["sim_mcc", parsed.mcc || "510"],
@@ -2827,7 +2989,15 @@ var WADetector = (() => {
         url: "https://v.whatsapp.net/v2/code",
         body: `ENC=${encCode}`
       },
-      phoneInfo: parsed
+      phoneInfo: Object.assign({}, parsed, { accuracyFlags: accuracyFlags, lengthCheck: lenCheck }),
+      meta: {
+        engineVersion: ENGINE_VERSION,
+        version: version,
+        device: device,
+        iosVersion: iosVer,
+        platform: platform,
+        business: isBusiness
+      }
     };
   }
 
@@ -2846,6 +3016,33 @@ var WADetector = (() => {
     }
 
     const diag = parseWhatsAppDiagnostics(existRaw, codeRaw, phoneInfo, { mode: "both", via: "ANDROID_LOCAL" });
+    if (diag && diag.success === false) {
+      return {
+        success: false,
+        phone: (diag.phone && diag.phone.e164) || (phoneInfo && phoneInfo.full ? ("+" + phoneInfo.full) : "") || "",
+        country: (diag.phone && diag.phone.country_name) || (phoneInfo && phoneInfo.country_name) || "",
+        state: diag.account_state || "ERROR",
+        isReady: false,
+        isCooldown: false,
+        isBanned: false,
+        isCloneBlocked: false,
+        isSecurityBlock: false,
+        isUnofficialAppBlock: false,
+        description: diag.description || "Pemeriksaan gagal",
+        cooldownFormatted: "0s",
+        cooldownLabel: "",
+        cooldownSeconds: 0,
+        maskedEmail: null,
+        deviceName: null,
+        confidence: typeof diag.confidence === "number" ? diag.confidence : 5,
+        confidenceLabel: "low",
+        partial: false,
+        flags: diag.flags || {},
+        rawStatus: diag.status || "error",
+        rawReason: diag.reason || null,
+        engineVersion: ENGINE_VERSION
+      };
+    }
     const isBanned = Boolean(diag.flags?.banned);
     const isSecurityBlock = Boolean(diag.flags?.security_block);
     const isUnofficialAppBlock = Boolean(diag.flags?.unofficial_app_block);
@@ -2875,10 +3072,18 @@ var WADetector = (() => {
       }
     }
 
+    const conf = typeof diag.confidence === "number" ? diag.confidence : 50;
+    const confLabel = conf >= 80 ? "high" : conf >= 55 ? "medium" : "low";
+    const emailRaw = diag.account_security && diag.account_security.masked_email;
+    const deviceRaw = diag.account_security && diag.account_security.wa_old_device_name;
+    const emailOut = (emailRaw && emailRaw !== "null") ? emailRaw : null;
+    const deviceOut = (deviceRaw && deviceRaw !== "null") ? deviceRaw : null;
+    const phoneOut = (diag.phone && diag.phone.e164) || (phoneInfo && phoneInfo.full ? ("+" + phoneInfo.full) : "") || "";
+    const countryOut = (diag.phone && diag.phone.country_name) || (phoneInfo && phoneInfo.country_name) || "";
     return {
       success: true,
-      phone: diag.phone?.e164 || phoneInfo?.full || "",
-      country: diag.phone?.country_name || phoneInfo?.country_name || "-",
+      phone: phoneOut,
+      country: countryOut && countryOut !== "-" ? countryOut : "",
       state,
       isReady,
       isCooldown,
@@ -2890,15 +3095,25 @@ var WADetector = (() => {
       cooldownFormatted: cooldownFmt,
       cooldownLabel,
       cooldownSeconds: smsCooldown,
-      maskedEmail: diag.account_security?.masked_email || null,
-      rawStatus: diag.status,
-      rawReason: diag.reason
+      maskedEmail: emailOut,
+      deviceName: deviceOut,
+      confidence: conf,
+      confidenceLabel: confLabel,
+      partial: Boolean(diag.worker_meta && diag.worker_meta.partial),
+      flags: diag.flags || {},
+      rawStatus: diag.status || null,
+      rawReason: diag.reason || null,
+      engineVersion: ENGINE_VERSION
     };
   }
   if (typeof window !== "undefined") {
     window.WADetector = {
       buildDualPayloads,
       parseDualResponse,
+      configureDetector,
+      getEngineInfo,
+      validatePhone,
+      parseWhatsAppDiagnostics,
       buildExistPayload: buildDualPayloads,
       parseResponse: function(phoneInfo, rawText) {
         return parseDualResponse(phoneInfo, rawText, null);
