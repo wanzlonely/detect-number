@@ -41,15 +41,31 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Validate backend URL secret
+        env:
+          METADETECT_AUTH_API_BASE_URL: ${{ secrets.METADETECT_AUTH_API_BASE_URL }}
+        run: |
+          if [ -z "$METADETECT_AUTH_API_BASE_URL" ]; then
+            echo "::error::Repository Actions secret METADETECT_AUTH_API_BASE_URL belum diisi."
+            exit 1
+          fi
+          case "$METADETECT_AUTH_API_BASE_URL" in
+            https://*) ;;
+            *)
+              echo "::error::METADETECT_AUTH_API_BASE_URL harus berupa URL HTTPS domain backend Vercel."
+              exit 1
+              ;;
+          esac
+          if printf '%s' "$METADETECT_AUTH_API_BASE_URL" | grep -Eq '[[:space:]<>]'; then
+            echo "::error::METADETECT_AUTH_API_BASE_URL berisi karakter atau placeholder yang tidak valid."
+            exit 1
+          fi
+
       - name: Build Debug APK
         env:
           METADETECT_AUTH_API_BASE_URL: ${{ secrets.METADETECT_AUTH_API_BASE_URL }}
         run: |
-          if [ -n "$METADETECT_AUTH_API_BASE_URL" ]; then
-            gradle assembleDebug --no-daemon -PmetadetectAuthApiBaseUrl="$METADETECT_AUTH_API_BASE_URL"
-          else
-            gradle assembleDebug --no-daemon
-          fi
+          gradle assembleDebug --no-daemon -PmetadetectAuthApiBaseUrl="$METADETECT_AUTH_API_BASE_URL"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
