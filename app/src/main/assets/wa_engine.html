@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<script src="wa_detector_bundle_3.js"></script>
+<script>
+window.setEngineConfig = function(configStr) {
+  try {
+    var cfg = typeof configStr === "string" ? JSON.parse(configStr) : (configStr || {});
+    window.__waEngineCfg = cfg;
+  } catch (e) {
+    window.__waEngineCfg = {};
+  }
+};
+
+window.runDualBuild = function(id, phone, optionsStr) {
+  if (!window.WADetector || !window.WADetector.buildDualPayloads) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, "Engine dual-probe belum siap");
+    return;
+  }
+  var p = window.WADetector.buildDualPayloads(phone);
+  if (p && typeof p.then === "function") {
+    p.then(function(res) {
+      if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(res));
+    }).catch(function(err) {
+      if (window.AndroidBridge) AndroidBridge.onError(id, "" + (err && err.message ? err.message : err));
+    });
+  } else {
+    try {
+      if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(p));
+    } catch (e) {
+      if (window.AndroidBridge) AndroidBridge.onError(id, "" + e.message);
+    }
+  }
+};
+
+window.runDualParse = function(id, phoneInfoStr, existResponseStr, codeResponseStr) {
+  try {
+    var phoneInfo = typeof phoneInfoStr === "string" ? JSON.parse(phoneInfoStr) : phoneInfoStr;
+    var parsed = window.WADetector.parseDualResponse(phoneInfo, existResponseStr, codeResponseStr);
+    if (window.AndroidBridge) AndroidBridge.onResultReady(id, JSON.stringify(parsed));
+  } catch (e) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, "Parse error: " + e.message);
+  }
+};
+</script>
+</body>
+</html>
