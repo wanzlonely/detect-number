@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070914">
-<title>MetaDetect — Spatial Kinetic UI</title>
-<meta name="app-build" content="v2.8-kinetic-179809980000">
+<title>MetaDetect Spatial Kinetic Engine V2.8</title>
+<meta name="app-build" content="1.0 · V2.8 · Spatial Kinetic Engine">
 <style>
   :root {
     color-scheme: dark;
@@ -2012,6 +2012,144 @@
     }
     #fxCanvas { display: none; }
   }
+
+  /* MetaDetect Spatial Kinetic Engine V2.8 — layered depth, not blur-only glass */
+  .hero {
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 1150px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.34),
+      inset 0 -1px 0 rgba(132,165,255,.12),
+      0 18px 48px rgba(0,0,0,.42),
+      0 0 34px var(--accent-glow);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: -75% -55%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: .32;
+    mix-blend-mode: screen;
+    background: conic-gradient(
+      from 20deg,
+      transparent 0deg,
+      rgba(121,199,255,.04) 52deg,
+      rgba(255,255,255,.42) 72deg,
+      rgba(167,139,250,.18) 92deg,
+      transparent 124deg,
+      transparent 205deg,
+      rgba(109,242,192,.2) 238deg,
+      transparent 270deg
+    );
+    animation: spatialPrismOrbit 16s linear infinite;
+  }
+  .hero-content {
+    transform: translateZ(22px);
+    transform-style: preserve-3d;
+  }
+  .hero-gyro {
+    transform: translateZ(42px);
+    animation: spatialGyroFloat 5.8s ease-in-out infinite;
+  }
+  .hero-grid-glow {
+    transform: translateZ(4px) perspective(700px) rotateY(-8deg) scale(1.06);
+  }
+  .hero-scanline { mix-blend-mode: screen; opacity: .75; }
+  @keyframes spatialPrismOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes spatialGyroFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -7px; }
+  }
+
+  .glass-card {
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    backdrop-filter: blur(20px) saturate(175%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -1px 0 rgba(255,255,255,.045),
+      0 14px 36px rgba(0,0,0,.3);
+  }
+  .stat-card,
+  .result-card,
+  .history-card,
+  .profile-guest-card {
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.24),
+      inset 0 -1px 0 rgba(255,255,255,.045),
+      0 14px 30px rgba(0,0,0,.3);
+  }
+  .stat-card { perspective: 900px; }
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    inset: -120% -45%;
+    pointer-events: none;
+    opacity: .2;
+    background: linear-gradient(112deg, transparent 42%, rgba(255,255,255,.55) 49%, rgba(var(--accent-rgb),.2) 53%, transparent 61%);
+    transform: translate3d(-42%,0,0) rotate(12deg);
+    animation: spatialSurfaceSweep 9s ease-in-out infinite;
+  }
+  .stat-card:nth-child(2)::after { animation-delay: -3s; }
+  .stat-card:nth-child(3)::after { animation-delay: -6s; }
+
+  .result-card {
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .25s ease, box-shadow .25s ease;
+  }
+  .result-card::after {
+    content: "";
+    position: absolute;
+    inset: -110% -65%;
+    pointer-events: none;
+    opacity: .17;
+    background: linear-gradient(110deg, transparent 43%, rgba(255,255,255,.5) 50%, transparent 57%);
+    transform: translateX(-58%) rotate(12deg);
+    animation: spatialSurfaceSweep 11s ease-in-out infinite;
+  }
+  .result-card:active,
+  .stat-card:active {
+    transform: perspective(800px) translateY(-2px) rotateX(2deg) scale(.99);
+  }
+  @keyframes spatialSurfaceSweep {
+    0%, 22% { transform: translate3d(-58%,0,0) rotate(12deg); opacity: 0; }
+    36% { opacity: .22; }
+    66%, 100% { transform: translate3d(58%,0,0) rotate(12deg); opacity: 0; }
+  }
+  .primary-btn {
+    background-size: 190% 190%;
+    animation: spatialButtonFlow 7s ease-in-out infinite;
+    box-shadow:
+      0 12px 30px rgba(108,123,255,.34),
+      inset 0 1px 0 rgba(255,255,255,.58),
+      inset 0 -1px 0 rgba(255,255,255,.16);
+  }
+  @keyframes spatialButtonFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .google-login-btn.is-loading {
+    opacity: .72;
+    pointer-events: none;
+    filter: saturate(.7);
+  }
+  .profile-guest-card {
+    background:
+      radial-gradient(circle at 14% 0%, rgba(121,199,255,.2), transparent 42%),
+      linear-gradient(145deg, rgba(255,255,255,.13), rgba(18,23,43,.82) 58%, rgba(167,139,250,.1));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero::after, .hero-gyro, .stat-card::after, .result-card::after, .primary-btn {
+      animation: none !important;
+    }
+  }
 </style>
 </head>
 <body data-theme="prism">
@@ -2045,7 +2183,7 @@
             <h1>MetaDetect</h1>
             <span class="build-pill">V2.8</span>
           </div>
-          <small>Spatial kinetic engine</small>
+          <small>MetaDetect Spatial Kinetic Engine</small>
         </div>
       </div>
       <div class="header-actions">
@@ -2408,7 +2546,7 @@
         <div class="profile-avatar-ring">G</div>
         <h3 style="margin: 0 0 6px; font-size: 18px;">Masuk ke MetaDetect</h3>
         <p style="color: var(--muted); font-size: 12.5px; margin: 0 0 18px; line-height: 1.55;">
-          Login Google untuk sinkronisasi sesi, proteksi riwayat, dan pengaturan keamanan akun.
+          Masuk dengan akun Google untuk menampilkan identitas akun di perangkat ini.
         </p>
         <button type="button" id="btnGoogleLogin" class="google-login-btn ripple-target">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -2423,7 +2561,10 @@
 
       <div id="profileUser" style="display: none;">
         <div class="glass-card" style="border-radius: 20px; padding: 15px 17px; display: flex; gap: 14px; align-items: center; margin-bottom: 14px;">
-          <div id="profileAvatarFallback" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #8173f8, #69baff); display: grid; place-items: center; font-weight: 700; font-size: 19px; flex-shrink: 0;">?</div>
+          <div id="profileAvatarFallback" style="position: relative; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #8173f8, #69baff); display: grid; place-items: center; font-weight: 700; font-size: 19px; flex-shrink: 0;">
+            <span id="profileAvatarInitial">?</span>
+            <img id="profileAvatarPhoto" alt="Foto profil Google" referrerpolicy="no-referrer" style="display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+          </div>
           <div style="flex: 1; min-width: 0;">
             <div id="profileName" style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
             <div id="profileEmail" style="color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
@@ -2433,7 +2574,7 @@
       </div>
 
       <div class="section-head">
-        <h3>Tema Liquid Glass</h3>
+        <h3>Tema Spatial</h3>
         <span class="micro-label">PALETTE</span>
       </div>
       <div class="theme-selector-grid" id="themeSelectorGrid">
@@ -2895,6 +3036,44 @@
     return JSON.parse(raw);
   }
 
+  function simpleResultDescription(data, status) {
+    const stateName = String(data.state || '').toUpperCase();
+    if (status === 'READY') {
+      return stateName === 'REGISTERED_ON_DEVICE' ? 'Aktif di perangkat lain' : 'Siap';
+    }
+    if (status === 'COOLDOWN') return 'Cooldown aktif';
+
+    const labels = {
+      BANNED: 'Akun diblokir',
+      SECURITY_BLOCK: 'Ditahan demi keamanan',
+      CLONE_OR_UNOFFICIAL_APP_BLOCK: 'Gunakan aplikasi resmi',
+      NO_ROUTES: 'Jalur SMS tidak tersedia',
+      INVALID_NUMBER: 'Format nomor tidak valid',
+      TEMP_LOCKED_COOLDOWN: 'Cooldown sementara',
+      RATE_LIMITED_COOLDOWN: 'Terlalu banyak percobaan',
+      IN_COOLDOWN: 'Cooldown aktif',
+      UNKNOWN: 'Status belum diketahui',
+      ERROR: /timeout/i.test(String(data.description || '')) ? 'Koneksi timeout' : 'Pemeriksaan gagal'
+    };
+    return labels[stateName] || 'Perlu diperiksa';
+  }
+
+  function resultStatusPriority(item) {
+    if (item.status === 'READY') return 0;
+    if (item.status === 'COOLDOWN') return 1;
+    return 2;
+  }
+
+  function sortResultsByStatus(items) {
+    return (Array.isArray(items) ? items : []).slice().sort((a, b) => {
+      const priorityDiff = resultStatusPriority(a) - resultStatusPriority(b);
+      if (priorityDiff !== 0) return priorityDiff;
+      const orderA = Number.isFinite(Number(a.scanOrder)) ? Number(a.scanOrder) : 0;
+      const orderB = Number.isFinite(Number(b.scanOrder)) ? Number(b.scanOrder) : 0;
+      return orderA - orderB;
+    });
+  }
+
   function mapNativeResult(d, index) {
     const phone = d.phone || d.number || '';
     const isReady = !!d.isReady;
@@ -2909,16 +3088,14 @@
     }
     if (!country) country = detectCountry(phone).name || 'Unknown';
 
-    let detail = d.description || d.detail || d.state || '';
-    if (isReady && !detail) detail = 'Active carrier · verified';
-
+    const detail = simpleResultDescription(d, status);
     const extraBits = [];
     if (d.maskedEmail) extraBits.push(String(d.maskedEmail));
-    if (d.state && d.state !== detail && !isCooldown) extraBits.push(String(d.state).replace(/_/g, ' '));
-    if (d.cooldownFormatted && isCooldown) extraBits.push('CD ' + d.cooldownFormatted);
+    if (d.deviceName) extraBits.push('Perangkat: ' + String(d.deviceName));
 
     const item = {
       id: 'res_' + Date.now() + '_' + index,
+      scanOrder: Number(index) || 0,
       number: phone,
       iso: iso || '--',
       country: country,
@@ -2931,7 +3108,7 @@
     if (isCooldown) {
       const cdSec = Number(d.cooldownSeconds || 0);
       const cdFmt = d.cooldownFormatted || '';
-      item.detail = (cdFmt && cdFmt !== '0s') ? ('Sisa ' + cdFmt) : (detail || 'Rate-limit cooldown');
+      item.detail = (cdFmt && cdFmt !== '0s') ? 'Cooldown' : 'Cooldown aktif';
       item.cooldownEnd = Date.now() + Math.max(cdSec, 30) * 1000;
     }
     return item;
@@ -3145,7 +3322,7 @@
 
   function renderResultsView() {
     if (!el.scanResultsList) return;
-    const filtered = state.currentResults.filter(matchesScanFilter);
+    const filtered = sortResultsByStatus(state.currentResults.filter(matchesScanFilter));
     const totalFiltered = filtered.length;
     const visibleSlice = filtered.slice(0, state.scanRenderLimit);
 
@@ -3187,55 +3364,15 @@
     if (!state.pendingStreamItems.length) return;
 
     const batch = state.pendingStreamItems.splice(0, state.pendingStreamItems.length);
-    const wasEmpty = state.currentResults.length === 0;
-
     batch.forEach(item => {
-      state.currentResults.unshift(item);
+      state.currentResults.push(item);
       if (item.status === 'READY') state.counts.ready++;
       else if (item.status === 'COOLDOWN') state.counts.cooldown++;
       else state.counts.other++;
     });
 
     updateScanCountersUI();
-
-    if (wasEmpty) {
-      const emptyNode = el.scanResultsList.querySelector('.empty-state');
-      if (emptyNode) emptyNode.remove();
-    }
-
-    const frag = document.createDocumentFragment();
-    for (let i = batch.length - 1; i >= 0; i--) {
-      if (matchesScanFilter(batch[i])) {
-        frag.appendChild(createResultCardElement(batch[i], true));
-      }
-    }
-
-    if (frag.childNodes.length > 0) {
-      el.scanResultsList.insertBefore(frag, el.scanResultsList.firstChild);
-      while (el.scanResultsList.children.length > state.scanRenderLimit) {
-        el.scanResultsList.removeChild(el.scanResultsList.lastChild);
-      }
-    }
-
-    const totalFiltered = (state.filterStatus === 'ALL' && !state.searchQuery)
-      ? state.currentResults.length
-      : state.currentResults.filter(matchesScanFilter).length;
-
-    if (el.resultsTotalLabel) el.resultsTotalLabel.textContent = totalFiltered + ' RECORDS';
-    if (el.viewportStatusText) {
-      const shown = el.scanResultsList.querySelectorAll('.result-card').length;
-      el.viewportStatusText.textContent = `MENAMPILKAN ${shown} DARI ${totalFiltered} RECORD`;
-    }
-    if (el.loadMoreScanBtn) {
-      const shown = el.scanResultsList.querySelectorAll('.result-card').length;
-      const remaining = totalFiltered - shown;
-      if (remaining > 0) {
-        el.loadMoreScanBtn.style.display = 'block';
-        el.loadMoreScanBtn.textContent = `Muat ${Math.min(remaining, CHUNK_SIZE)} berikutnya (${remaining} tersisa)`;
-      } else {
-        el.loadMoreScanBtn.style.display = 'none';
-      }
-    }
+    renderResultsView();
   }
 
   function getSelectedHistorySession() {
@@ -3271,7 +3408,7 @@
       return;
     }
 
-    const items = Array.isArray(session.items) ? session.items : [];
+    const items = sortResultsByStatus(Array.isArray(session.items) ? session.items : []);
     const total = items.length;
     const ready = items.filter(r => r.status === 'READY').length;
     const cooldown = items.filter(r => r.status === 'COOLDOWN').length;
@@ -3427,10 +3564,35 @@
       if (state.user && state.user.email) {
         guest.style.display = 'none';
         user.style.display = 'block';
-        const name = state.user.name || 'Pengguna';
-        document.getElementById('profileName').textContent = name;
-        document.getElementById('profileEmail').textContent = state.user.email || '';
-        document.getElementById('profileAvatarFallback').textContent = (name[0] || '?').toUpperCase();
+        const name = state.user.name || 'Pengguna Google';
+        const nameNode = document.getElementById('profileName');
+        const emailNode = document.getElementById('profileEmail');
+        const initialNode = document.getElementById('profileAvatarInitial');
+        const photoNode = document.getElementById('profileAvatarPhoto');
+
+        if (nameNode) nameNode.textContent = name;
+        if (emailNode) emailNode.textContent = state.user.email || '';
+        if (initialNode) {
+          initialNode.textContent = (name[0] || '?').toUpperCase();
+          initialNode.style.display = 'grid';
+        }
+        if (photoNode) {
+          const photoUrl = String(state.user.photo || '');
+          if (photoUrl.startsWith('https://')) {
+            photoNode.onerror = () => {
+              photoNode.style.display = 'none';
+              if (initialNode) initialNode.style.display = 'grid';
+            };
+            photoNode.onload = () => {
+              photoNode.style.display = 'block';
+              if (initialNode) initialNode.style.display = 'none';
+            };
+            photoNode.src = photoUrl;
+          } else {
+            photoNode.removeAttribute('src');
+            photoNode.style.display = 'none';
+          }
+        }
       } else {
         guest.style.display = 'block';
         user.style.display = 'none';
@@ -3690,17 +3852,32 @@
   window.onGoogleSignInResult = function (json) {
     try {
       const d = typeof json === 'string' ? JSON.parse(json) : json;
+      if (!d || !d.email) throw new Error('Email Google tidak tersedia');
       state.user = {
-        name: d.name || d.displayName || 'User',
-        email: d.email || '',
+        provider: 'google',
+        name: d.name || d.displayName || 'Pengguna Google',
+        email: d.email,
         photo: d.photo || d.photoUrl || ''
       };
       localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(state.user));
       renderProfile();
-      showToast('Login Google berhasil', 'ok');
+      showToast('Akun Google berhasil masuk', 'ok');
     } catch (e) {
-      showToast('Gagal login Google', 'warn');
+      showToast('Data akun Google tidak dapat dibaca', 'warn');
     }
+  };
+
+  window.onGoogleSignInLoading = function (loading) {
+    const btn = document.getElementById('btnGoogleLogin');
+    if (!btn) return;
+    btn.disabled = !!loading;
+    btn.classList.toggle('is-loading', !!loading);
+    const label = btn.querySelector('span');
+    if (label) label.textContent = loading ? 'Menghubungkan Google…' : 'Masuk dengan Google';
+  };
+
+  window.onGoogleSignInError = function (message) {
+    showToast(String(message || 'Login Google gagal'), 'warn');
   };
 
   function runScan() {
@@ -3949,7 +4126,6 @@
   }
 
   function initSpatialPhysics() {
-    const tiltCards = Array.from(document.querySelectorAll('.tilt-surface'));
     let activeCard = null;
     let rafPending = false;
     let lastX = 0;
@@ -3972,17 +4148,17 @@
       }
     }
 
-    tiltCards.forEach(card => {
-      card.addEventListener('pointerdown', e => {
-        activeCard = card;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        if (!rafPending) {
-          rafPending = true;
-          requestAnimationFrame(updateActiveCardTransform);
-        }
-      }, { passive: true });
-    });
+    document.addEventListener('pointerdown', e => {
+      const card = e.target.closest('.tilt-surface, .stat-card, .result-card');
+      if (!card) return;
+      activeCard = card;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateActiveCardTransform);
+      }
+    }, { passive: true });
 
     window.addEventListener('pointermove', e => {
       if (!activeCard) return;
@@ -4348,12 +4524,8 @@
     document.getElementById('btnGoogleLogin').addEventListener('click', () => {
       if (window.AndroidBridge && typeof AndroidBridge.signInWithGoogle === 'function') {
         AndroidBridge.signInWithGoogle();
-        showToast('Membuka Google Sign-In…', 'ok');
       } else {
-        state.user = { name: 'Pengguna MetaDetect', email: 'user@gmail.com' };
-        localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(state.user));
-        renderProfile();
-        showToast('Sesi lokal aktif — hubungkan Google di native', 'ok');
+        showToast('Login Google hanya tersedia di aplikasi Android.', 'warn');
       }
     });
 
