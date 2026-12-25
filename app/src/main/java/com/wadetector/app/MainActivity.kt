@@ -1673,6 +1673,54 @@ class MainActivity : AppCompatActivity() {
     // ── JS Bridges ───────────────────────────────────────────
     inner class UiBridge {
         @JavascriptInterface
+        fun setBiometricLock(enabled: Boolean) {
+            runOnUiThread { this@MainActivity.setBiometricLock(enabled) }
+        }
+
+        @JavascriptInterface
+        fun setLoginAlert(enabled: Boolean) {
+            runOnUiThread { this@MainActivity.setLoginAlertEnabled(enabled) }
+        }
+
+        @JavascriptInterface
+        fun loadEncryptedHistory() {
+            scope.launch(Dispatchers.IO) {
+                val loaded = runCatching { this@MainActivity.loadEncryptedHistory() }
+                withContext(Dispatchers.Main) {
+                    val json = loaded.getOrNull().orEmpty()
+                    val error = loaded.exceptionOrNull()?.message.orEmpty()
+                    uiWebView.evaluateJavascript(
+                        "window.onNativeHistoryLoaded && window.onNativeHistoryLoaded(" +
+                            JSONObject.quote(json) + "," + JSONObject.quote(error) + ");",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun storeEncryptedHistory(json: String) {
+            scope.launch(Dispatchers.IO) {
+                val saved = runCatching { this@MainActivity.saveEncryptedHistory(json) }
+                withContext(Dispatchers.Main) {
+                    val error = saved.exceptionOrNull()?.message.orEmpty()
+                    uiWebView.evaluateJavascript(
+                        "window.onNativeHistorySaved && window.onNativeHistorySaved(" +
+                            saved.isSuccess + "," + JSONObject.quote(error) + ");",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun clearEncryptedHistory() {
+            scope.launch(Dispatchers.IO) {
+                runCatching { this@MainActivity.clearEncryptedHistory() }
+            }
+        }
+
+        @JavascriptInterface
         fun signInWithGoogle() {
             runOnUiThread { startGoogleSignIn() }
         }
