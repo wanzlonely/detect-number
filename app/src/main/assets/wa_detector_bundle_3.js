@@ -3033,6 +3033,7 @@ var WADetector = (() => {
         cooldownLabel: "",
         cooldownSeconds: 0,
         maskedEmail: null,
+        deviceName: null,
         confidence: typeof diag.confidence === "number" ? diag.confidence : 5,
         confidenceLabel: "low",
         partial: false,
@@ -3074,7 +3075,9 @@ var WADetector = (() => {
     const conf = typeof diag.confidence === "number" ? diag.confidence : 50;
     const confLabel = conf >= 80 ? "high" : conf >= 55 ? "medium" : "low";
     const emailRaw = diag.account_security && diag.account_security.masked_email;
+    const deviceRaw = diag.account_security && diag.account_security.wa_old_device_name;
     const emailOut = (emailRaw && emailRaw !== "null") ? emailRaw : null;
+    const deviceOut = (deviceRaw && deviceRaw !== "null") ? deviceRaw : null;
     const phoneOut = (diag.phone && diag.phone.e164) || (phoneInfo && phoneInfo.full ? ("+" + phoneInfo.full) : "") || "";
     const countryOut = (diag.phone && diag.phone.country_name) || (phoneInfo && phoneInfo.country_name) || "";
     return {
@@ -3093,6 +3096,7 @@ var WADetector = (() => {
       cooldownLabel,
       cooldownSeconds: smsCooldown,
       maskedEmail: emailOut,
+      deviceName: deviceOut,
       confidence: conf,
       confidenceLabel: confLabel,
       partial: Boolean(diag.worker_meta && diag.worker_meta.partial),
