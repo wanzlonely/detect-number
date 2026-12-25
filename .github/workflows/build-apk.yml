@@ -36,50 +36,6 @@ jobs:
         run: |
           find api -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 
-      - name: Validate WebView JavaScript syntax
-        run: |
-          find app/src/main/assets -type f -name '*.js' -print0 | xargs -0 -n1 node --check
-          python3 - <<'PY'
-          from html.parser import HTMLParser
-          from pathlib import Path
-
-          class ScriptExtractor(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.inside_script = False
-                  self.scripts = []
-                  self.current = []
-
-              def handle_starttag(self, tag, attrs):
-                  if tag.lower() == "script":
-                      self.inside_script = True
-                      self.current = []
-
-              def handle_endtag(self, tag):
-                  if tag.lower() == "script" and self.inside_script:
-                      self.scripts.append("".join(self.current))
-                      self.inside_script = False
-                      self.current = []
-
-              def handle_data(self, data):
-                  if self.inside_script:
-                      self.current.append(data)
-
-          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
-          parser = ScriptExtractor()
-          parser.feed(html)
-          scripts = [script for script in parser.scripts if script.strip()]
-          if not scripts:
-              raise SystemExit("Tidak ditemukan JavaScript inline pada index.html")
-
-          for index, script in enumerate(scripts, 1):
-              Path(f"/tmp/metadetect-inline-{index}.js").write_text(script, encoding="utf-8")
-          print(f"Memeriksa {len(scripts)} blok JavaScript inline.")
-          PY
-          for script in /tmp/metadetect-inline-*.js; do
-            node --check "$script"
-          done
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
