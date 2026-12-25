@@ -585,7 +585,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun installBiometricLockOverlay(root: FrameLayout) {
-        // Liquid Glass (light) — selaras index.html / iOS feel
+        // Liquid Glass terang — putih / biru muda (tanpa kuning)
         val overlay = FrameLayout(this).apply {
             elevation = dp(48).toFloat()
             visibility = View.GONE
@@ -594,14 +594,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val ambient = View(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.parseColor("#F2F2F7"),
-                    Color.parseColor("#E8EEF8"),
-                    Color.parseColor("#F2F2F7")
-                )
-            )
+            setBackgroundColor(Color.parseColor("#F2F2F7"))
         }
         overlay.addView(
             ambient,
@@ -619,77 +612,44 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-        overlay.addView(softOrb("#007AFF", 240, 0.16f), FrameLayout.LayoutParams(dp(240), dp(240)).apply {
+        overlay.addView(softOrb("#007AFF", 240, 0.12f), FrameLayout.LayoutParams(dp(240), dp(240)).apply {
             gravity = Gravity.TOP or Gravity.END
             topMargin = dp(-36)
             marginEnd = dp(-52)
         })
-        overlay.addView(softOrb("#5AC8FA", 280, 0.14f), FrameLayout.LayoutParams(dp(280), dp(280)).apply {
+        overlay.addView(softOrb("#5AC8FA", 280, 0.10f), FrameLayout.LayoutParams(dp(280), dp(280)).apply {
             gravity = Gravity.BOTTOM or Gravity.START
             bottomMargin = dp(-64)
             marginStart = dp(-72)
         })
-        overlay.addView(softOrb("#AF52DE", 170, 0.08f), FrameLayout.LayoutParams(dp(170), dp(170)).apply {
-            gravity = Gravity.CENTER
-            topMargin = dp(100)
-        })
 
+        // Kartu putih glass — solid putih lembut, tanpa tint kuning
         val cardShell = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.parseColor("#FFFFFFF0"),
-                    Color.parseColor("#FFFFFFB8")
-                )
-            ).apply {
+            background = GradientDrawable().apply {
                 cornerRadius = dp(34).toFloat()
-                setStroke(dp(1), Color.parseColor("#FFFFFFFF"))
+                setColor(Color.parseColor("#FBFCFE"))
+                setStroke(dp(1), Color.parseColor("#FFFFFF"))
             }
-            elevation = dp(16).toFloat()
+            elevation = dp(14).toFloat()
         }
-
-        val sheen = View(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(
-                    Color.parseColor("#FFFFFFAA"),
-                    Color.parseColor("#FFFFFF00")
-                )
-            ).apply {
-                cornerRadii = floatArrayOf(
-                    dp(34).toFloat(), dp(34).toFloat(),
-                    dp(34).toFloat(), dp(34).toFloat(),
-                    0f, 0f, 0f, 0f
-                )
-            }
-        }
-        cardShell.addView(
-            sheen,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(80))
-        )
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(26), dp(32), dp(26), dp(28))
+            setBackgroundColor(Color.TRANSPARENT)
         }
 
-        // MetaDetect official logo (vector drawable)
         val logoView = android.widget.ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(72), dp(72)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            elevation = dp(10).toFloat()
-            background = GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
-                setColor(Color.TRANSPARENT)
-            }
+            elevation = dp(8).toFloat()
             val resId = resources.getIdentifier("ic_metadetect_logo", "drawable", packageName)
             if (resId != 0) {
                 setImageResource(resId)
             } else {
-                // Fallback if drawable belum ter-copy ke project
                 setImageDrawable(
                     GradientDrawable(
                         GradientDrawable.Orientation.TL_BR,
@@ -712,8 +672,8 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#0066E6"))
             background = GradientDrawable().apply {
                 cornerRadius = dp(99).toFloat()
-                setColor(Color.parseColor("#1A007AFF"))
-                setStroke(dp(1), Color.parseColor("#24007AFF"))
+                setColor(Color.parseColor("#14007AFF"))
+                setStroke(dp(1), Color.parseColor("#1F007AFF"))
             }
             setPadding(dp(14), dp(7), dp(14), dp(7))
             layoutParams = LinearLayout.LayoutParams(
@@ -731,7 +691,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-            setTextColor(Color.parseColor("#0B0B10"))
+            setTextColor(Color.parseColor("#1C1C1E"))
             letterSpacing = -0.02f
             setPadding(0, dp(14), 0, dp(8))
         }
@@ -741,13 +701,12 @@ class MainActivity : AppCompatActivity() {
             text = "Verifikasi sidik jari, wajah, atau kunci layar perangkat untuk melanjutkan."
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            setTextColor(Color.parseColor("#3F465A"))
+            setTextColor(Color.parseColor("#3D4152"))
             setLineSpacing(dp(3).toFloat(), 1f)
             setPadding(dp(4), 0, dp(4), dp(16))
         }
         panel.addView(description)
 
-        // Mini capsules row
         val capsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -764,8 +723,8 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#2F3547"))
             background = GradientDrawable().apply {
                 cornerRadius = dp(99).toFloat()
-                setColor(Color.parseColor("#C7FFFFFF"))
-                setStroke(dp(1), Color.parseColor("#141E2850"))
+                setColor(Color.parseColor("#FFFFFFFF"))
+                setStroke(dp(1), Color.parseColor("#1A1E2850"))
             }
             setPadding(dp(12), dp(8), dp(12), dp(8))
             layoutParams = LinearLayout.LayoutParams(
