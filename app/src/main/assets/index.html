@@ -3418,6 +3418,14 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       state.settings = { ...DEFAULT_SETTINGS };
     }
 
+    if (window.AndroidBridge && typeof AndroidBridge.getNativeSecurityState === 'function') {
+      AndroidBridge.getNativeSecurityState();
+    } else {
+      // These two controls depend on native Android APIs; never restore stale browser-only flags.
+      state.settings.bioLock = false;
+      state.settings.loginAlert = false;
+    }
+
     if (state.settings.encryptHistory &&
         window.AndroidBridge &&
         typeof AndroidBridge.loadEncryptedHistory === 'function') {
@@ -5202,6 +5210,22 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       el.secAlert.disabled = false;
     }
     showToast(message || (enabled ? 'Notifikasi login aktif.' : 'Notifikasi login tidak aktif.'), enabled ? 'ok' : 'warn');
+  };
+
+  window.onNativeSecurityState = function(rawState) {
+    try {
+      const nativeState = JSON.parse(rawState || '{}');
+      state.settings.bioLock = nativeState.biometricLock === true;
+      state.settings.loginAlert = nativeState.loginAlert === true;
+      saveSettings();
+      applySettingsToUI();
+    } catch (error) {
+      state.settings.bioLock = false;
+      state.settings.loginAlert = false;
+      if (el.secBio) el.secBio.checked = false;
+      if (el.secAlert) el.secAlert.checked = false;
+      showToast('Status keamanan perangkat tidak dapat dibaca.', 'warn');
+    }
   };
 
   function init() {
