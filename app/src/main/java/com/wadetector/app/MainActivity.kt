@@ -1433,7 +1433,8 @@ class MainActivity : AppCompatActivity() {
         }
         pendingSetupToken = null
         dispatchAuthSuccess(account, false)
-        notifySuccessfulLogin()
+        runCatching { notifySuccessfulLogin() }
+            .onFailure { Log.w("MetaDetectAuth", "Notifikasi login gagal ditampilkan", it) }
     }
 
     private fun restoreStoredAuthSession() {
@@ -1672,6 +1673,20 @@ class MainActivity : AppCompatActivity() {
 
     // ── JS Bridges ───────────────────────────────────────────
     inner class UiBridge {
+        @JavascriptInterface
+        fun getNativeSecurityState() {
+            runOnUiThread {
+                val state = JSONObject()
+                    .put("biometricLock", securityPrefs.getBoolean("biometric_lock_enabled", false))
+                    .put("loginAlert", securityPrefs.getBoolean("login_alert_enabled", false))
+                uiWebView.evaluateJavascript(
+                    "window.onNativeSecurityState && window.onNativeSecurityState(" +
+                        JSONObject.quote(state.toString()) + ");",
+                    null
+                )
+            }
+        }
+
         @JavascriptInterface
         fun setBiometricLock(enabled: Boolean) {
             runOnUiThread { this@MainActivity.setBiometricLock(enabled) }
