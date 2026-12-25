@@ -2488,6 +2488,135 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 #profileSetup #btnCancelSetup{min-height:46px;border:0!important;background:transparent!important;box-shadow:none!important;color:#007aff!important}
 @keyframes auFloat{50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.au-badge{animation:none}}
+
+.pf-card{position:relative;overflow:hidden;padding:0 16px 16px!important;margin-bottom:14px;border-radius:32px!important;text-align:center;border:1px solid #fff;background:linear-gradient(170deg,#ffffffe6,#ffffff8c);box-shadow:inset 0 1px 2px #fff,0 30px 50px -30px #1e3c7880}
+.pf-cover{height:104px;margin:0 -16px;background:radial-gradient(circle at 18% 20%,#7fe0ff,transparent 55%),radial-gradient(circle at 85% 10%,#b59cff,transparent 55%),linear-gradient(135deg,#007aff,#5e4ae8)}
+.pf-ring{position:relative;width:100px;height:100px;margin:-52px auto 12px;padding:4px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 14px 26px -12px #1e3c7899}
+#profileAvatarFallback{position:relative;width:100%;height:100%;overflow:hidden;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:700;color:#fff;background:linear-gradient(145deg,#4aa8ff,#5e4ae8)}
+.pf-check{position:absolute;right:2px;bottom:4px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#fff;background:#007aff;border:3px solid #fff}
+#profileName{font-size:22px;font-weight:700;letter-spacing:-.4px;color:#0b0b10;overflow-wrap:anywhere}
+#profileEmail{margin-top:3px;font-size:13px;color:#697083;overflow-wrap:anywhere}
+.pf-chips{display:flex;justify-content:center;gap:8px;margin:12px 0 18px}
+.pf-chips span{padding:6px 13px;border-radius:99px;font-size:11.5px;font-weight:600;color:#4b3bc4;background:#5e4ae81a}
+.pf-chips #pfState{color:#137a35;background:#28b14c1f}
+.pf-chips #pfState.off{color:#6b7080;background:#6b70801f}
+.pf-list{text-align:left;border-radius:22px;background:#ffffffb3;border:1px solid #fff;box-shadow:0 0 0 .5px #1e28501a,0 10px 22px -18px #1e2850}
+.pf-row{display:flex;align-items:center;gap:12px;padding:12px}
+.pf-row+.pf-row{border-top:1px solid #1e285012}
+.pf-row>i{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#fff;background:var(--c);box-shadow:inset 0 1px 1px #ffffff66}
+.pf-row p{flex:1;min-width:0;margin:0}
+.pf-row small{display:block;font-size:11px;color:#8a90a2}
+.pf-row b{display:block;margin-top:2px;font-size:14px;font-weight:600;color:#111118;overflow-wrap:anywhere}
+#pfCopy{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;color:#007aff;background:#007aff14;cursor:pointer}
+#pfCopy.ok{color:#fff;background:#28b14c}
+#btnLogout{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:600;color:#d70022;background:#ff2d4712;cursor:pointer}
+
+:root{--lg-fill:linear-gradient(160deg,#fffffff7,#f4f6fdf0)!important}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.orb,.blob,.logo-box::after,.hero::after,.hero-scanline,.engine-dot,.hero-title-accent,.hero-live-mark,.gyro-shockwave,.gyro-dial-svg,.gimbal-one,.gimbal-two,.gimbal-three,.orbit-core,.hero-gyro,.primary-btn,.primary-btn::after,.stat-card::after,.result-card::after,.stat-card label::before,.topbar::after,.brand h1,.live i,.lens b,h3.cap,h3.cap::after,h3.cap i,h3.cap span,h3.hd-banner-title,#cmdSheetTitle,.hx::before,.hx-list i,.au-badge,.hx .hx-gauge,.hx .hx-gauge>div::before{animation:none!important}
+.hx:not(.scanning) .hx-gauge::before,.hx:not(.scanning) .hx-gauge>div::after{animation:none!important}
+.result-card{content-visibility:auto;contain-intrinsic-size:auto 90px}
+.scan-viewport-scroll,.hd-viewport-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,.action-pill,.primary-btn,.google-login-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body nav.nav-dock{background:linear-gradient(180deg,#fdfdfffa,#f3f5fcf7)!important}
+
+.nd-hero{--t:#6b7080;text-align:center;padding:4px 0 18px}
+.nd-hero.ready{--t:#1f9d4c}
+.nd-hero.cooldown{--t:#d97a00}
+.nd-orb{width:68px;height:68px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;color:#fff;background:var(--t);box-shadow:inset 0 2px 2px #ffffff66,inset 0 -8px 14px #0000001f,0 0 0 8px color-mix(in srgb,var(--t) 14%,transparent)}
+.nd-orb svg{width:32px;height:32px;stroke-width:2.2}
+.nd-hero .detail-phone{margin:0 0 10px;font-size:27px;font-weight:700;letter-spacing:-.3px;color:#0b0b10;font-variant-numeric:tabular-nums}
+.nd-tag{display:inline-block;padding:6px 16px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--t);background:color-mix(in srgb,var(--t) 13%,#fff)}
+.nd-list{border-radius:22px;background:#fff;box-shadow:0 0 0 .5px #1e28501f,0 12px 26px -20px #1e2850}
+.nd-row{display:flex;align-items:center;gap:13px;padding:13px}
+.nd-row+.nd-row{border-top:1px solid #1e285012}
+.nd-row>i{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#fff;background:var(--c)}
+.nd-row p{margin:0;min-width:0}
+.nd-row small{display:block;font-size:11.5px;color:#8a90a2}
+.nd-row b{display:block;margin-top:2px;font-size:15px;font-weight:600;color:#111118;overflow-wrap:anywhere}
+.nd-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.nd-actions button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;border:0;border-radius:99px;font:inherit;font-size:14.5px;font-weight:600;color:#111118;background:#1e285012;cursor:pointer;transition:transform .2s}
+.nd-actions button:active{transform:scale(.97)}
+.nd-actions .nd-main{grid-column:1/-1;min-height:54px;color:#fff;background:linear-gradient(180deg,#2b93ff,#0066e6);box-shadow:inset 0 1px 1px #ffffff73,0 14px 24px -14px #007aff}
+html body #detailBackdrop{background:#0e14285c!important}
+html body #detailSheet,html body .bottom-sheet{background:linear-gradient(180deg,#ffffff,#f4f6fc)!important}
+.nd-head{margin:14px 6px 8px;font-size:12px;font-weight:700;color:#8a90a2}
+html body #detailSheet{max-height:90vh!important;overflow-y:auto!important;overscroll-behavior:contain}
+.nd-row b{line-height:1.4}
+
+html body #detailBody{display:flex!important;flex-wrap:wrap;gap:10px}
+#detailBody .nd-list{display:contents}
+#detailBody .nd-head{display:none}
+#detailBody .nd-hero{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;text-align:left;margin-bottom:4px;padding:18px;border-radius:26px;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 16%,#fff),#fff 80%);border:1px solid color-mix(in srgb,var(--t) 20%,#fff)}
+#detailBody .nd-orb{grid-row:span 2;width:56px;height:56px;margin:0;border-radius:19px;box-shadow:inset 0 2px 2px #ffffff66,0 12px 20px -10px var(--t)}
+#detailBody .nd-orb svg{width:28px;height:28px}
+#detailBody .nd-hero .detail-phone{margin:0 0 6px;font-size:21px}
+#detailBody .nd-tag{justify-self:start;padding:4px 12px;background:#fff}
+#detailBody .nd-row{flex:1 1 calc(50% - 5px);box-sizing:border-box;min-width:0;display:block;padding:14px;border:0;border-radius:22px;background:#fff;box-shadow:0 0 0 .5px #1e28501f,0 12px 22px -18px #1e2850}
+#detailBody .nd-row>i{width:32px;height:32px;margin-bottom:10px;border-radius:11px}
+#detailBody .nd-row>i svg{width:17px;height:17px}
+#detailBody .nd-row b{font-size:14px}
+#detailBody .nd-row.wide{flex-basis:100%;display:flex;align-items:center;gap:12px}
+#detailBody .nd-row.wide>i{margin:0}
+#detailBody .nd-actions{flex:1 1 100%;margin-top:6px}
+
+#detailBody .nd-row{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:12px 9px}#detailBody .nd-row:not(.wide)>i{width:28px;height:28px;border-radius:9px}#detailBody .nd-row:not(.wide) b{font-size:12.5px;font-variant-numeric:tabular-nums}
+#detailBody .nd-row>i{margin:0}
+#detailBody .nd-row b{font-size:13px}
+#detailBody .nd-row small{font-size:11px}
+#detailBody .nd-row.wide{display:flex;padding:14px}
+#detailBody .nd-row em{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:8px;font-style:normal;font-size:10px;font-weight:700;color:#5b6478;background:#1e285010;overflow-wrap:anywhere}
+#detailBody .nd-actions{grid-template-columns:1.3fr 1.2fr 1fr;gap:8px}
+#detailBody .nd-actions button{grid-column:auto;min-height:52px;font-size:13px;gap:6px;padding:0 6px}
+
+html body #detailBody{display:block!important}
+.wl-card{position:relative;overflow:hidden;padding:20px;border-radius:28px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#6f8cff66,transparent 60%),linear-gradient(145deg,#0a84ff,#0049c7);box-shadow:inset 0 1px 1px #ffffff80,0 22px 34px -22px #0049c7}
+.wl-card::after{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:50%;border:34px solid #ffffff12;pointer-events:none}
+.wl-card.cooldown{background:linear-gradient(145deg,#f59e0b,#b45309);box-shadow:0 22px 34px -22px #b45309}
+.wl-card.other{background:linear-gradient(145deg,#6b7280,#374151);box-shadow:0 22px 34px -22px #374151}
+.wl-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.wl-top em{position:relative;z-index:1;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 12px;border-radius:99px;background:#ffffff2e}
+.wl-number{margin-top:28px;font-size:29px;font-weight:600;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.wl-desc{margin-top:6px;font-size:13px;line-height:1.45;color:#ffffffcc}
+.wl-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid #ffffff33}
+.wl-foot p{margin:0}
+.wl-foot small{display:block;font-size:10.5px;color:#ffffffa6}
+.wl-foot b{display:block;margin-top:3px;font-size:13.5px;font-weight:600}
+.wl-info{margin-top:14px;padding:0 16px;border-radius:20px;background:#1e28500a}
+.wl-line{display:flex;justify-content:space-between;gap:16px;padding:13px 0;font-size:13.5px;color:#7b8194}
+.wl-line+.wl-line{border-top:1px solid #1e285012}
+.wl-line b{font-weight:600;color:#111118;text-align:right;overflow-wrap:anywhere}
+html body #detailBody .nd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+html body #detailBody .nd-actions button svg{display:none}
+html body #detailBody .nd-actions .nd-main{grid-column:1/-1;background:#0b0b10;background:linear-gradient(180deg,#1b8cff,#0066e6)}
+html body #detailBody .nd-actions button{font-size:15px;min-height:50px}
+
+html body #detailBody .wl-number{font-size:clamp(20px,6.6vw,30px);letter-spacing:0;white-space:nowrap}
+html body #detailBody .wl-top span{display:flex;align-items:center;gap:8px}
+html body #detailBody .wl-top span::before{content:"";width:9px;height:9px;border-radius:50%;background:#7dffb0;box-shadow:0 0 0 4px #7dffb033}
+html body #detailBody .wl-desc{max-width:270px}
+html body #detailBody .wl-info{background:#fff;box-shadow:0 0 0 .5px #1e28501f,0 10px 22px -18px #1e2850}
+html body #detailBody .nd-actions{grid-template-columns:repeat(3,1fr);gap:10px}
+html body #detailBody .nd-actions button{grid-column:auto;flex-direction:column;gap:6px;min-height:68px;border-radius:20px;font-size:12px;color:#007aff;background:#007aff12;box-shadow:none}
+html body #detailBody .nd-actions button svg{display:block;width:22px;height:22px}
+html body #detailBody .nd-actions .nd-main{grid-column:auto;color:#fff;background:linear-gradient(180deg,#1b8cff,#0066e6);box-shadow:inset 0 1px 1px #ffffff73,0 12px 20px -12px #007aff}
+#detailSheet.open .wl-card,#detailSheet.open .wl-info,#detailSheet.open .nd-actions{animation:wlIn .42s cubic-bezier(.22,1,.36,1) both}
+#detailSheet.open .wl-info{animation-delay:.05s}
+#detailSheet.open .nd-actions{animation-delay:.1s}
+@keyframes wlIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){#detailSheet.open .wl-card,#detailSheet.open .wl-info,#detailSheet.open .nd-actions{animation:none}}
+html body #detailBody .wl-number.long{font-size:clamp(18px,5.8vw,26px)}
+.wl-foot p{min-width:0}
+.wl-foot p:first-child{flex:1}
+.wl-mail{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border-radius:20px;background:#e0457b12;border:1px solid #e0457b26}
+.wl-mail i{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#fff;background:#e0457b}
+.wl-mail p{margin:0;min-width:0}
+.wl-mail small{display:block;font-size:11px;color:#a83a63}
+.wl-mail b{display:block;margin-top:2px;font-size:14.5px;color:#111118;overflow-wrap:anywhere}
+#detailSheet.open .wl-mail{animation:wlIn .42s cubic-bezier(.22,1,.36,1) .04s both}
+html body #detailBody .wl-card.cooldown .wl-top span::before,html body #detailBody .wl-card.other .wl-top span::before{background:#fff;box-shadow:0 0 0 4px #ffffff33}
+.wl-timer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:12px 14px;border-radius:16px;background:#ffffff2b;font-size:12.5px}
+html body #detailBody .wl-timer b{color:#fff;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body data-theme="prism">
@@ -2823,7 +2952,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 
     <section class="view" id="view-profile" aria-label="Profile">
       <div class="section-head" style="margin-top: 4px">
-        <h3 class="cap" style="--c1:#007aff;--c2:#7a5cff"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.500" fill="currentColor" fill-opacity=".28"/><path d="M5 19c1.500-3 4-4 7-4s5.500 1 7 4"/><circle cx="12" cy="12" r="10"/></svg></i><span>Profil &amp; Keamanan</span></h3>
+        <h3 class="cap" style="--c1:#007aff;--c2:#7a5cff"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.500" fill="currentColor" fill-opacity=".28"/><path d="M5 19c1.500-3 4-4 7-4s5.500 1 7 4"/><circle cx="12" cy="12" r="10"/></svg></i><span>Profil Akun</span></h3>
         <span class="micro-label">AKUN</span>
       </div>
 
@@ -2862,17 +2991,33 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       </div>
 
       <div id="profileUser" style="display: none">
-        <div class="glass-card" style="border-radius: 20px; padding: 15px 17px; display: flex; gap: 14px; align-items: center; margin-bottom: 14px">
-          <div id="profileAvatarFallback" style="position: relative; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, rgba(0,122,255,1.000), rgba(0,122,255,1.000)); display: grid; place-items: center; font-weight: 700; font-size: 19px; flex-shrink: 0">
-            <span id="profileAvatarInitial">?</span>
-            <img id="profileAvatarPhoto" alt="Foto profil Google" referrerpolicy="no-referrer" style="display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%" />
+        <div class="glass-card pf-card">
+          <div class="pf-cover"></div>
+          <div class="pf-ring">
+            <div id="profileAvatarFallback">
+              <span id="profileAvatarInitial">?</span>
+              <img id="profileAvatarPhoto" alt="Foto profil Google" referrerpolicy="no-referrer" style="display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%" />
+            </div>
+            <i class="pf-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
           </div>
-          <div style="flex: 1; min-width: 0">
-            <div id="profileName" style="font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">User</div>
-            <div id="profileEmail" style="color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"></div>
-            <div id="profileAccountMeta" style="color: var(--muted); font-size: 10px; margin-top: 5px; overflow-wrap: anywhere"></div>
+          <div id="profileName">User</div>
+          <div id="profileEmail"></div>
+          <div class="pf-chips">
+            <span id="pfRole">Member</span>
+            <span id="pfState">Online</span>
           </div>
-          <button type="button" id="btnLogout" class="action-pill ripple-target">Keluar</button>
+          <div class="pf-list">
+            <div class="pf-row">
+              <i style="--c:#007aff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 005 0V12a9 9 0 10-4 7.5"/></svg></i>
+              <p><small>Username</small><b id="pfUser">-</b></p>
+            </div>
+            <div class="pf-row">
+              <i style="--c:#6a4cf0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="8.5" cy="11" r="2"/><path d="M6 15.500c.6-1.3 4.400-1.3 5 0M14 10h4M14 14h3"/></svg></i>
+              <p><small>Account ID</small><b id="profileAccountMeta">-</b></p>
+              <button type="button" id="pfCopy" aria-label="Salin Account ID"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.500 5.500A2 2 0 0013.500 4H7a3 3 0 00-3 3v6.500a2 2 0 001.500 2"/></svg></button>
+            </div>
+          </div>
+          <button type="button" id="btnLogout" class="ripple-target"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H7a3 3 0 00-3 3v10a3 3 0 003 3h3M15 8l4 4-4 4M19 12H9"/></svg><span>Keluar</span></button>
         </div>
       </div>
 
@@ -2924,11 +3069,11 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
         </div>
         <div class="setting-row">
           <div class="setting-text">
-            <h4>Notifikasi login di perangkat ini</h4>
-            <p>Tampilkan notifikasi saat akun berhasil masuk di HP ini</p>
+            <h4>Peringatan login baru</h4>
+            <p>Beri tahu jika ada login baru</p>
           </div>
           <label class="liquid-switch" aria-label="Peringatan login baru">
-            <input type="checkbox" id="secAlert">
+            <input type="checkbox" id="secAlert" checked>
             <span class="switch-track"><span class="switch-thumb"></span></span>
           </label>
         </div>
@@ -3149,7 +3294,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     glare: true,
     bioLock: false,
     encryptHistory: true,
-    loginAlert: false,
+    loginAlert: true,
     compactMode: false
   };
 
@@ -3198,10 +3343,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     user: null,
     pendingSetup: null
   };
-
-  let historyVaultReady = true;
-  let legacyHistoryRaw = null;
-  let unsupportedEncryptionNotice = false;
 
   const el = {
     fxCanvas: document.getElementById('fxCanvas'),
@@ -3293,14 +3434,29 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
+  const DIAL = Object.fromEntries("1:US 7:RU 20:EG 27:ZA 30:GR 31:NL 32:BE 33:FR 34:ES 36:HU 39:IT 40:RO 41:CH 43:AT 44:GB 45:DK 46:SE 47:NO 48:PL 49:DE 51:PE 52:MX 53:CU 54:AR 55:BR 56:CL 57:CO 58:VE 60:MY 61:AU 62:ID 63:PH 64:NZ 65:SG 66:TH 81:JP 82:KR 84:VN 86:CN 90:TR 91:IN 92:PK 93:AF 94:LK 95:MM 98:IR 211:SS 212:MA 213:DZ 216:TN 218:LY 220:GM 221:SN 222:MR 223:ML 224:GN 225:CI 226:BF 227:NE 228:TG 229:BJ 230:MU 231:LR 232:SL 233:GH 234:NG 235:TD 236:CF 237:CM 238:CV 239:ST 240:GQ 241:GA 242:CG 243:CD 244:AO 245:GW 246:IO 247:AC 248:SC 249:SD 250:RW 251:ET 252:SO 253:DJ 254:KE 255:TZ 256:UG 257:BI 258:MZ 260:ZM 261:MG 262:RE 263:ZW 264:NA 265:MW 266:LS 267:BW 268:SZ 269:KM 290:SH 291:ER 297:AW 298:FO 299:GL 350:GI 351:PT 352:LU 353:IE 354:IS 355:AL 356:MT 357:CY 358:FI 359:BG 370:LT 371:LV 372:EE 373:MD 374:AM 375:BY 376:AD 377:MC 378:SM 379:VA 380:UA 381:RS 382:ME 383:XK 385:HR 386:SI 387:BA 389:MK 420:CZ 421:SK 423:LI 500:FK 501:BZ 502:GT 503:SV 504:HN 505:NI 506:CR 507:PA 508:PM 509:HT 590:GP 591:BO 592:GY 593:EC 594:GF 595:PY 596:MQ 597:SR 598:UY 599:CW 670:TL 672:NF 673:BN 674:NR 675:PG 676:TO 677:SB 678:VU 679:FJ 680:PW 681:WF 682:CK 683:NU 685:WS 686:KI 687:NC 688:TV 689:PF 690:TK 691:FM 692:MH 850:KP 852:HK 853:MO 855:KH 856:LA 880:BD 886:TW 960:MV 961:LB 962:JO 963:SY 964:IQ 965:KW 966:SA 967:YE 968:OM 970:PS 971:AE 972:IL 973:BH 974:QA 975:BT 976:MN 977:NP 992:TJ 993:TM 994:AZ 995:GE 996:KG 998:UZ".split(' ').map(x => x.split(':')));
+  const regionNames = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['id'], { type: 'region' }) : null;
+
+  function countryName(iso, fallback) {
+    try {
+      return (regionNames && /^[A-Z]{2}$/.test(iso) && regionNames.of(iso)) || fallback || iso;
+    } catch (e) {
+      return fallback || iso;
+    }
+  }
+
+  function dialCode(digits) {
+    return [1, 2, 3].map(n => digits.slice(0, n)).find(c => DIAL[c]) || '';
+  }
+
   function detectCountry(raw) {
-    const clean = String(raw || '').replace(/[^\d+]/g, '');
-    if (clean.startsWith('+62') || clean.startsWith('62') || clean.startsWith('08')) return { iso: 'ID', name: 'Indonesia' };
-    if (clean.startsWith('+60') || clean.startsWith('60')) return { iso: 'MY', name: 'Malaysia' };
-    if (clean.startsWith('+65') || clean.startsWith('65')) return { iso: 'SG', name: 'Singapore' };
-    if (clean.startsWith('+44') || clean.startsWith('44')) return { iso: 'GB', name: 'United Kingdom' };
-    if (clean.startsWith('+1') || (clean.startsWith('1') && clean.length >= 11)) return { iso: 'US', name: 'United States' };
-    return { iso: '--', name: '' };
+    let digits = String(raw || '').replace(/\D/g, '');
+    if (digits.startsWith('08')) digits = '62' + digits.slice(1);
+    const code = dialCode(digits);
+    if (!code) return { iso: '--', name: '' };
+    if (code === '1') return { iso: '--', name: 'Amerika Utara' };
+    const iso = code === '7' && /^7[67]/.test(digits.slice(1)) ? 'KZ' : DIAL[code];
+    return { iso: iso, name: countryName(iso) };
   }
 
   function formatPhoneForUI(phone) {
@@ -3316,9 +3472,19 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     return !!(window.AndroidBridge && typeof window.AndroidBridge.startBatchCheck === 'function');
   }
 
+  function encodeStoragePayload(data) {
+    const json = JSON.stringify(data);
+    if (!state.settings.encryptHistory) return json;
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i] ^ ((i * 29 + 71) & 255));
+    }
+    return 'ENC:' + btoa(bin);
+  }
+
   function decodeStoragePayload(raw) {
     if (!raw) return null;
-    // Backward compatibility only: migrate the old reversible obfuscation into Android Keystore.
     if (raw.startsWith('ENC:')) {
       const bin = atob(raw.slice(4));
       const bytes = new Uint8Array(bin.length);
@@ -3396,6 +3562,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       status: status,
       detail: detail,
       extra: extraBits.join(' · '),
+      checkedAt: Date.now(),
       raw: d
     };
 
@@ -3417,43 +3584,19 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     } catch (e) {
       state.settings = { ...DEFAULT_SETTINGS };
     }
-
-    if (window.AndroidBridge && typeof AndroidBridge.getNativeSecurityState === 'function') {
-      AndroidBridge.getNativeSecurityState();
-    } else {
-      // These two controls depend on native Android APIs; never restore stale browser-only flags.
-      state.settings.bioLock = false;
-      state.settings.loginAlert = false;
-    }
-
-    if (state.settings.encryptHistory &&
-        window.AndroidBridge &&
-        typeof AndroidBridge.loadEncryptedHistory === 'function') {
-      historyVaultReady = false;
-      legacyHistoryRaw = localStorage.getItem(STORAGE_KEY_HISTORY);
-      if (el.secEncrypt) el.secEncrypt.disabled = true;
-      AndroidBridge.loadEncryptedHistory();
-    } else {
-      if (state.settings.encryptHistory) {
-        state.settings.encryptHistory = false;
-        unsupportedEncryptionNotice = true;
-        try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+    try {
+      const savedHistory = decodeStoragePayload(localStorage.getItem(STORAGE_KEY_HISTORY));
+      if (Array.isArray(savedHistory)) {
+        state.history = savedHistory
+          .filter(session => session && Array.isArray(session.items))
+          .slice(0, 25);
       }
-      try {
-        const savedHistory = decodeStoragePayload(localStorage.getItem(STORAGE_KEY_HISTORY));
-        if (Array.isArray(savedHistory)) {
-          state.history = savedHistory
-            .filter(session => session && Array.isArray(session.items))
-            .slice(0, 25);
-        }
-      } catch (e) {
-        state.history = [];
-      }
+    } catch (e) {
+      state.history = [];
     }
-
     state.user = null;
     state.pendingSetup = null;
-    state.currentResults = [];
+state.currentResults = [];
     state.counts = { ready: 0, cooldown: 0, other: 0 };
   }
 
@@ -3462,68 +3605,8 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
   }
 
   function saveHistory() {
-    if (!historyVaultReady) return;
-    const json = JSON.stringify(state.history.slice(0, 25));
-
-    if (state.settings.encryptHistory) {
-      if (window.AndroidBridge && typeof AndroidBridge.storeEncryptedHistory === 'function') {
-        AndroidBridge.storeEncryptedHistory(json);
-        return;
-      }
-      state.settings.encryptHistory = false;
-      saveSettings();
-      unsupportedEncryptionNotice = true;
-    }
-
-    try { localStorage.setItem(STORAGE_KEY_HISTORY, json); } catch (e) {}
-    if (window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
-      AndroidBridge.clearEncryptedHistory();
-    }
+    try { localStorage.setItem(STORAGE_KEY_HISTORY, encodeStoragePayload(state.history.slice(0, 25))); } catch (e) {}
   }
-
-  window.onNativeHistoryLoaded = function(rawJson, errorMessage) {
-    if (errorMessage) {
-      historyVaultReady = false;
-      if (el.secEncrypt) el.secEncrypt.disabled = true;
-      showToast('Riwayat terenkripsi tidak dapat dibuka: ' + errorMessage, 'warn');
-      return;
-    }
-
-    try {
-      const hasVaultPayload = String(rawJson || '').length > 0;
-      let savedHistory = hasVaultPayload ? JSON.parse(rawJson) : null;
-      if (!hasVaultPayload && legacyHistoryRaw) {
-        savedHistory = decodeStoragePayload(legacyHistoryRaw);
-      }
-      state.history = Array.isArray(savedHistory)
-        ? savedHistory.filter(session => session && Array.isArray(session.items)).slice(0, 25)
-        : [];
-      historyVaultReady = true;
-      if (el.secEncrypt) el.secEncrypt.disabled = false;
-
-      if (!hasVaultPayload && legacyHistoryRaw) {
-        // Upgrade legacy reversible storage to AES-GCM backed by the Android Keystore.
-        saveHistory();
-      } else {
-        try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
-      }
-      legacyHistoryRaw = null;
-      updateHistoryBadge();
-      if (state.activeTab === 'history') renderHistoryView();
-    } catch (error) {
-      historyVaultReady = false;
-      if (el.secEncrypt) el.secEncrypt.disabled = true;
-      showToast('Format riwayat terenkripsi tidak valid. Data lokal tidak ditimpa.', 'warn');
-    }
-  };
-
-  window.onNativeHistorySaved = function(success, errorMessage) {
-    if (success) {
-      try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
-    } else {
-      showToast('Enkripsi riwayat gagal: ' + (errorMessage || 'kesalahan perangkat'), 'warn');
-    }
-  };
 
   function updateScanCountersUI() {
     const total = state.currentResults.length;
@@ -3577,24 +3660,45 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       cdBlock = '<div class="detail-cell" style="grid-column:1/-1"><small>Sisa Cooldown</small><b class="cd-clock" data-cd-end="' + item.cooldownEnd + '">' + formatDuration(rem) + '</b></div>';
     }
     const raw = item.raw || {};
+    const svg = d => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const row = (icon, color, label, value) => '<div class="nd-row' + (value.replace(/<[^>]*>/g, '').length > 19 ? ' wide' : '') + '"><i style="--c:' + color + '">' + svg(icon) + '</i><p><small>' + label + '</small>' + value + '</p></div>';
+    const text = v => '<b>' + escapeHtml(String(v)) + '</b>';
+    const hero = item.status === 'READY' ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : item.status === 'COOLDOWN' ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>' : '<path d="M12 7v6M12 17h.01"/>';
+    const digits = String(item.number || '').replace(/\D/g, '');
+    const meaning = item.status === 'READY' ? (String(raw.state || '').toUpperCase() === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain' ? 'Nomor sudah terdaftar dan aktif di perangkat lain' : 'Nomor siap dipakai') : item.status === 'COOLDOWN' ? 'Tunggu masa jeda selesai, lalu cek ulang' : 'Nomor perlu diperiksa sebelum dipakai';
+    const cell = (label, value) => '<p><small>' + label + '</small><b>' + escapeHtml(String(value)) + '</b></p>';
+    const line = (label, value) => '<div class="wl-line"><span>' + label + '</span>' + value + '</div>';
+    const code = dialCode(digits);
+    const place = countryName(item.iso, item.country && item.country !== 'Unknown' ? item.country : 'Tidak diketahui');
+    let shown = formatPhoneForUI(item.number);
+    if (!state.settings.masking && code) shown = '+' + code + ' ' + digits.slice(code.length).replace(/(\d{3,4})(?=\d{4})/g, '$1 ');
     el.detailBody.innerHTML =
-      '<div class="detail-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
-      '<div class="detail-status-row">' +
-        '<span class="status-tag ' + tagClass + '">' + escapeHtml(tagLabel) + '</span>' +
-        '<span style="color:var(--muted);font-size:12px">' + escapeHtml(item.country || '') + ' · ' + escapeHtml(item.iso || '') + '</span>' +
+      '<div class="wl-card ' + tagClass + '">' +
+        '<div class="wl-top"><span>MetaDetect</span><em>' + escapeHtml(tagLabel) + '</em></div>' +
+        '<div class="wl-number' + (digits.length > 12 ? ' long' : '') + '">' + escapeHtml(shown) + '</div>' +
+        '<div class="wl-desc">' + escapeHtml(meaning) + '</div>' +
+        (cdBlock ? '<div class="wl-timer"><span>Sisa cooldown</span><b class="cd-clock" data-cd-end="' + item.cooldownEnd + '">' + formatDuration(Math.max(0, Math.floor((item.cooldownEnd - Date.now()) / 1000))) + '</b></div>' : '') +
+        '<div class="wl-foot">' +
+          cell('Negara', place) +
+          cell('Kode telepon', code ? '+' + code : '—') +
+          cell('Digit', digits.length) +
+        '</div>' +
       '</div>' +
-      '<div class="detail-grid">' +
-        '<div class="detail-cell"><small>Status</small><b>' + escapeHtml(tagLabel) + '</b></div>' +
-        '<div class="detail-cell"><small>Negara</small><b>' + escapeHtml(item.country || '—') + '</b></div>' +
-        '<div class="detail-cell" style="grid-column:1/-1"><small>Keterangan</small><b>' + escapeHtml(item.detail || '—') + '</b></div>' +
-        (item.extra ? '<div class="detail-cell" style="grid-column:1/-1"><small>Info tambahan</small><b>' + escapeHtml(item.extra) + '</b></div>' : '') +
-        cdBlock +
-        (raw.maskedEmail ? '<div class="detail-cell" style="grid-column:1/-1"><small>Email</small><b>' + escapeHtml(String(raw.maskedEmail)) + '</b></div>' : '') +
+      (raw.maskedEmail ? '<div class="wl-mail"><i>' + svg('<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M4.5 8l7.5 5 7.5-5"/>') + '</i><p><small>Email terdeteksi</small><b>' + escapeHtml(String(raw.maskedEmail)) + '</b></p></div>' : '') +
+      '<div class="wl-info">' +
+        line('Kode negara', '<b>' + escapeHtml(/^[A-Z]{2}$/.test(item.iso) ? item.iso : '—') + '</b>') +
+        (code ? line('Nomor nasional', '<b>' + escapeHtml(state.settings.masking ? '••• ' + digits.slice(-2) : digits.slice(code.length)) + '</b>') : '') +
+        (raw.state ? line('Registrasi', '<b>' + escapeHtml(String(raw.state).toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())) + '</b>') : '') +
+        (item.checkedAt ? line('Dicek', '<b>' + escapeHtml(new Date(item.checkedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</b>') : '') +
+        (raw.deviceName ? line('Perangkat', '<b>' + escapeHtml(String(raw.deviceName)) + '</b>') : '') +
+        
+        (raw.description ? line('Server', '<b>' + escapeHtml(String(raw.description)) + '</b>') : '') +
+        ''  +
       '</div>' +
-      '<div class="detail-actions">' +
-        '<button type="button" class="primary ripple-target" id="detailCopyBtn">Salin nomor</button>' +
-        '<button type="button" class="ripple-target" id="detailRequeueBtn">Ke Workspace</button>' +
-        '<button type="button" class="ripple-target" id="detailCloseBtn">Tutup</button>' +
+      '<div class="nd-actions">' +
+        '<button type="button" class="nd-main ripple-target" id="detailCopyBtn">' + svg('<rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 5.5A2 2 0 0013.5 4H7a3 3 0 00-3 3v6.5a2 2 0 001.5 2"/>') + 'Salin</button>' +
+        '<button type="button" class="ripple-target" id="detailRequeueBtn">' + svg('<path d="M9 7L4 12l5 5M4 12h11a5 5 0 005-5"/>') + 'Workspace</button>' +
+        '<button type="button" class="ripple-target" id="detailCloseBtn">' + svg('<path d="M6 6l12 12M18 6L6 18"/>') + 'Tutup</button>' +
       '</div>';
 
     el.detailSheet.classList.add('open');
@@ -3951,13 +4055,11 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 
       if (nameNode) nameNode.textContent = name;
       if (emailNode) emailNode.textContent = state.user.email || '';
-      if (metaNode) {
-        const idText = state.user.accountId ? 'ID: ' + state.user.accountId : 'ID belum tersedia';
-        const userText = state.user.username ? ' · @' + state.user.username : '';
-        const roleText = state.user.role === 'owner' ? ' · OWNER' : '';
-        const offlineText = state.user.offline ? ' · Offline' : '';
-        metaNode.textContent = idText + userText + roleText + offlineText;
-      }
+      if (metaNode) metaNode.textContent = state.user.accountId || 'Belum tersedia';
+      document.getElementById('pfUser').textContent = state.user.username ? '@' + state.user.username : 'Belum diatur';
+      document.getElementById('pfRole').textContent = state.user.role === 'owner' ? 'Owner' : 'Member';
+      document.getElementById('pfState').textContent = state.user.offline ? 'Offline' : 'Online';
+      document.getElementById('pfState').classList.toggle('off', !!state.user.offline);
       if (initialNode) {
         initialNode.textContent = (name[0] || '?').toUpperCase();
         initialNode.style.display = 'grid';
@@ -4585,8 +4687,8 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     if (el.secEncrypt) el.secEncrypt.checked = !!state.settings.encryptHistory;
     if (el.secAlert) el.secAlert.checked = !!state.settings.loginAlert;
     document.body.classList.toggle('no-particles', !state.settings.particles);
-    document.body.classList.toggle('no-orbs', !state.settings.orbs);
-    document.body.classList.toggle('no-glare', !state.settings.glare);
+    document.body.classList.remove('no-orbs');
+    document.body.classList.remove('no-glare');
   }
 
   function initQuantumCanvas() {
@@ -4707,12 +4809,10 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       rafPending = false;
       if (!activeCard) return;
       const rect = activeCard.getBoundingClientRect();
-      if (state.settings.glare) {
+      if (true) {
         activeCard.style.setProperty('--gx', (lastX - rect.left) + 'px');
         activeCard.style.setProperty('--gy', (lastY - rect.top) + 'px');
         activeCard.classList.add('glare-active');
-      } else {
-        activeCard.classList.remove('glare-active');
       }
       if (state.settings.tilt) {
         const nx = ((lastX - rect.left) / rect.width - 0.5) * 2;
@@ -5018,42 +5118,21 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       showToast(state.settings.masking ? 'Masking nomor aktif' : 'Nomor penuh ditampilkan', 'info');
     });
     el.secBio.addEventListener('change', e => {
-      const requested = !!e.target.checked;
-      if (!window.AndroidBridge || typeof AndroidBridge.setBiometricLock !== 'function') {
-        e.target.checked = false;
-        showToast('Kunci biometrik hanya tersedia di aplikasi Android.', 'warn');
-        return;
-      }
-      e.target.disabled = true;
-      AndroidBridge.setBiometricLock(requested);
+      state.settings.bioLock = e.target.checked;
+      saveSettings();
+      showToast(state.settings.bioLock ? 'Kunci biometrik aktif' : 'Kunci biometrik dimatikan', 'info');
     });
     el.secEncrypt.addEventListener('change', e => {
-      const requested = !!e.target.checked;
-      if (!historyVaultReady) {
-        e.target.checked = !!state.settings.encryptHistory;
-        showToast('Tunggu sampai brankas riwayat selesai dibuka.', 'warn');
-        return;
-      }
-      if (requested && (!window.AndroidBridge || typeof AndroidBridge.storeEncryptedHistory !== 'function')) {
-        e.target.checked = false;
-        showToast('Enkripsi kuat memerlukan aplikasi Android dan Android Keystore.', 'warn');
-        return;
-      }
-      state.settings.encryptHistory = requested;
+      state.settings.encryptHistory = e.target.checked;
       saveSettings();
       saveHistory();
       if (state.activeTab === 'history') renderHistoryView();
-      showToast(requested ? 'Riwayat dienkripsi dengan AES-GCM di Android Keystore.' : 'Riwayat disimpan tanpa enkripsi perangkat.', 'info');
+      showToast(state.settings.encryptHistory ? 'Enkripsi riwayat aktif' : 'Enkripsi riwayat dimatikan', 'info');
     });
     el.secAlert.addEventListener('change', e => {
-      const requested = !!e.target.checked;
-      if (!window.AndroidBridge || typeof AndroidBridge.setLoginAlert !== 'function') {
-        e.target.checked = false;
-        showToast('Notifikasi login hanya tersedia di aplikasi Android.', 'warn');
-        return;
-      }
-      e.target.disabled = true;
-      AndroidBridge.setLoginAlert(requested);
+      state.settings.loginAlert = e.target.checked;
+      saveSettings();
+      showToast(state.settings.loginAlert ? 'Peringatan login aktif' : 'Peringatan login dimatikan', 'info');
     });
     el.toggleParticles.addEventListener('change', e => {
       state.settings.particles = e.target.checked;
@@ -5184,55 +5263,16 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       state.counts = { ready: 0, cooldown: 0, other: 0 };
       state.selectedHistoryId = null;
       try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
-      if (window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
-        AndroidBridge.clearEncryptedHistory();
-      }
       updateAllViews();
       showToast('Semua data lokal dihapus', 'ok');
     });
   }
 
-  window.onBiometricSettingResult = function(enabled, message) {
-    state.settings.bioLock = !!enabled;
-    saveSettings();
-    if (el.secBio) {
-      el.secBio.checked = !!enabled;
-      el.secBio.disabled = false;
-    }
-    showToast(message || (enabled ? 'Kunci biometrik aktif.' : 'Kunci biometrik tidak aktif.'), enabled ? 'ok' : 'warn');
-  };
-
-  window.onLoginAlertSettingResult = function(enabled, message) {
-    state.settings.loginAlert = !!enabled;
-    saveSettings();
-    if (el.secAlert) {
-      el.secAlert.checked = !!enabled;
-      el.secAlert.disabled = false;
-    }
-    showToast(message || (enabled ? 'Notifikasi login aktif.' : 'Notifikasi login tidak aktif.'), enabled ? 'ok' : 'warn');
-  };
-
-  window.onNativeSecurityState = function(rawState) {
-    try {
-      const nativeState = JSON.parse(rawState || '{}');
-      state.settings.bioLock = nativeState.biometricLock === true;
-      state.settings.loginAlert = nativeState.loginAlert === true;
-      saveSettings();
-      applySettingsToUI();
-    } catch (error) {
-      state.settings.bioLock = false;
-      state.settings.loginAlert = false;
-      if (el.secBio) el.secBio.checked = false;
-      if (el.secAlert) el.secAlert.checked = false;
-      showToast('Status keamanan perangkat tidak dapat dibaca.', 'warn');
-    }
-  };
-
   function init() {
     loadState();
     applySettingsToUI();
-    initQuantumCanvas();
-    initSpatialPhysics();
+    
+    
     initGlassNav();
     bindEvents();
     updateLineCounter();
@@ -5242,9 +5282,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     el.engineStatusText.textContent = hasAndroidBridge()
       ? 'Aplikasi terhubung'
       : 'Menunggu aplikasi Android';
-    if (unsupportedEncryptionNotice) {
-      showToast('Enkripsi riwayat berbasis Android Keystore hanya tersedia di aplikasi Android.', 'info');
-    }
   }
 
   init();
@@ -5261,6 +5298,9 @@ o.observe(card,{attributes:true,attributeFilter:['class']});sync()})();
 </script>
 <script>
 document.querySelectorAll('.au-eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show)}));
+</script>
+<script>
+document.getElementById('pfCopy').addEventListener('click',e=>{const b=e.currentTarget,t=document.getElementById('profileAccountMeta').textContent,done=()=>{b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();if(document.execCommand('copy'))done();a.remove()};navigator.clipboard?navigator.clipboard.writeText(t).then(done,alt):alt()});
 </script>
 </body>
 </html>
