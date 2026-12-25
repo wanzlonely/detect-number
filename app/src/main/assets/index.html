@@ -2924,11 +2924,11 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
         </div>
         <div class="setting-row">
           <div class="setting-text">
-            <h4>Peringatan login baru</h4>
-            <p>Beri tahu jika ada login baru</p>
+            <h4>Notifikasi login di perangkat ini</h4>
+            <p>Tampilkan notifikasi saat akun berhasil masuk di HP ini</p>
           </div>
           <label class="liquid-switch" aria-label="Peringatan login baru">
-            <input type="checkbox" id="secAlert" checked>
+            <input type="checkbox" id="secAlert">
             <span class="switch-track"><span class="switch-thumb"></span></span>
           </label>
         </div>
@@ -3149,7 +3149,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     glare: true,
     bioLock: false,
     encryptHistory: true,
-    loginAlert: true,
+    loginAlert: false,
     compactMode: false
   };
 
@@ -3198,6 +3198,10 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     user: null,
     pendingSetup: null
   };
+
+  let historyVaultReady = true;
+  let legacyHistoryRaw = null;
+  let unsupportedEncryptionNotice = false;
 
   const el = {
     fxCanvas: document.getElementById('fxCanvas'),
@@ -3312,19 +3316,9 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     return !!(window.AndroidBridge && typeof window.AndroidBridge.startBatchCheck === 'function');
   }
 
-  function encodeStoragePayload(data) {
-    const json = JSON.stringify(data);
-    if (!state.settings.encryptHistory) return json;
-    const bytes = new TextEncoder().encode(json);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i] ^ ((i * 29 + 71) & 255));
-    }
-    return 'ENC:' + btoa(bin);
-  }
-
   function decodeStoragePayload(raw) {
     if (!raw) return null;
+    // Backward compatibility only: migrate the old reversible obfuscation into Android Keystore.
     if (raw.startsWith('ENC:')) {
       const bin = atob(raw.slice(4));
       const bytes = new Uint8Array(bin.length);
@@ -3423,19 +3417,35 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     } catch (e) {
       state.settings = { ...DEFAULT_SETTINGS };
     }
-    try {
-      const savedHistory = decodeStoragePayload(localStorage.getItem(STORAGE_KEY_HISTORY));
-      if (Array.isArray(savedHistory)) {
-        state.history = savedHistory
-          .filter(session => session && Array.isArray(session.items))
-          .slice(0, 25);
+
+    if (state.settings.encryptHistory &&
+        window.AndroidBridge &&
+        typeof AndroidBridge.loadEncryptedHistory === 'function') {
+      historyVaultReady = false;
+      legacyHistoryRaw = localStorage.getItem(STORAGE_KEY_HISTORY);
+      if (el.secEncrypt) el.secEncrypt.disabled = true;
+      AndroidBridge.loadEncryptedHistory();
+    } else {
+      if (state.settings.encryptHistory) {
+        state.settings.encryptHistory = false;
+        unsupportedEncryptionNotice = true;
+        try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
       }
-    } catch (e) {
-      state.history = [];
+      try {
+        const savedHistory = decodeStoragePayload(localStorage.getItem(STORAGE_KEY_HISTORY));
+        if (Array.isArray(savedHistory)) {
+          state.history = savedHistory
+            .filter(session => session && Array.isArray(session.items))
+            .slice(0, 25);
+        }
+      } catch (e) {
+        state.history = [];
+      }
     }
+
     state.user = null;
     state.pendingSetup = null;
-state.currentResults = [];
+    state.currentResults = [];
     state.counts = { ready: 0, cooldown: 0, other: 0 };
   }
 
@@ -3444,8 +3454,68 @@ state.currentResults = [];
   }
 
   function saveHistory() {
-    try { localStorage.setItem(STORAGE_KEY_HISTORY, encodeStoragePayload(state.history.slice(0, 25))); } catch (e) {}
+    if (!historyVaultReady) return;
+    const json = JSON.stringify(state.history.slice(0, 25));
+
+    if (state.settings.encryptHistory) {
+      if (window.AndroidBridge && typeof AndroidBridge.storeEncryptedHistory === 'function') {
+        AndroidBridge.storeEncryptedHistory(json);
+        return;
+      }
+      state.settings.encryptHistory = false;
+      saveSettings();
+      unsupportedEncryptionNotice = true;
+    }
+
+    try { localStorage.setItem(STORAGE_KEY_HISTORY, json); } catch (e) {}
+    if (window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
+      AndroidBridge.clearEncryptedHistory();
+    }
   }
+
+  window.onNativeHistoryLoaded = function(rawJson, errorMessage) {
+    if (errorMessage) {
+      historyVaultReady = false;
+      if (el.secEncrypt) el.secEncrypt.disabled = true;
+      showToast('Riwayat terenkripsi tidak dapat dibuka: ' + errorMessage, 'warn');
+      return;
+    }
+
+    try {
+      const hasVaultPayload = String(rawJson || '').length > 0;
+      let savedHistory = hasVaultPayload ? JSON.parse(rawJson) : null;
+      if (!hasVaultPayload && legacyHistoryRaw) {
+        savedHistory = decodeStoragePayload(legacyHistoryRaw);
+      }
+      state.history = Array.isArray(savedHistory)
+        ? savedHistory.filter(session => session && Array.isArray(session.items)).slice(0, 25)
+        : [];
+      historyVaultReady = true;
+      if (el.secEncrypt) el.secEncrypt.disabled = false;
+
+      if (!hasVaultPayload && legacyHistoryRaw) {
+        // Upgrade legacy reversible storage to AES-GCM backed by the Android Keystore.
+        saveHistory();
+      } else {
+        try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+      }
+      legacyHistoryRaw = null;
+      updateHistoryBadge();
+      if (state.activeTab === 'history') renderHistoryView();
+    } catch (error) {
+      historyVaultReady = false;
+      if (el.secEncrypt) el.secEncrypt.disabled = true;
+      showToast('Format riwayat terenkripsi tidak valid. Data lokal tidak ditimpa.', 'warn');
+    }
+  };
+
+  window.onNativeHistorySaved = function(success, errorMessage) {
+    if (success) {
+      try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+    } else {
+      showToast('Enkripsi riwayat gagal: ' + (errorMessage || 'kesalahan perangkat'), 'warn');
+    }
+  };
 
   function updateScanCountersUI() {
     const total = state.currentResults.length;
@@ -4507,8 +4577,8 @@ state.currentResults = [];
     if (el.secEncrypt) el.secEncrypt.checked = !!state.settings.encryptHistory;
     if (el.secAlert) el.secAlert.checked = !!state.settings.loginAlert;
     document.body.classList.toggle('no-particles', !state.settings.particles);
-    document.body.classList.remove('no-orbs');
-    document.body.classList.remove('no-glare');
+    document.body.classList.toggle('no-orbs', !state.settings.orbs);
+    document.body.classList.toggle('no-glare', !state.settings.glare);
   }
 
   function initQuantumCanvas() {
@@ -4629,10 +4699,12 @@ state.currentResults = [];
       rafPending = false;
       if (!activeCard) return;
       const rect = activeCard.getBoundingClientRect();
-      if (true) {
+      if (state.settings.glare) {
         activeCard.style.setProperty('--gx', (lastX - rect.left) + 'px');
         activeCard.style.setProperty('--gy', (lastY - rect.top) + 'px');
         activeCard.classList.add('glare-active');
+      } else {
+        activeCard.classList.remove('glare-active');
       }
       if (state.settings.tilt) {
         const nx = ((lastX - rect.left) / rect.width - 0.5) * 2;
@@ -4938,21 +5010,42 @@ state.currentResults = [];
       showToast(state.settings.masking ? 'Masking nomor aktif' : 'Nomor penuh ditampilkan', 'info');
     });
     el.secBio.addEventListener('change', e => {
-      state.settings.bioLock = e.target.checked;
-      saveSettings();
-      showToast(state.settings.bioLock ? 'Kunci biometrik aktif' : 'Kunci biometrik dimatikan', 'info');
+      const requested = !!e.target.checked;
+      if (!window.AndroidBridge || typeof AndroidBridge.setBiometricLock !== 'function') {
+        e.target.checked = false;
+        showToast('Kunci biometrik hanya tersedia di aplikasi Android.', 'warn');
+        return;
+      }
+      e.target.disabled = true;
+      AndroidBridge.setBiometricLock(requested);
     });
     el.secEncrypt.addEventListener('change', e => {
-      state.settings.encryptHistory = e.target.checked;
+      const requested = !!e.target.checked;
+      if (!historyVaultReady) {
+        e.target.checked = !!state.settings.encryptHistory;
+        showToast('Tunggu sampai brankas riwayat selesai dibuka.', 'warn');
+        return;
+      }
+      if (requested && (!window.AndroidBridge || typeof AndroidBridge.storeEncryptedHistory !== 'function')) {
+        e.target.checked = false;
+        showToast('Enkripsi kuat memerlukan aplikasi Android dan Android Keystore.', 'warn');
+        return;
+      }
+      state.settings.encryptHistory = requested;
       saveSettings();
       saveHistory();
       if (state.activeTab === 'history') renderHistoryView();
-      showToast(state.settings.encryptHistory ? 'Enkripsi riwayat aktif' : 'Enkripsi riwayat dimatikan', 'info');
+      showToast(requested ? 'Riwayat dienkripsi dengan AES-GCM di Android Keystore.' : 'Riwayat disimpan tanpa enkripsi perangkat.', 'info');
     });
     el.secAlert.addEventListener('change', e => {
-      state.settings.loginAlert = e.target.checked;
-      saveSettings();
-      showToast(state.settings.loginAlert ? 'Peringatan login aktif' : 'Peringatan login dimatikan', 'info');
+      const requested = !!e.target.checked;
+      if (!window.AndroidBridge || typeof AndroidBridge.setLoginAlert !== 'function') {
+        e.target.checked = false;
+        showToast('Notifikasi login hanya tersedia di aplikasi Android.', 'warn');
+        return;
+      }
+      e.target.disabled = true;
+      AndroidBridge.setLoginAlert(requested);
     });
     el.toggleParticles.addEventListener('change', e => {
       state.settings.particles = e.target.checked;
@@ -5083,10 +5176,33 @@ state.currentResults = [];
       state.counts = { ready: 0, cooldown: 0, other: 0 };
       state.selectedHistoryId = null;
       try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+      if (window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
+        AndroidBridge.clearEncryptedHistory();
+      }
       updateAllViews();
       showToast('Semua data lokal dihapus', 'ok');
     });
   }
+
+  window.onBiometricSettingResult = function(enabled, message) {
+    state.settings.bioLock = !!enabled;
+    saveSettings();
+    if (el.secBio) {
+      el.secBio.checked = !!enabled;
+      el.secBio.disabled = false;
+    }
+    showToast(message || (enabled ? 'Kunci biometrik aktif.' : 'Kunci biometrik tidak aktif.'), enabled ? 'ok' : 'warn');
+  };
+
+  window.onLoginAlertSettingResult = function(enabled, message) {
+    state.settings.loginAlert = !!enabled;
+    saveSettings();
+    if (el.secAlert) {
+      el.secAlert.checked = !!enabled;
+      el.secAlert.disabled = false;
+    }
+    showToast(message || (enabled ? 'Notifikasi login aktif.' : 'Notifikasi login tidak aktif.'), enabled ? 'ok' : 'warn');
+  };
 
   function init() {
     loadState();
@@ -5102,6 +5218,9 @@ state.currentResults = [];
     el.engineStatusText.textContent = hasAndroidBridge()
       ? 'Aplikasi terhubung'
       : 'Menunggu aplikasi Android';
+    if (unsupportedEncryptionNotice) {
+      showToast('Enkripsi riwayat berbasis Android Keystore hanya tersedia di aplikasi Android.', 'info');
+    }
   }
 
   init();
