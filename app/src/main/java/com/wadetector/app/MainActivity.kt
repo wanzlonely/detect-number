@@ -1433,6 +1433,7 @@ class MainActivity : AppCompatActivity() {
         }
         pendingSetupToken = null
         dispatchAuthSuccess(account, false)
+        notifySuccessfulLogin()
     }
 
     private fun restoreStoredAuthSession() {
