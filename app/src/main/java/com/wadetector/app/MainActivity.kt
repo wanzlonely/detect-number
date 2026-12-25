@@ -585,52 +585,245 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun installBiometricLockOverlay(root: FrameLayout) {
+        // Liquid Glass (light) — selaras index.html / iOS feel
         val overlay = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor(C_BG))
-            elevation = dp(40).toFloat()
+            elevation = dp(48).toFloat()
             visibility = View.GONE
+            isClickable = true
+            isFocusable = true
         }
+
+        val ambient = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#F2F2F7"),
+                    Color.parseColor("#E8EEF8"),
+                    Color.parseColor("#F2F2F7")
+                )
+            )
+        }
+        overlay.addView(
+            ambient,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        fun softOrb(color: String, sizeDp: Int, alpha: Float): View =
+            View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(ColorUtils.setAlphaComponent(Color.parseColor(color), (alpha * 255).toInt()))
+                }
+            }
+
+        overlay.addView(softOrb("#007AFF", 240, 0.16f), FrameLayout.LayoutParams(dp(240), dp(240)).apply {
+            gravity = Gravity.TOP or Gravity.END
+            topMargin = dp(-36)
+            marginEnd = dp(-52)
+        })
+        overlay.addView(softOrb("#5AC8FA", 280, 0.14f), FrameLayout.LayoutParams(dp(280), dp(280)).apply {
+            gravity = Gravity.BOTTOM or Gravity.START
+            bottomMargin = dp(-64)
+            marginStart = dp(-72)
+        })
+        overlay.addView(softOrb("#AF52DE", 170, 0.08f), FrameLayout.LayoutParams(dp(170), dp(170)).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(100)
+        })
+
+        val cardShell = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#FFFFFFF0"),
+                    Color.parseColor("#FFFFFFB8")
+                )
+            ).apply {
+                cornerRadius = dp(34).toFloat()
+                setStroke(dp(1), Color.parseColor("#FFFFFFFF"))
+            }
+            elevation = dp(16).toFloat()
+        }
+
+        val sheen = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#FFFFFFAA"),
+                    Color.parseColor("#FFFFFF00")
+                )
+            ).apply {
+                cornerRadii = floatArrayOf(
+                    dp(34).toFloat(), dp(34).toFloat(),
+                    dp(34).toFloat(), dp(34).toFloat(),
+                    0f, 0f, 0f, 0f
+                )
+            }
+        }
+        cardShell.addView(
+            sheen,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(80))
+        )
+
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = rounded(C_SURFACE, C_BORDER, 24, 1)
-            setPadding(dp(28), dp(30), dp(28), dp(28))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(26), dp(32), dp(26), dp(28))
         }
-        val symbol = TextView(this).apply {
-            text = "◈"
-            gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f)
-            setTextColor(Color.parseColor(C_ACCENT))
+
+        // MetaDetect official logo (vector drawable)
+        val logoView = android.widget.ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(72), dp(72)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            elevation = dp(10).toFloat()
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.TRANSPARENT)
+            }
+            val resId = resources.getIdentifier("ic_metadetect_logo", "drawable", packageName)
+            if (resId != 0) {
+                setImageResource(resId)
+            } else {
+                // Fallback if drawable belum ter-copy ke project
+                setImageDrawable(
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(
+                            Color.parseColor("#38D6FF"),
+                            Color.parseColor("#1673FF"),
+                            Color.parseColor("#7A3CFF")
+                        )
+                    ).apply { cornerRadius = dp(18).toFloat() }
+                )
+            }
         }
+        panel.addView(logoView)
+
+        val statusPill = TextView(this).apply {
+            text = "  Face ID · Touch ID  "
+            gravity = Gravity.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextColor(Color.parseColor("#0066E6"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(99).toFloat()
+                setColor(Color.parseColor("#1A007AFF"))
+                setStroke(dp(1), Color.parseColor("#24007AFF"))
+            }
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(18)
+            }
+        }
+        panel.addView(statusPill)
+
         val title = TextView(this).apply {
             text = "MetaDetect terkunci"
             gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
-            setTextColor(Color.parseColor(C_TEXT))
-            setPadding(0, dp(12), 0, dp(8))
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            setTextColor(Color.parseColor("#0B0B10"))
+            letterSpacing = -0.02f
+            setPadding(0, dp(14), 0, dp(8))
         }
+        panel.addView(title)
+
         val description = TextView(this).apply {
             text = "Verifikasi sidik jari, wajah, atau kunci layar perangkat untuk melanjutkan."
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(Color.parseColor(C_MUTED))
-            setPadding(0, 0, 0, dp(22))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            setTextColor(Color.parseColor("#3F465A"))
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(4), 0, dp(4), dp(16))
         }
-        val unlockButton = makeBtn("Buka dengan biometrik", C_ACCENT, C_BG, C_ACCENT).apply {
+        panel.addView(description)
+
+        // Mini capsules row
+        val capsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(18) }
+        }
+        fun miniCap(label: String): TextView = TextView(this).apply {
+            text = label
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextColor(Color.parseColor("#2F3547"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(99).toFloat()
+                setColor(Color.parseColor("#C7FFFFFF"))
+                setStroke(dp(1), Color.parseColor("#141E2850"))
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(6) }
+        }
+        capsRow.addView(miniCap("Keystore"))
+        capsRow.addView(miniCap("Lokal"))
+        capsRow.addView(miniCap("Aman"))
+        panel.addView(capsRow)
+
+        val unlockButton = TextView(this).apply {
+            text = "Buka dengan biometrik"
+            gravity = Gravity.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextColor(Color.WHITE)
+            isClickable = true
+            isFocusable = true
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#3D9DFF"),
+                    Color.parseColor("#007AFF"),
+                    Color.parseColor("#0A6CF0")
+                )
+            ).apply { cornerRadius = dp(99).toFloat() }
+            elevation = dp(10).toFloat()
+            setPadding(dp(20), dp(15), dp(20), dp(15))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
+            attachMagnetic(this, 0.96f)
             setOnClickListener { authenticateBiometric(forEnabling = false) }
         }
-        panel.addView(symbol)
-        panel.addView(title)
-        panel.addView(description)
         panel.addView(unlockButton)
-        overlay.addView(
+
+        val hint = TextView(this).apply {
+            text = "Dilindungi Android Keystore"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTextColor(Color.parseColor("#6B7280"))
+            setPadding(0, dp(14), 0, 0)
+        }
+        panel.addView(hint)
+
+        cardShell.addView(
             panel,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        overlay.addView(
+            cardShell,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -639,6 +832,7 @@ class MainActivity : AppCompatActivity() {
                 setMargins(dp(26), dp(24), dp(26), dp(24))
             }
         )
+
         root.addView(
             overlay,
             FrameLayout.LayoutParams(
@@ -653,11 +847,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBiometricLockOverlay() {
-        biometricLockOverlay?.visibility = View.VISIBLE
+        val overlay = biometricLockOverlay ?: return
+        if (overlay.visibility == View.VISIBLE) return
+        overlay.alpha = 0f
+        overlay.visibility = View.VISIBLE
+        overlay.animate().alpha(1f).setDuration(280).setInterpolator(DecelerateInterpolator()).start()
     }
 
     private fun hideBiometricLockOverlay() {
-        biometricLockOverlay?.visibility = View.GONE
+        val overlay = biometricLockOverlay ?: return
+        if (overlay.visibility != View.VISIBLE) return
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(220)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                overlay.visibility = View.GONE
+                overlay.alpha = 1f
+            }
+            .start()
     }
 
     private val biometricAuthenticators: Int
