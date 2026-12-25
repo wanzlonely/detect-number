@@ -4140,7 +4140,7 @@ html body nav.nav-dock{background:#fdfdff!important}
           if (dev) return line('Perangkat', '<b>' + escapeHtml(dev) + '</b>');
           const st = String(raw.state || '').toUpperCase();
           if (st === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain') {
-            return line('Perangkat', '<b>Aktif di perangkat lain</b><em style="display:block;margin-top:4px;font-size:11px;font-weight:600;color:#6b7280;font-style:normal">Nama model tidak dikirim server</em>');
+            return line('Perangkat', '<b>Aktif di perangkat lain</b>');
           }
           return '';
         })() +
