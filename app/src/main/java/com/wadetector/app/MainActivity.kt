@@ -121,6 +121,7 @@ class MainActivity : AppCompatActivity() {
     private var biometricSetupPending = false
     private var pendingLoginAlertPermission = false
     private val historyCryptoLock = Any()
+    private val historyStorageDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val securityPrefs by lazy {
         getSharedPreferences("metadetect_security_v1", Context.MODE_PRIVATE)
     }
@@ -1676,9 +1677,20 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getNativeSecurityState() {
             runOnUiThread {
+                val notificationPermissionGranted =
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                val loginAlertEnabled =
+                    securityPrefs.getBoolean("login_alert_enabled", false) && notificationPermissionGranted
+                if (!notificationPermissionGranted) {
+                    securityPrefs.edit().putBoolean("login_alert_enabled", false).apply()
+                }
                 val state = JSONObject()
                     .put("biometricLock", securityPrefs.getBoolean("biometric_lock_enabled", false))
-                    .put("loginAlert", securityPrefs.getBoolean("login_alert_enabled", false))
+                    .put("loginAlert", loginAlertEnabled)
                 uiWebView.evaluateJavascript(
                     "window.onNativeSecurityState && window.onNativeSecurityState(" +
                         JSONObject.quote(state.toString()) + ");",
@@ -1699,7 +1711,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun loadEncryptedHistory() {
-            scope.launch(Dispatchers.IO) {
+            scope.launch(historyStorageDispatcher) {
                 val loaded = runCatching { this@MainActivity.loadEncryptedHistory() }
                 withContext(Dispatchers.Main) {
                     val json = loaded.getOrNull().orEmpty()
