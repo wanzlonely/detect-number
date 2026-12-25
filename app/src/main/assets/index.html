@@ -3422,14 +3422,14 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     if (flags && typeof flags.has_active_device === 'boolean') {
       return flags.has_active_device;
     }
-    return String(raw.state || '').toUpperCase() === 'REGISTERED_ON_DEVICE' ? true : null;
+    return null;
   }
 
   function getSafeExtraParts(extra) {
     return String(extra || '')
       .split(' · ')
       .map(part => part.trim())
-      .filter(part => part && !/^Perangkat\\s*:/i.test(part));
+      .filter(part => part && !/^Perangkat\s*:/i.test(part));
   }
 
   function sanitizeHistoryPrivateDeviceFields() {
