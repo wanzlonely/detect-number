@@ -1664,7 +1664,7 @@
     transform: translate3d(-50%, 0, 0);
     width: min(444px, calc(100% - 28px));
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 7px 7px max(7px, env(safe-area-inset-bottom));
     border: 1px solid rgba(60,60,80,0.132);
     border-radius: 24px;
@@ -1678,7 +1678,7 @@
     top: 7px;
     bottom: max(7px, env(safe-area-inset-bottom));
     left: 7px;
-    width: calc((100% - 14px) / 3);
+    width: calc((100% - 14px) / 4);
     border-radius: 17px;
     background: linear-gradient(145deg, rgba(0,122,255,0.280), rgba(0,122,255,0.160));
     border: 1px solid rgba(60,60,80,0.160);
@@ -2974,6 +2974,438 @@ html body nav.nav-dock{background:#fdfdff!important}
 .mail-ico{display:none}
 .mail-addr{font-size:13.5px}
 }
+
+  /* Temporary Guard — mengikuti glass system MetaDetect */
+  .temporary-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 90% 8%, rgba(0,122,255,0.170), transparent 42%),
+      linear-gradient(145deg, rgba(255,255,255,0.880), rgba(255,255,255,0.760) 62%, rgba(110,118,150,0.035));
+  }
+  .temporary-hero::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -82px;
+    top: 62px;
+    border: 1px solid rgba(0,122,255,0.100);
+    border-radius: 50%;
+    box-shadow: 0 0 0 16px rgba(0,122,255,0.025), 0 0 0 34px rgba(0,122,255,0.018);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .temporary-hero-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .temporary-brand-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: var(--accent-primary);
+    background: linear-gradient(145deg, rgba(0,122,255,0.140), rgba(255,255,255,0.760));
+    border: 1px solid rgba(0,122,255,0.150);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 7px 18px rgba(0,122,255,0.075);
+  }
+  .temporary-brand-copy { min-width: 0; flex: 1; }
+  .temporary-eyebrow {
+    display: block;
+    color: var(--accent-primary);
+    font: 700 9px/1.2 var(--font-mono);
+    letter-spacing: 1.15px;
+  }
+  .temporary-brand-name {
+    display: block;
+    margin-top: 3px;
+    color: #1c1c1e;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: -0.25px;
+  }
+  .temporary-ready-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 1px solid rgba(0,122,255,0.150);
+    border-radius: 99px;
+    color: #176ed0;
+    background: rgba(0,122,255,0.075);
+    font: 700 9px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .temporary-ready-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px rgba(0,122,255,0.45);
+  }
+  .temporary-title {
+    position: relative;
+    z-index: 1;
+    margin: 19px 0 6px;
+    color: #1c1c1e;
+    font-size: clamp(24px, 7vw, 29px);
+    line-height: 1.08;
+    letter-spacing: -1.15px;
+    font-weight: 760;
+  }
+  .temporary-title span {
+    color: var(--accent-primary);
+  }
+  .temporary-description {
+    position: relative;
+    z-index: 1;
+    max-width: 310px;
+    margin: 0;
+    color: #555b6d;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .temporary-hero-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 15px;
+  }
+  .temporary-feature-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border: 1px solid rgba(60,60,80,0.090);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.620);
+    color: #444b5d;
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+  .temporary-feature-tag svg { color: var(--accent-primary); }
+  .temporary-panel {
+    margin-bottom: 13px;
+    padding: 15px;
+    border-radius: 21px;
+  }
+  .temporary-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .temporary-panel-heading strong {
+    color: #242631;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .temporary-panel-heading small {
+    color: #7b8191;
+    font: 9px/1.2 var(--font-mono);
+    letter-spacing: .45px;
+  }
+  .temporary-field-label {
+    display: block;
+    margin: 0 0 7px 1px;
+    color: #555b6d;
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+  .temporary-phone-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 47px;
+    padding: 0 12px;
+    border: 1px solid rgba(60,60,80,0.115);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.820);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .temporary-phone-field:focus-within {
+    border-color: rgba(0,122,255,0.520);
+    box-shadow: 0 0 0 3px rgba(0,122,255,0.075);
+  }
+  .temporary-phone-field svg { flex: 0 0 auto; color: var(--accent-primary); }
+  .temporary-phone-field input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #1c1c1e;
+    font: 600 13px/1.3 var(--font-mono);
+  }
+  .temporary-phone-field input::placeholder {
+    color: #999eac;
+    font-weight: 450;
+  }
+  .temporary-method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .temporary-method {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 11px 10px;
+    border: 1px solid rgba(60,60,80,0.105);
+    border-radius: 15px;
+    background: rgba(255,255,255,0.760);
+    color: #303442;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, transform .18s var(--ease-elastic);
+  }
+  .temporary-method:active { transform: scale(.97); }
+  .temporary-method.active {
+    border-color: rgba(0,122,255,0.350);
+    background: linear-gradient(145deg, rgba(0,122,255,0.105), rgba(255,255,255,0.880));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 5px 14px rgba(0,122,255,0.055);
+  }
+  .temporary-method-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 11px;
+    color: #397ed0;
+    background: rgba(0,122,255,0.085);
+  }
+  .temporary-method.active .temporary-method-icon {
+    color: #fff;
+    background: linear-gradient(145deg, #38b7ff, #1673ff);
+    box-shadow: 0 5px 12px rgba(0,122,255,0.20);
+  }
+  .temporary-method-copy { min-width: 0; flex: 1; }
+  .temporary-method-copy b {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .temporary-method-copy small {
+    display: block;
+    margin-top: 2px;
+    color: #858b9a;
+    font-size: 9px;
+  }
+  .temporary-method-check {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border: 1px solid rgba(90,100,120,0.25);
+    border-radius: 50%;
+    color: transparent;
+  }
+  .temporary-method.active .temporary-method-check {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: #fff;
+  }
+  .temporary-status-panel {
+    position: relative;
+    overflow: hidden;
+    padding: 15px;
+    border-radius: 21px;
+    margin-bottom: 13px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(0,122,255,0.100), transparent 43%),
+      linear-gradient(150deg, rgba(255,255,255,0.880), rgba(255,255,255,0.730));
+  }
+  .temporary-status-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .temporary-status-symbol {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: 1px solid rgba(0,122,255,0.150);
+    border-radius: 13px;
+    color: var(--accent-primary);
+    background: rgba(0,122,255,0.085);
+  }
+  .temporary-status-copy { flex: 1; min-width: 0; }
+  .temporary-status-copy small {
+    display: block;
+    color: #858b9a;
+    font: 9px/1.3 var(--font-mono);
+    letter-spacing: .65px;
+  }
+  .temporary-status-copy strong {
+    display: block;
+    margin-top: 3px;
+    color: #252936;
+    font-size: 14px;
+    letter-spacing: -.3px;
+  }
+  .temporary-state-badge {
+    padding: 5px 8px;
+    border: 1px solid rgba(60,60,80,0.105);
+    border-radius: 99px;
+    background: rgba(255,255,255,0.760);
+    color: #747b8b;
+    font: 700 9px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .temporary-status-hint {
+    margin: 11px 0 0;
+    color: #687083;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .temporary-countdown {
+    margin-top: 14px;
+    padding: 13px 12px 12px;
+    border: 1px solid rgba(60,60,80,0.075);
+    border-radius: 17px;
+    background: linear-gradient(145deg, rgba(244,248,255,0.920), rgba(255,255,255,0.780));
+    text-align: center;
+  }
+  .temporary-countdown-label {
+    color: #858b9a;
+    font: 700 8.5px/1.2 var(--font-mono);
+    letter-spacing: .8px;
+  }
+  .temporary-countdown-value {
+    display: block;
+    margin: 5px 0 7px;
+    color: #202532;
+    font: 750 clamp(30px, 9vw, 37px)/1.1 var(--font-mono);
+    letter-spacing: -1.8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .temporary-countdown-sub {
+    color: #8a90a0;
+    font-size: 9px;
+  }
+  .temporary-progress-track {
+    height: 5px;
+    overflow: hidden;
+    margin-top: 12px;
+    border-radius: 99px;
+    background: rgba(80,95,125,0.105);
+  }
+  .temporary-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #39c6f4, #1673ff);
+  }
+  .temporary-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .temporary-metric {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(60,60,80,0.085);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.820), rgba(255,255,255,0.610));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  .temporary-metric-icon {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    border-radius: 10px;
+    color: var(--accent-primary);
+    background: rgba(0,122,255,0.080);
+  }
+  .temporary-metric-copy { min-width: 0; }
+  .temporary-metric-copy small {
+    display: block;
+    color: #858b9a;
+    font-size: 9px;
+  }
+  .temporary-metric-copy b {
+    display: block;
+    margin-top: 2px;
+    color: #242936;
+    font: 700 13px/1.2 var(--font-mono);
+  }
+  .temporary-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .temporary-actions .primary-btn,
+  .temporary-actions .stop-btn {
+    min-width: 0;
+    min-height: 49px;
+    margin: 0;
+    border-radius: 15px;
+  }
+  .temporary-actions .primary-btn { width: 100%; }
+  .temporary-actions .stop-btn {
+    display: inline-flex;
+    padding: 0 12px;
+    border-color: rgba(255,59,48,0.220);
+    background: rgba(255,59,48,0.085);
+  }
+  .temporary-footnote {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 2px 15px;
+    color: #818797;
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+  .temporary-footnote svg { flex: 0 0 auto; margin-top: 1px; color: var(--accent-primary); }
+  .temporary-log-list {
+    min-height: 92px;
+    padding: 10px;
+  }
+  .temporary-log-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 18px 12px;
+    color: #9298a7;
+    text-align: center;
+    font-size: 10px;
+  }
+  .temporary-log-empty svg { color: #7aaef0; opacity: .85; }
+  @media (max-width: 370px) {
+    .temporary-hero { padding: 15px; }
+    .temporary-ready-chip { padding: 5px 7px; font-size: 8px; }
+    .temporary-method { gap: 7px; padding: 10px 8px; }
+    .temporary-method-icon { width: 29px; height: 29px; flex-basis: 29px; }
+    .temporary-metric { padding: 10px 9px; gap: 7px; }
+    .temporary-actions { grid-template-columns: minmax(0, 1fr) 82px; }
+  }
+
 </style>
 </head>
 <body data-theme="prism">
@@ -3504,6 +3936,160 @@ html body nav.nav-dock{background:#fdfdff!important}
         <span>Hapus semua data</span>
       </button>
     </section>
+
+    <section class="view" id="view-temporary" aria-label="Temporary Security Guard">
+      <div class="temporary-hero glass-card">
+        <div class="temporary-hero-head">
+          <div class="temporary-brand-icon" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l7.2 2.8v5.1c0 4.5-2.9 7.8-7.2 9.6-4.3-1.8-7.2-5.1-7.2-9.6V5.6z"/>
+              <path d="M8.7 12.1l2.1 2.1 4.6-4.7"/>
+            </svg>
+          </div>
+          <div class="temporary-brand-copy">
+            <span class="temporary-eyebrow">ACCOUNT PROTECTION</span>
+            <span class="temporary-brand-name">TEMPORARY GUARD</span>
+          </div>
+          <span class="temporary-ready-chip"><i></i> READY</span>
+        </div>
+        <h2 class="temporary-title">Pantau status<br><span>Temporary</span></h2>
+        <p class="temporary-description">Pemantauan status keamanan verifikasi dengan informasi cooldown dan konfirmasi dari respons server.</p>
+        <div class="temporary-hero-foot">
+          <span class="temporary-feature-tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.4-3.2 7.4-8 9-4.8-1.6-8-4.6-8-9V7z"/><path d="M8.5 12l2.3 2.3 4.7-4.8"/></svg>
+            Status terverifikasi
+          </span>
+          <span class="temporary-feature-tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Cooldown monitor
+          </span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="cap" style="--c1:#007aff;--c2:#32d6c5">
+          <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>
+          <span>Pengaturan</span>
+        </h3>
+        <span class="micro-label">MONITOR SETUP</span>
+      </div>
+
+      <div class="glass-card temporary-panel">
+        <div class="temporary-panel-heading">
+          <strong>Target pemantauan</strong>
+          <small>PHONE NUMBER</small>
+        </div>
+        <label class="temporary-field-label" for="temporaryPhoneInput">Nomor WhatsApp</label>
+        <div class="temporary-phone-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16.2v3a2 2 0 0 1-2.2 2 18.8 18.8 0 0 1-8.2-2.9 18.4 18.4 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2 4.4 2 2 0 0 1 4 2.2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L7.6 9.8a15 15 0 0 0 6.6 6.6l1.3-1.3a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 1.2z"/>
+          </svg>
+          <input id="temporaryPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+62xxxxxxxxxx" aria-label="Nomor WhatsApp yang dipantau">
+        </div>
+        <div style="height:14px"></div>
+        <div class="temporary-panel-heading">
+          <strong>Metode pemeriksaan</strong>
+          <small>SELECT METHOD</small>
+        </div>
+        <div class="temporary-method-grid" role="group" aria-label="Pilih metode pemeriksaan">
+          <button type="button" class="temporary-method active" data-temp-method="sms" aria-pressed="true">
+            <span class="temporary-method-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.2A7.5 7.5 0 1 1 20 11.5z"/><path d="M8 11h8M8 14h5"/></svg>
+            </span>
+            <span class="temporary-method-copy"><b>SMS</b><small>Status SMS</small></span>
+            <span class="temporary-method-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4L19 6"/></svg></span>
+          </button>
+          <button type="button" class="temporary-method" data-temp-method="voice" aria-pressed="false">
+            <span class="temporary-method-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.5h2.8l1.4 4-1.8 1.8a15 15 0 0 0 5.7 5.7l1.8-1.8 4 1.4v2.8a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
+            </span>
+            <span class="temporary-method-copy"><b>Voice</b><small>Status panggilan</small></span>
+            <span class="temporary-method-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4L19 6"/></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="cap" style="--c1:#32c5b4;--c2:#007aff">
+          <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4.2"/></svg></i>
+          <span>Status pemantauan</span>
+        </h3>
+        <span class="micro-label">LIVE STATUS</span>
+      </div>
+
+      <div class="glass-card temporary-status-panel">
+        <div class="temporary-status-head">
+          <div class="temporary-status-symbol">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V7z"/><path d="M12 8v4M12 15.5h.01"/></svg>
+          </div>
+          <div class="temporary-status-copy">
+            <small>STATUS SAAT INI</small>
+            <strong id="temporaryStatusText">Belum dimulai</strong>
+          </div>
+          <span class="temporary-state-badge" id="temporaryStateBadge">IDLE</span>
+        </div>
+        <p class="temporary-status-hint" id="temporaryStatusHint">Atur nomor dan metode, lalu mulai pemantauan status.</p>
+        <div class="temporary-countdown">
+          <div class="temporary-countdown-label">PEMERIKSAAN BERIKUTNYA</div>
+          <strong class="temporary-countdown-value" id="temporaryCountdown">--:--</strong>
+          <span class="temporary-countdown-sub" id="temporaryCountdownHint">Menunggu sesi dimulai</span>
+          <div class="temporary-progress-track"><div class="temporary-progress-fill" id="temporaryProgressFill"></div></div>
+        </div>
+      </div>
+
+      <div class="temporary-metrics">
+        <div class="temporary-metric glass-card">
+          <span class="temporary-metric-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 7v5h5M12 8v4l2.5 1.5"/></svg>
+          </span>
+          <span class="temporary-metric-copy"><small>Total pemeriksaan</small><b id="temporaryCheckCount">0</b></span>
+        </div>
+        <div class="temporary-metric glass-card">
+          <span class="temporary-metric-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span class="temporary-metric-copy"><small>Pemeriksaan terakhir</small><b id="temporaryLastCheck">--:--</b></span>
+        </div>
+      </div>
+
+      <div class="temporary-actions">
+        <button type="button" class="primary-btn ripple-target" id="temporaryStartBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" fill-opacity=".18"/></svg>
+          <span>Mulai pemantauan</span>
+        </button>
+        <button type="button" class="stop-btn visible ripple-target" id="temporaryStopBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" fill-opacity=".16"/></svg>
+          <span>STOP</span>
+        </button>
+      </div>
+
+      <p class="temporary-footnote">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
+        Pemeriksaan status menggunakan respons diagnostik. Status Temporary hanya ditampilkan jika dikonfirmasi secara eksplisit oleh server.
+      </p>
+
+      <div class="section-head">
+        <h3 class="cap" style="--c1:#7a5cff;--c2:#007aff">
+          <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16M4 12h16M4 18.5h10"/><circle cx="18" cy="18.5" r="2"/></svg></i>
+          <span>Riwayat pemeriksaan</span>
+        </h3>
+        <span class="micro-label" id="temporaryLogCount">0 LOG</span>
+      </div>
+      <div class="results-viewport-shell">
+        <div class="results-viewport-bar">
+          <span>ACTIVITY LOG</span>
+          <span>SESSION · TEMPORARY</span>
+        </div>
+        <div class="temporary-log-list" id="temporaryLogList" aria-live="polite">
+          <div class="temporary-log-empty">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4.9 4.9l2 2"/></svg>
+            <b>Belum ada aktivitas</b>
+            <span>Riwayat pemeriksaan akan muncul di sini.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <div class="detail-sheet-backdrop" id="detailBackdrop"></div>
@@ -3544,6 +4130,16 @@ html body nav.nav-dock{background:#fdfdff!important}
         </svg>
       </b>
       <span>Profil</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="temporary" data-index="3">
+      <b>
+        <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3l8 4v5c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V7z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+          <path d="M12 8v4M12 15.5h.01" stroke="#1673ff" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </b>
+      <span>Temp</span>
     </button>
   </nav>
 
@@ -5286,14 +5882,14 @@ html body nav.nav-dock{background:#fdfdff!important}
   function initGlassNav() {
     const dock = document.querySelector('.nav-dock');
     const app = document.querySelector('.app');
-    const tabs = ['scan', 'history', 'profile'];
+    const tabs = ['scan', 'history', 'profile', 'temporary'];
     let startX = null;
     let dragging = false;
     let swallow = false;
     const position = x => {
       const rect = dock.getBoundingClientRect();
-      const slot = (rect.width - 14) / 3;
-      return Math.max(0, Math.min(2, (x - rect.left - 7) / slot - 0.5));
+      const slot = (rect.width - 14) / 4;
+      return Math.max(0, Math.min(3, (x - rect.left - 7) / slot - 0.5));
     };
     dock.addEventListener('pointerdown', e => {
       startX = e.clientX;
@@ -5326,7 +5922,7 @@ html body nav.nav-dock{background:#fdfdff!important}
     }, true);
     let touch = null;
     app.addEventListener('touchstart', e => {
-      touch = e.touches.length === 1 && !e.target.closest('textarea, input, label, .filter-pills, .quick-export-row') ? e.touches[0] : null;
+      touch = e.touches.length === 1 && !e.target.closest('textarea, input, label, .filter-pills, .quick-export-row, .temporary-method-grid, .temporary-actions') ? e.touches[0] : null;
     }, { passive: true });
     app.addEventListener('touchend', e => {
       if (!touch) return;
@@ -5911,6 +6507,23 @@ html body nav.nav-dock{background:#fdfdff!important}
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab, Number(btn.dataset.index)));
+    });
+
+    // Interaksi visual metode; controller pemantauan disambungkan pada tahap berikutnya.
+    document.querySelectorAll('[data-temp-method]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-temp-method]').forEach(item => {
+          const active = item === btn;
+          item.classList.toggle('active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+      });
+    });
+    document.getElementById('temporaryStartBtn').addEventListener('click', () => {
+      showToast('Logika pemantauan Temporary belum disambungkan.', 'info');
+    });
+    document.getElementById('temporaryStopBtn').addEventListener('click', () => {
+      showToast('Belum ada sesi pemantauan yang berjalan.', 'info');
     });
 
 
