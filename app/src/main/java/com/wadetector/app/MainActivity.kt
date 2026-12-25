@@ -1,5 +1,23 @@
 package com.wadetector.app
 
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
@@ -95,6 +113,28 @@ class MainActivity : AppCompatActivity() {
         pendingFileChooser?.onReceiveValue(uri?.let { arrayOf(it) })
         pendingFileChooser = null
     }
+
+    private var biometricLockOverlay: FrameLayout? = null
+    private var biometricPrompt: BiometricPrompt? = null
+    private var biometricPromptShowing = false
+    private var biometricUnlockRequired = false
+    private var biometricSetupPending = false
+    private var pendingLoginAlertPermission = false
+    private val historyCryptoLock = Any()
+    private val securityPrefs by lazy {
+        getSharedPreferences("metadetect_security_v1", Context.MODE_PRIVATE)
+    }
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val enabled = pendingLoginAlertPermission && granted
+            pendingLoginAlertPermission = false
+            securityPrefs.edit().putBoolean("login_alert_enabled", enabled).apply()
+            dispatchLoginAlertSettingResult(
+                enabled,
+                if (enabled) "Notifikasi login di perangkat ini aktif."
+                else "Izin notifikasi tidak diberikan; fitur tetap nonaktif."
+            )
+        }
     private var scanJob: Job? = null
     private var pendingSetupToken: String? = null
 
@@ -158,8 +198,29 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.parseColor(C_BG)
+        biometricUnlockRequired = securityPrefs.getBoolean("biometric_lock_enabled", false)
         setupUi()
         setupHiddenEngine()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (securityPrefs.getBoolean("biometric_lock_enabled", false) &&
+            biometricUnlockRequired && !biometricPromptShowing && !biometricSetupPending
+        ) {
+            showBiometricLockOverlay()
+            window.decorView.post { authenticateBiometric(forEnabling = false) }
+        }
+    }
+
+    override fun onStop() {
+        if (securityPrefs.getBoolean("biometric_lock_enabled", false) &&
+            !biometricPromptShowing && !biometricSetupPending
+        ) {
+            biometricUnlockRequired = true
+            showBiometricLockOverlay()
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -518,7 +579,315 @@ class MainActivity : AppCompatActivity() {
         }
         // Legacy native back-to-top control is intentionally not attached to the Liquid Glass UI.
 
+        installBiometricLockOverlay(root)
         setContentView(root)
+    }
+
+    private fun installBiometricLockOverlay(root: FrameLayout) {
+        val overlay = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor(C_BG))
+            elevation = dp(40).toFloat()
+            visibility = View.GONE
+        }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = rounded(C_SURFACE, C_BORDER, 24, 1)
+            setPadding(dp(28), dp(30), dp(28), dp(28))
+        }
+        val symbol = TextView(this).apply {
+            text = "◈"
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f)
+            setTextColor(Color.parseColor(C_ACCENT))
+        }
+        val title = TextView(this).apply {
+            text = "MetaDetect terkunci"
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
+            setTextColor(Color.parseColor(C_TEXT))
+            setPadding(0, dp(12), 0, dp(8))
+        }
+        val description = TextView(this).apply {
+            text = "Verifikasi sidik jari, wajah, atau kunci layar perangkat untuk melanjutkan."
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(Color.parseColor(C_MUTED))
+            setPadding(0, 0, 0, dp(22))
+        }
+        val unlockButton = makeBtn("Buka dengan biometrik", C_ACCENT, C_BG, C_ACCENT).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener { authenticateBiometric(forEnabling = false) }
+        }
+        panel.addView(symbol)
+        panel.addView(title)
+        panel.addView(description)
+        panel.addView(unlockButton)
+        overlay.addView(
+            panel,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            ).apply {
+                setMargins(dp(26), dp(24), dp(26), dp(24))
+            }
+        )
+        root.addView(
+            overlay,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        biometricLockOverlay = overlay
+        if (securityPrefs.getBoolean("biometric_lock_enabled", false)) {
+            overlay.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showBiometricLockOverlay() {
+        biometricLockOverlay?.visibility = View.VISIBLE
+    }
+
+    private fun hideBiometricLockOverlay() {
+        biometricLockOverlay?.visibility = View.GONE
+    }
+
+    private val biometricAuthenticators: Int
+        get() = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
+    private fun biometricUnavailableMessage(status: Int): String = when (status) {
+        BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
+            "Perangkat tidak memiliki sensor biometrik yang didukung."
+        BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
+            "Sensor biometrik sedang tidak tersedia. Coba lagi."
+        BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
+            "Daftarkan sidik jari/wajah atau kunci layar perangkat terlebih dahulu."
+        else -> "Biometrik belum siap. Periksa keamanan layar perangkat."
+    }
+
+    private fun dispatchBiometricSettingResult(enabled: Boolean, message: String) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onBiometricSettingResult && window.onBiometricSettingResult(" +
+                enabled + "," + JSONObject.quote(message) + ");",
+            null
+        )
+    }
+
+    private fun setBiometricLock(enabled: Boolean) {
+        if (!enabled) {
+            securityPrefs.edit().putBoolean("biometric_lock_enabled", false).apply()
+            biometricUnlockRequired = false
+            biometricSetupPending = false
+            hideBiometricLockOverlay()
+            dispatchBiometricSettingResult(false, "Kunci biometrik dimatikan.")
+            return
+        }
+
+        val status = BiometricManager.from(this).canAuthenticate(biometricAuthenticators)
+        if (status != BiometricManager.BIOMETRIC_SUCCESS) {
+            dispatchBiometricSettingResult(false, biometricUnavailableMessage(status))
+            return
+        }
+        biometricSetupPending = true
+        authenticateBiometric(forEnabling = true)
+    }
+
+    private fun authenticateBiometric(forEnabling: Boolean) {
+        if (biometricPromptShowing) return
+        val status = BiometricManager.from(this).canAuthenticate(biometricAuthenticators)
+        if (status != BiometricManager.BIOMETRIC_SUCCESS) {
+            if (forEnabling) {
+                biometricSetupPending = false
+                dispatchBiometricSettingResult(false, biometricUnavailableMessage(status))
+            } else {
+                showBiometricLockOverlay()
+                Toast.makeText(this, biometricUnavailableMessage(status), Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+
+        biometricPromptShowing = true
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    biometricPromptShowing = false
+                    biometricPrompt = null
+                    if (forEnabling) {
+                        securityPrefs.edit().putBoolean("biometric_lock_enabled", true).apply()
+                        biometricSetupPending = false
+                        biometricUnlockRequired = false
+                        hideBiometricLockOverlay()
+                        dispatchBiometricSettingResult(true, "Kunci biometrik berhasil diaktifkan.")
+                        Toast.makeText(this@MainActivity, "Kunci biometrik aktif", Toast.LENGTH_SHORT).show()
+                    } else {
+                        biometricUnlockRequired = false
+                        hideBiometricLockOverlay()
+                    }
+                }
+
+                override fun onAuthenticationFailed() {
+                    Toast.makeText(this@MainActivity, "Biometrik tidak dikenali. Coba lagi.", Toast.LENGTH_SHORT).show()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    biometricPromptShowing = false
+                    biometricPrompt = null
+                    if (forEnabling) {
+                        biometricSetupPending = false
+                        dispatchBiometricSettingResult(false, errString.toString())
+                    } else {
+                        biometricUnlockRequired = true
+                        showBiometricLockOverlay()
+                        if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
+                            errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON
+                        ) {
+                            Toast.makeText(this@MainActivity, errString, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+        )
+        biometricPrompt = prompt
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(if (forEnabling) "Aktifkan kunci MetaDetect" else "Buka MetaDetect")
+            .setSubtitle("Verifikasi dengan biometrik atau kunci layar perangkat")
+            .setAllowedAuthenticators(biometricAuthenticators)
+            .build()
+        prompt.authenticate(promptInfo)
+    }
+
+    private fun dispatchLoginAlertSettingResult(enabled: Boolean, message: String) {
+        if (!::uiWebView.isInitialized) return
+        uiWebView.evaluateJavascript(
+            "window.onLoginAlertSettingResult && window.onLoginAlertSettingResult(" +
+                enabled + "," + JSONObject.quote(message) + ");",
+            null
+        )
+    }
+
+    private fun setLoginAlertEnabled(enabled: Boolean) {
+        if (!enabled) {
+            securityPrefs.edit().putBoolean("login_alert_enabled", false).apply()
+            dispatchLoginAlertSettingResult(false, "Notifikasi login dimatikan.")
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingLoginAlertPermission = true
+            try {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } catch (error: Exception) {
+                pendingLoginAlertPermission = false
+                securityPrefs.edit().putBoolean("login_alert_enabled", false).apply()
+                dispatchLoginAlertSettingResult(false, "Izin notifikasi tidak dapat diminta.")
+            }
+            return
+        }
+        securityPrefs.edit().putBoolean("login_alert_enabled", true).apply()
+        dispatchLoginAlertSettingResult(true, "Notifikasi login di perangkat ini aktif.")
+    }
+
+    private fun notifySuccessfulLogin() {
+        if (!securityPrefs.getBoolean("login_alert_enabled", false)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "metadetect_login",
+                "Aktivitas Login MetaDetect",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Pemberitahuan saat akun MetaDetect berhasil masuk di perangkat ini."
+            }
+            manager.createNotificationChannel(channel)
+        }
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val pendingIntent = launchIntent?.let {
+            PendingIntent.getActivity(
+                this,
+                4102,
+                it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, "metadetect_login")
+        } else {
+            Notification.Builder(this)
+        }
+        builder
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle("Login MetaDetect berhasil")
+            .setContentText("Akun Anda baru saja masuk di perangkat ini.")
+            .setAutoCancel(true)
+            .apply { if (pendingIntent != null) setContentIntent(pendingIntent) }
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
+    }
+
+    private fun historySecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val alias = "metadetect_history_aes_gcm"
+        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                alias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun saveEncryptedHistory(json: String) {
+        synchronized(historyCryptoLock) {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, historySecretKey())
+            val encrypted = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
+            val payload = cipher.iv + encrypted
+            securityPrefs.edit()
+                .putString("encrypted_history", Base64.encodeToString(payload, Base64.NO_WRAP))
+                .commit()
+        }
+    }
+
+    private fun loadEncryptedHistory(): String? {
+        synchronized(historyCryptoLock) {
+            val encoded = securityPrefs.getString("encrypted_history", null) ?: return null
+            val payload = Base64.decode(encoded, Base64.NO_WRAP)
+            if (payload.size <= 12) throw IllegalStateException("Data riwayat terenkripsi tidak lengkap.")
+            val iv = payload.copyOfRange(0, 12)
+            val encrypted = payload.copyOfRange(12, payload.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, historySecretKey(), GCMParameterSpec(128, iv))
+            return String(cipher.doFinal(encrypted), Charsets.UTF_8)
+        }
+    }
+
+    private fun clearEncryptedHistory() {
+        securityPrefs.edit().remove("encrypted_history").commit()
     }
 
     private fun space(w: Int): View =
