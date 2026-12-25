@@ -1913,54 +1913,6 @@
     font-weight: 600;
     word-break: break-word;
   }
-
-  .detail-device-card {
-    grid-column: 1 / -1;
-    border: 1px solid rgba(0,122,255,.16);
-    border-radius: 18px;
-    padding: 14px;
-    background: linear-gradient(145deg, rgba(0,122,255,.075), rgba(255,255,255,.68));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.78);
-  }
-  .detail-device-top {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 9px;
-    color: #1677e8;
-  }
-  .detail-device-top b {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .02em;
-  }
-  .detail-device-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 700;
-    color: #1c2433;
-  }
-  .detail-device-status .device-dot {
-    width: 8px;
-    height: 8px;
-    flex: none;
-    border-radius: 50%;
-    background: #18a66a;
-    box-shadow: 0 0 0 3px rgba(24,166,106,.12);
-  }
-  .detail-device-status.unknown .device-dot {
-    background: #9aa3b2;
-    box-shadow: 0 0 0 3px rgba(154,163,178,.14);
-  }
-  .detail-device-note {
-    margin: 7px 0 0;
-    color: #687286;
-    font-size: 11px;
-    line-height: 1.5;
-  }
   .detail-actions {
     display: flex;
     gap: 8px;
@@ -2538,7 +2490,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 @media (prefers-reduced-motion:reduce){.au-badge{animation:none}}
 </style>
 </head>
-<!-- Inline script syntax is validated by the Android CI workflow. -->
 <body data-theme="prism">
 
   <div class="ambient" aria-hidden="true">
@@ -3417,53 +3368,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     });
   }
 
-  function getDeviceRegistrationEvidence(raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    const flags = raw.flags;
-    if (flags && typeof flags.has_active_device === 'boolean') {
-      return flags.has_active_device;
-    }
-    return null;
-  }
-
-  function getSafeExtraParts(extra) {
-    return String(extra || '')
-      .split(' · ')
-      .map(part => part.trim())
-      .filter(part => part && !/^Perangkat\s*:/i.test(part));
-  }
-
-  function sanitizeHistoryPrivateDeviceFields() {
-    let changed = false;
-    state.history = (state.history || []).map(session => ({
-      ...session,
-      items: (session.items || []).map(item => {
-        const next = { ...item };
-        const safeExtra = getSafeExtraParts(next.extra).join(' · ');
-        if (safeExtra !== String(next.extra || '')) {
-          next.extra = safeExtra;
-          changed = true;
-        }
-        if (next.raw && typeof next.raw === 'object') {
-          const safeRaw = { ...next.raw };
-          if (Object.prototype.hasOwnProperty.call(safeRaw, 'deviceName')) {
-            delete safeRaw.deviceName;
-            changed = true;
-          }
-          if (safeRaw.account_security && typeof safeRaw.account_security === 'object' &&
-              Object.prototype.hasOwnProperty.call(safeRaw.account_security, 'wa_old_device_name')) {
-            safeRaw.account_security = { ...safeRaw.account_security };
-            delete safeRaw.account_security.wa_old_device_name;
-            changed = true;
-          }
-          next.raw = safeRaw;
-        }
-        return next;
-      })
-    }));
-    if (changed) saveHistory();
-  }
-
   function mapNativeResult(d, index) {
     const phone = d.phone || d.number || '';
     const isReady = !!d.isReady;
@@ -3481,14 +3385,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
     const detail = simpleResultDescription(d, status);
     const extraBits = [];
     if (d.maskedEmail) extraBits.push(String(d.maskedEmail));
-
-    // Keep only non-identifying fields in the UI/history payload.
-    const safeRaw = { ...d };
-    delete safeRaw.deviceName;
-    if (safeRaw.account_security && typeof safeRaw.account_security === 'object') {
-      safeRaw.account_security = { ...safeRaw.account_security };
-      delete safeRaw.account_security.wa_old_device_name;
-    }
+    if (d.deviceName) extraBits.push('Perangkat: ' + String(d.deviceName));
 
     const item = {
       id: 'res_' + Date.now() + '_' + index,
@@ -3499,7 +3396,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       status: status,
       detail: detail,
       extra: extraBits.join(' · '),
-      raw: safeRaw
+      raw: d
     };
 
     if (isCooldown) {
@@ -3552,7 +3449,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       } catch (e) {
         state.history = [];
       }
-      sanitizeHistoryPrivateDeviceFields();
     }
 
     state.user = null;
@@ -3603,7 +3499,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
         ? savedHistory.filter(session => session && Array.isArray(session.items)).slice(0, 25)
         : [];
       historyVaultReady = true;
-      sanitizeHistoryPrivateDeviceFields();
       if (el.secEncrypt) el.secEncrypt.disabled = false;
 
       if (!hasVaultPayload && legacyHistoryRaw) {
@@ -3682,13 +3577,6 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
       cdBlock = '<div class="detail-cell" style="grid-column:1/-1"><small>Sisa Cooldown</small><b class="cd-clock" data-cd-end="' + item.cooldownEnd + '">' + formatDuration(rem) + '</b></div>';
     }
     const raw = item.raw || {};
-    const deviceEvidence = getDeviceRegistrationEvidence(raw);
-    const deviceBlock = deviceEvidence === true
-      ? '<div class="detail-device-card"><div class="detail-device-top"><span>◈</span><b>INDIKASI PERANGKAT</b></div><div class="detail-device-status"><i class="device-dot"></i>Perangkat lain terindikasi aktif</div><p class="detail-device-note">Respons pemeriksaan menunjukkan adanya indikasi perangkat aktif. Nama atau identitas perangkat tidak ditampilkan.</p></div>'
-      : deviceEvidence === false
-        ? '<div class="detail-device-card"><div class="detail-device-top"><span>◈</span><b>INDIKASI PERANGKAT</b></div><div class="detail-device-status unknown"><i class="device-dot"></i>Tidak ada indikasi pada respons</div><p class="detail-device-note">Respons ini tidak menandai perangkat aktif. Ini bukan bukti bahwa akun pasti tidak memiliki perangkat tertaut.</p></div>'
-        : '<div class="detail-device-card"><div class="detail-device-top"><span>◈</span><b>INDIKASI PERANGKAT</b></div><div class="detail-device-status unknown"><i class="device-dot"></i>Informasi tidak tersedia</div><p class="detail-device-note">Sumber pemeriksaan tidak memberikan indikator perangkat yang dapat dipastikan.</p></div>';
-    const safeExtra = getSafeExtraParts(item.extra).join(' · ');
     el.detailBody.innerHTML =
       '<div class="detail-phone">' + escapeHtml(formatPhoneForUI(item.number)) + '</div>' +
       '<div class="detail-status-row">' +
@@ -3699,8 +3587,7 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
         '<div class="detail-cell"><small>Status</small><b>' + escapeHtml(tagLabel) + '</b></div>' +
         '<div class="detail-cell"><small>Negara</small><b>' + escapeHtml(item.country || '—') + '</b></div>' +
         '<div class="detail-cell" style="grid-column:1/-1"><small>Keterangan</small><b>' + escapeHtml(item.detail || '—') + '</b></div>' +
-        deviceBlock +
-        (safeExtra ? '<div class="detail-cell" style="grid-column:1/-1"><small>Info tambahan</small><b>' + escapeHtml(safeExtra) + '</b></div>' : '') +
+        (item.extra ? '<div class="detail-cell" style="grid-column:1/-1"><small>Info tambahan</small><b>' + escapeHtml(item.extra) + '</b></div>' : '') +
         cdBlock +
         (raw.maskedEmail ? '<div class="detail-cell" style="grid-column:1/-1"><small>Email</small><b>' + escapeHtml(String(raw.maskedEmail)) + '</b></div>' : '') +
       '</div>' +
@@ -3733,7 +3620,8 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
   }
 
   function buildTelemetryChipsHtml(item, tagClass) {
-    const parts = getSafeExtraParts(item.extra);
+    if (!item.extra) return '';
+    const parts = String(item.extra).split(' · ').map(s => s.trim()).filter(Boolean);
     if (!parts.length) return '';
     const chips = parts.map(part => {
       if (part.includes('@')) {
