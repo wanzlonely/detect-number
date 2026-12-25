@@ -3033,7 +3033,6 @@ var WADetector = (() => {
         cooldownLabel: "",
         cooldownSeconds: 0,
         maskedEmail: null,
-        deviceName: null,
         confidence: typeof diag.confidence === "number" ? diag.confidence : 5,
         confidenceLabel: "low",
         partial: false,
