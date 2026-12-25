@@ -3923,6 +3923,20 @@ html body nav.nav-dock{background:#fdfdff!important}
     }
     if (!country) country = detectCountry(phone).name || 'Unknown';
 
+    // Normalisasi nama perangkat dari beberapa field respons
+    const normalizedDevice = (function() {
+      const cands = [
+        d.deviceName, d.wa_old_device_name, d.device_name,
+        d.account_security && d.account_security.wa_old_device_name
+      ];
+      for (let i = 0; i < cands.length; i++) {
+        const v = cands[i];
+        if (typeof v === 'string' && v.trim() && v.trim() !== 'null') return v.trim();
+      }
+      return null;
+    })();
+    if (normalizedDevice) d.deviceName = normalizedDevice;
+
     const detail = simpleResultDescription(d, status);
     const extraBits = [];
     if (d.maskedEmail) extraBits.push(String(d.maskedEmail));
@@ -3938,7 +3952,8 @@ html body nav.nav-dock{background:#fdfdff!important}
       detail: detail,
       extra: extraBits.join(' · '),
       checkedAt: Date.now(),
-      raw: d
+      raw: d,
+      deviceName: normalizedDevice || undefined
     };
 
     if (isCooldown) {
@@ -4053,6 +4068,27 @@ html body nav.nav-dock{background:#fdfdff!important}
     if (state.activeTab === 'profile') renderProfile();
   }
 
+
+  function resolveDeviceLabel(item) {
+    const raw = (item && item.raw) || {};
+    const candidates = [
+      raw.deviceName,
+      raw.wa_old_device_name,
+      raw.device_name,
+      raw.account_security && raw.account_security.wa_old_device_name,
+      item.deviceName
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      const v = candidates[i];
+      if (typeof v === 'string' && v.trim() && v.trim() !== 'null') return v.trim();
+    }
+    const stateName = String(raw.state || '').toUpperCase();
+    if (stateName === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain') {
+      return ''; // unknown name but device is active
+    }
+    return '';
+  }
+
   function openNumberDetail(item) {
     if (!el.detailSheet || !el.detailBody || !item) return;
     const tagClass = item.status === 'READY' ? 'ready' : item.status === 'COOLDOWN' ? 'cooldown' : 'other';
@@ -4068,7 +4104,12 @@ html body nav.nav-dock{background:#fdfdff!important}
     const text = v => '<b>' + escapeHtml(String(v)) + '</b>';
     const hero = STATUS_PATHS[tagClass];
     const digits = String(item.number || '').replace(/\D/g, '');
-    const meaning = item.status === 'READY' ? (String(raw.state || '').toUpperCase() === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain' ? 'Aktif di perangkat lain' : 'Nomor siap dipakai') : item.status === 'COOLDOWN' ? 'Tunggu jeda selesai, lalu cek lagi' : 'Cek dulu sebelum dipakai';
+    const _devLabel = resolveDeviceLabel(item);
+    const meaning = item.status === 'READY'
+      ? (String(raw.state || '').toUpperCase() === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain'
+          ? (_devLabel ? ('Aktif di ' + _devLabel) : 'Aktif di perangkat lain')
+          : 'Nomor siap dipakai')
+      : item.status === 'COOLDOWN' ? 'Tunggu jeda selesai, lalu cek lagi' : 'Cek dulu sebelum dipakai';
     const cell = (label, value) => '<p><small>' + label + '</small><b>' + escapeHtml(String(value)) + '</b></p>';
     const line = (label, value) => '<div class="wl-line"><span>' + label + '</span>' + value + '</div>';
     const code = dialCode(digits);
@@ -4094,7 +4135,15 @@ html body nav.nav-dock{background:#fdfdff!important}
         line('Kode negara', '<b>' + escapeHtml(/^[A-Z]{2}$/.test(item.iso) ? item.iso : '—') + '</b>') +
         (code ? line('Nomor nasional', '<b>' + escapeHtml(state.settings.masking ? '••• ' + digits.slice(-2) : digits.slice(code.length)) + '</b>') : '') +
                 (item.checkedAt ? line('Dicek', '<b>' + escapeHtml(new Date(item.checkedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</b>') : '') +
-        (raw.deviceName ? line('Perangkat', '<b>' + escapeHtml(String(raw.deviceName)) + '</b>') : '') +
+        (function(){
+          const dev = resolveDeviceLabel(item);
+          if (dev) return line('Perangkat', '<b>' + escapeHtml(dev) + '</b>');
+          const st = String(raw.state || '').toUpperCase();
+          if (st === 'REGISTERED_ON_DEVICE' || item.detail === 'Aktif di perangkat lain') {
+            return line('Perangkat', '<b>Aktif di perangkat lain</b><em style="display:block;margin-top:4px;font-size:11px;font-weight:600;color:#6b7280;font-style:normal">Nama model tidak dikirim server</em>');
+          }
+          return '';
+        })() +
         
         '<div class="wl-line wl-server"><span>Keterangan server</span><b>' + escapeHtml(serverText(raw, item.status)) + '</b></div>' +
         ''  +
@@ -4212,7 +4261,7 @@ html body nav.nav-dock{background:#fdfdff!important}
       '<div class="rc-grid">' + cell('Kode', code ? '+' + code : '—') + cell('Negara', /^[A-Z]{2}$/.test(item.iso) ? item.iso : '—') + cell('Dicek', checked) + '</div>' +
       '<div class="rc-server"><small>Keterangan server</small>' + escapeHtml(serverText(item.raw || {}, item.status)) + '</div>' +
       (item.raw && item.raw.maskedEmail ? mailCardHtml(item.raw.maskedEmail) : '') +
-      (item.raw && item.raw.deviceName ? '<div class="device-line"><span>Perangkat</span><b>' + escapeHtml(String(item.raw.deviceName)) + '</b></div>' : '') +
+      (function(){ const d = resolveDeviceLabel(item); return d ? '<div class="device-line"><span>Perangkat</span><b>' + escapeHtml(d) + '</b></div>' : ''; })() +
       (!item.raw && item.extra ? '<div class="rc-extra">' + escapeHtml(item.extra) + '</div>' : '') +
       '<div class="rc-bottom"><span class="rc-state">' + glyph + label + '</span><span class="rc-note">' + note + '</span><u>›</u></div>' +
       bar;
