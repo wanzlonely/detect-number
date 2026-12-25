@@ -2723,6 +2723,16 @@ html body #detailBody .pc-ring b{font-size:32px;font-weight:600;font-variant-num
 .hy-head{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 4px 14px}
 .hy-head h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-1.2px;color:#0b0b10}
 .hy-head p{margin:2px 0 0;font-size:13px;color:#343a4d}
+.hy-head p.hy-sub-pill{
+  display:inline-flex;align-items:center;gap:7px;margin-top:6px;
+  padding:5px 11px;border-radius:99px;font-size:12px;font-weight:650;color:#3f465a;
+  background:rgba(255,255,255,.72);border:1px solid rgba(30,40,80,.08);
+  box-shadow:inset 0 1px 1px #fff, 0 8px 16px -14px rgba(40,64,128,.3);
+}
+.hy-head p.hy-sub-pill .hy-sub-dot{
+  width:7px;height:7px;border-radius:50%;background:#98A2B3;
+  box-shadow:0 0 0 3px rgba(152,162,179,.22);
+}
 [hidden]{display:none!important}
 .hy-clear,.hy-sum,.hy-search,.hy-card,.hy-empty,#view-history-detail .hd-banner{border:1px solid #fff;background:linear-gradient(165deg,#ffffffd6,#ffffff70 55%,#ffffffad);box-shadow:inset 0 1.5px 1px #fff,0 18px 34px -24px #28408099}
 .hy-clear{padding:9px 15px;border-radius:99px;font:600 13px var(--font-sans);color:#d70022;cursor:pointer}
@@ -2759,9 +2769,91 @@ html body #detailBody .pc-ring b{font-size:32px;font-weight:600;font-variant-num
 .hy-row em{font-style:normal;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--k) 75%,#000)}
 .hy-row u{text-decoration:none;font-size:19px;color:#5d657b}
 .hy-open{width:100%;min-height:48px;margin-top:11px;border:0;border-radius:99px;font:700 14px var(--font-sans);color:#0066e6;background:#007aff17;cursor:pointer}
-.hy-empty{text-align:center;padding:38px 22px;border-radius:32px}
-.hy-empty i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 14px;border-radius:50%;color:#fff;background:linear-gradient(150deg,#5ab8ff,#007aff 55%,#6a5cff);box-shadow:0 16px 28px -12px #007aff}
-.hy-empty b{font-size:18px;color:#0b0b10}.hy-empty p{margin:6px 0 0;font-size:13.5px;color:#3f465a}
+.hy-empty{
+  position:relative;isolation:isolate;overflow:hidden;text-align:center;
+  padding:34px 22px 28px;border-radius:34px;
+}
+.hy-empty::before{
+  content:"";position:absolute;z-index:-1;inset:-45% -25%;
+  background:
+    radial-gradient(34% 42% at 22% 38%, rgba(0,122,255,.28), transparent 70%),
+    radial-gradient(36% 44% at 82% 28%, rgba(122,92,255,.22), transparent 72%),
+    radial-gradient(40% 40% at 55% 88%, rgba(50,214,197,.16), transparent 70%);
+  animation:pcAura 7s ease-in-out infinite alternate;
+}
+.hy-empty-orb{
+  position:relative;width:92px;height:92px;margin:0 auto 18px;
+  display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(155deg,#ffffffee,#ffffff88);
+  box-shadow:
+    inset 0 1.5px 1px #fff,
+    0 0 0 10px rgba(255,255,255,.55),
+    0 18px 36px -14px rgba(0,122,255,.45);
+  animation:hyEmptyFloat 3.6s ease-in-out infinite;
+}
+.hy-empty-orb::after{
+  content:"";position:absolute;inset:-14px;border-radius:50%;
+  border:1.5px solid transparent;
+  background:
+    linear-gradient(#fff0,#fff0) padding-box,
+    linear-gradient(130deg, rgba(0,122,255,.55), rgba(122,92,255,.15), rgba(50,214,197,.45)) border-box;
+  animation:hyEmptySpin 8s linear infinite;
+  pointer-events:none;
+}
+.hy-empty-orb i{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:50%;
+  color:#fff;
+  background:linear-gradient(150deg,#5ab8ff,#007aff 52%,#6a5cff);
+  box-shadow:0 12px 22px -10px #007affcc;
+  margin:0;
+}
+.hy-empty-kicker{
+  display:inline-flex;align-items:center;gap:7px;
+  margin:0 auto 12px;padding:6px 12px;border-radius:99px;
+  font:700 11px/1 var(--font-sans);letter-spacing:.4px;text-transform:uppercase;
+  color:#0066e6;background:rgba(0,122,255,.10);
+  border:1px solid rgba(0,122,255,.14);
+  box-shadow:inset 0 1px 0 #fff8;
+}
+.hy-empty-kicker span{
+  width:7px;height:7px;border-radius:50%;background:#007aff;
+  box-shadow:0 0 0 4px rgba(0,122,255,.18);
+  animation:hyEmptyPulse 1.8s ease-in-out infinite;
+}
+.hy-empty b{display:block;font-size:20px;font-weight:800;letter-spacing:-.4px;color:#0b0b10}
+.hy-empty p{margin:8px auto 0;max-width:260px;font-size:13.5px;line-height:1.45;color:#3f465a}
+.hy-empty-capsules{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;
+}
+.hy-empty-capsules em{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:99px;font:600 12px/1 var(--font-sans);font-style:normal;
+  color:#2f3547;background:rgba(255,255,255,.78);
+  border:1px solid rgba(30,40,80,.08);
+  box-shadow:inset 0 1px 1px #fff, 0 8px 18px -14px rgba(40,64,128,.35);
+}
+.hy-empty-capsules em svg{flex:none;opacity:.9}
+.hy-empty-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:18px;min-height:44px;padding:0 18px;border:0;border-radius:99px;
+  font:700 13.5px/1 var(--font-sans);color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#5ab8ff,#007aff 55%,#6a5cff);
+  box-shadow:0 14px 28px -12px rgba(0,122,255,.55), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s var(--ease-elastic), box-shadow .2s ease;
+}
+.hy-empty-cta:active{transform:scale(.96)}
+@keyframes hyEmptyFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+@keyframes hyEmptySpin{to{transform:rotate(360deg)}}
+@keyframes hyEmptyPulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.25);opacity:.7}
+}
+@media (prefers-reduced-motion:reduce){
+  .hy-empty::before,.hy-empty-orb,.hy-empty-orb::after,.hy-empty-kicker span{animation:none!important}
+}
 /* detail sesi */
 #view-history-detail .hd-topbar .micro-label{padding:7px 13px;border-radius:99px;background:#ffffffb3}
 #view-history-detail .hd-banner{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:22px 14px 14px;border-radius:34px}
@@ -4410,7 +4502,14 @@ html body nav.nav-dock{background:#fdfdff!important}
 
     const all = tally(state.history.reduce((acc, h) => acc.concat(h.items), []));
     const count = state.history.length;
-    document.getElementById('hySub').textContent = count ? count + ' sesi tersimpan di HP ini' : 'Belum ada sesi';
+    const hySub = document.getElementById('hySub');
+    if (count) {
+      hySub.textContent = count + ' sesi tersimpan di HP ini';
+      hySub.classList.remove('hy-sub-pill');
+    } else {
+      hySub.innerHTML = '<span class="hy-sub-dot"></span>Belum ada sesi';
+      hySub.classList.add('hy-sub-pill');
+    }
     document.getElementById('clearHistoryBtn').hidden = !count;
     const sum = document.getElementById('hySum');
     sum.hidden = !count;
@@ -4426,9 +4525,29 @@ html body nav.nav-dock{background:#fdfdff!important}
       session.items.some(it => String(it.number || '').toLowerCase().includes(q) || String(it.status || '').toLowerCase().includes(q)));
 
     if (!sessions.length) {
-      el.historyList.innerHTML = '<div class="hy-empty"><i><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><b>' +
-        (count ? 'Tidak ditemukan' : 'Belum ada riwayat') + '</b><p>' +
-        (count ? 'Coba kata kunci lain.' : 'Hasil pengecekan kamu akan tersimpan di sini.') + '</p></div>';
+      const isSearch = !!count;
+      el.historyList.innerHTML =
+        '<div class="hy-empty">' +
+          '<div class="hy-empty-orb"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l2.8 1.8"/></svg></i></div>' +
+          '<div class="hy-empty-kicker"><span></span>' + (isSearch ? 'Pencarian' : 'Vault lokal') + '</div>' +
+          '<b>' + (isSearch ? 'Tidak ditemukan' : 'Belum ada sesi') + '</b>' +
+          '<p>' + (isSearch
+            ? 'Tidak ada sesi atau nomor yang cocok. Coba kata kunci lain.'
+            : 'Setiap batch yang kamu cek akan tersimpan aman di HP ini, siap dibuka lagi kapan saja.') + '</p>' +
+          (isSearch
+            ? '<div class="hy-empty-capsules"><em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Ubah kata kunci</em></div>'
+            : '<div class="hy-empty-capsules">' +
+                '<em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.2-2.8 7.4-7 8.8C7.8 18.4 5 15.2 5 11V6l7-3z"/></svg>Tersimpan lokal</em>' +
+                '<em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/></svg>Bisa dienkripsi</em>' +
+                '<em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 7V5.8A1 1 0 018 4.8h8a1 1 0 011 1V7M9 11v5M15 11v5"/></svg>Siap diekspor</em>' +
+              '</div>' +
+              '<button type="button" class="hy-empty-cta" id="hyEmptyGoScan">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/><path d="M9 11h4M11 9v4"/></svg>' +
+                'Mulai cek nomor' +
+              '</button>') +
+        '</div>';
+      const go = document.getElementById('hyEmptyGoScan');
+      if (go) go.addEventListener('click', () => switchTab('scan', 0));
       return;
     }
 
