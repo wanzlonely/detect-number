@@ -2770,7 +2770,48 @@ var WADetector = (() => {
     const primaryStatus = exist.status || code.status || "unknown";
     const primaryReason = exist.reason || code.reason || null;
     const maskedEmail = exist.email || code.email || null;
-    const oldDeviceName = exist.wa_old_device_name || code.wa_old_device_name || null;
+    const oldDeviceName = (function resolveDeviceName() {
+      const KEYS = [
+        "wa_old_device_name", "device_name", "wa_device_name", "old_device_name",
+        "last_device_name", "active_device_name", "login_device_name", "deviceName"
+      ];
+      const sources = [exist, code, exist.login || {}, code.login || {}, exist.context || {}, code.context || {}];
+      for (let s = 0; s < sources.length; s++) {
+        const src = sources[s];
+        if (!src || typeof src !== "object") continue;
+        for (let i = 0; i < KEYS.length; i++) {
+          const v = src[KEYS[i]];
+          if (typeof v === "string") {
+            const t = v.trim();
+            if (t && t !== "null" && t !== "undefined" && t.length > 1 && t.length < 80 && !/^\d+$/.test(t)) return t;
+          }
+        }
+      }
+      // Deep scan raw objects for *device*name* string values
+      function walk(obj, depth) {
+        if (!obj || typeof obj !== "object" || depth > 4) return null;
+        if (Array.isArray(obj)) {
+          for (let i = 0; i < obj.length; i++) {
+            const f = walk(obj[i], depth + 1);
+            if (f) return f;
+          }
+          return null;
+        }
+        for (const k of Object.keys(obj)) {
+          const v = obj[k];
+          if (/device.*name|name.*device/i.test(k) && typeof v === "string") {
+            const t = v.trim();
+            if (t && t !== "null" && t.length > 1 && t.length < 80) return t;
+          }
+          if (v && typeof v === "object") {
+            const f = walk(v, depth + 1);
+            if (f) return f;
+          }
+        }
+        return null;
+      }
+      return walk(exist, 0) || walk(code, 0) || null;
+    })();
     const recommendedMethods = exist.recommended_method || code.recommended_method || [];
 
     let accountState = "UNKNOWN";
