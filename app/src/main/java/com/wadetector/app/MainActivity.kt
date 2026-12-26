@@ -2104,13 +2104,62 @@ class MainActivity : AppCompatActivity() {
      * Probe kanal OTP lewat jalur dual-probe yang sama dengan batch checker (sudah terbukti stabil),
      * lalu lengkapi cooldown per-metode dari diagnostics.
      */
+
+    /** Parse sms_wait / voice_wait / dll langsung dari body /v2/exist. */
+    private fun buildMethodsFromExistRaw(existRaw: String): JSONArray {
+        val now = System.currentTimeMillis()
+        val raw = try {
+            JSONObject(existRaw)
+        } catch (_: Exception) {
+            return defaultMethodsArray()
+        }
+        fun waitSec(vararg keys: String): Int {
+            var max = 0
+            for (k in keys) {
+                val v = raw.optInt(k, 0)
+                if (v > max) max = v
+            }
+            return max
+        }
+        val catalog = listOf(
+            Triple("other_device", "Perangkat Lain", waitSec("wa_old_wait", "retry_after")),
+            Triple("email", "Email", waitSec("email_wait", "email_otp_wait")),
+            Triple("sms", "SMS", waitSec("sms_wait", "send_sms_wait", "retry_after")),
+            Triple("voice", "Panggilan Suara", waitSec("voice_wait")),
+            Triple("missed_call", "Panggilan Tak Terjawab", waitSec("flash_wait", "missed_call_wait"))
+        )
+        val reason = raw.optString("reason", "")
+        val status = raw.optString("status", "")
+        val hardBlocked = status == "banned" || reason == "blocked"
+        if (hardBlocked) return JSONArray()
+
+        val arr = JSONArray()
+        for ((id, name, sec) in catalog) {
+            val statusStr = if (sec > 0) "cooldown" else "available"
+            arr.put(
+                JSONObject()
+                    .put("id", id)
+                    .put("name", name)
+                    .put("status", statusStr)
+                    .put("attempts", 0)
+                    .put("cooldownStartAt", if (sec > 0) now else 0)
+                    .put("cooldownEnd", if (sec > 0) now + sec * 1000L else 0)
+            )
+        }
+        return arr
+    }
+
+    /**
+     * Hanya probe /v2/exist — JANGAN panggil /v2/code di sini.
+     * Probe code dengan method=wa_old akan MENYALAKAN OTP dan membuat kanal limit
+     * sebelum user sempat memilih.
+     */
     private suspend fun checkMethodsInternal(number: String): String {
         if (!engineReady) {
             Log.w("MetaDetectOTP", "checkMethods: engine not ready")
             return defaultMethodsArray().toString()
         }
         return try {
-            // 1) Dual payload (exist + code) — jalur yang sama dengan cek nomor
             val dualStr = buildPayloadViaBridge(number)
             val dual = JSONObject(dualStr)
             if (!dual.optBoolean("success", false)) {
@@ -2127,29 +2176,18 @@ class MainActivity : AppCompatActivity() {
             val existRaw = withContext(Dispatchers.IO) {
                 postWA(existObj.getString("url"), existObj.getString("body"), userAgent, acceptLang)
             }
-            val codeRaw = if (shouldProbeCodeEndpoint(existRaw)) {
-                delay(Random.nextLong(120, 280))
-                val codeObj = dual.getJSONObject("code")
-                withContext(Dispatchers.IO) {
-                    postWA(codeObj.getString("url"), codeObj.getString("body"), userAgent, acceptLang)
-                }
-            } else {
-                existRaw
-            }
 
-            val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), existRaw, codeRaw)
+            val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), existRaw, "{}")
             val diag = try {
                 JSONObject(diagStr)
             } catch (e: Exception) {
                 Log.w("MetaDetectOTP", "diag parse json fail", e)
-                return defaultMethodsArray().toString()
+                return buildMethodsFromExistRaw(existRaw).toString()
             }
-            if (diag.has("error") && !diag.has("flags") && !diag.has("cooldowns")) {
-                Log.w("MetaDetectOTP", "diag error: ${diag.optString("error")}")
-                return defaultMethodsArray().toString()
-            }
+
             val methods = buildMethodsArrayFromDiag(diag)
-            if (methods.length() == 0) defaultMethodsArray().toString() else methods.toString()
+            if (methods.length() > 0) methods.toString()
+            else buildMethodsFromExistRaw(existRaw).toString()
         } catch (e: Exception) {
             Log.e("MetaDetectOTP", "checkMethodsInternal failed", e)
             defaultMethodsArray().toString()
@@ -2222,17 +2260,23 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            Log.i("MetaDetectOTP", "requestOtp method=$waMethod status=$status reason=$reason cd=$cd raw=${codeRaw.take(280)}")
+
             when {
-                status.equals("sent", true) || status.equals("ok", true) -> JSONObject()
+                status.equals("sent", true) || status.equals("ok", true) ||
+                    status.equals("success", true) ||
+                    (status.isBlank() && reason.isBlank() && codeJson.optBoolean("success", false)) -> JSONObject()
                     .put("success", true)
                     .put("status", "ok")
                     .put("cooldownSec", if (cd > 0) cd else 60)
                     .put("otherCooldowns", other)
                     .put("message", "OTP dikirim via $waMethod")
                     .toString()
-                reason.contains("too_recent") || reason.contains("too_many") -> JSONObject()
+                reason.contains("too_recent") || reason.contains("too_many") ||
+                    reason.contains("no_routes") || reason.contains("blocked") ||
+                    status.equals("fail", true) && cd >= 30 -> JSONObject()
                     .put("success", false)
-                    .put("status", "limit")
+                    .put("status", if (cd >= 30 || reason.contains("too_")) "limit" else "fail")
                     .put("cooldownSec", if (cd > 0) cd else 45)
                     .put("otherCooldowns", other)
                     .put("message", reason.ifBlank { "Limit / terlalu sering" })
@@ -2243,6 +2287,8 @@ class MainActivity : AppCompatActivity() {
                     .put("cooldownSec", if (cd > 0) cd else 12)
                     .put("otherCooldowns", other)
                     .put("message", reason.ifBlank { status.ifBlank { "Gagal meminta OTP" } })
+                    .put("rawStatus", status)
+                    .put("rawReason", reason)
                     .toString()
             }
         } catch (e: Exception) {
