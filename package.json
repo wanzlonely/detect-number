@@ -1,0 +1,13 @@
+{
+  "name": "metadetect-auth-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MetaDetect account auth serverless API (Vercel + Upstash Redis)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node --check api/auth/_lib.js && node --check api/auth/nonce.js && node --check api/auth/google.js && node --check api/auth/setup.js && node --check api/auth/login.js && node --check api/auth/me.js && node --check api/auth/logout.js && node --check api/owner/accounts.js && node --check api/health.js",
+    "test:endpoints": "bash scripts/test-auth-endpoints.sh"
+  }
+}
