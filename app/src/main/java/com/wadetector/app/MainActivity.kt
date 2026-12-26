@@ -1985,6 +1985,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun checkMethods(number: String): String {
+            // OTP channel probe belum di-wire ke engine WA (hanya dual-probe exist/code).
+            return JSONArray().toString()
+        }
+
+        @JavascriptInterface
+        fun requestOtp(number: String, methodId: String, attempts: Int): String {
+            return JSONObject()
+                .put("success", false)
+                .put("status", "fail")
+                .put("cooldownSec", 10)
+                .put("message", "Engine OTP native belum diaktifkan. Deteksi nomor (exist/code) sudah real; permintaan OTP menunggu modul engine berikutnya.")
+                .toString()
+        }
+
+        @JavascriptInterface
         fun cancelAccountSetup() {
             runOnUiThread {
                 pendingSetupToken = null
