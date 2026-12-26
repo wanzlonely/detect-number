@@ -84,6 +84,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.CancellationException
 import okhttp3.ConnectionSpec
@@ -1889,6 +1890,259 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "$label disalin", Toast.LENGTH_SHORT).show()
     }
 
+
+    private fun mapUiMethodToWa(methodId: String): String = when (methodId.lowercase()) {
+        "sms" -> "sms"
+        "voice" -> "voice"
+        "missed_call", "flash" -> "flash"
+        "other_device", "wa_old" -> "wa_old"
+        "email" -> "email"
+        else -> methodId.ifBlank { "sms" }
+    }
+
+    private fun cooldownSecFromDiag(diag: JSONObject, waMethod: String): Int {
+        val cds = diag.optJSONObject("cooldowns") ?: return 0
+        val key = when (waMethod) {
+            "sms" -> "sms"
+            "voice" -> "voice"
+            "flash" -> "flash"
+            "wa_old" -> "wa_old_device"
+            "email" -> "email_otp"
+            else -> waMethod
+        }
+        val node = cds.optJSONObject(key) ?: cds.optJSONObject("retry_after")
+        if (node != null) {
+            val sec = node.optInt("seconds", 0)
+            if (sec > 0) return sec
+        }
+        return diag.optInt("cooldownSeconds", 0).coerceAtLeast(0)
+    }
+
+    private fun buildMethodsArrayFromDiag(diag: JSONObject): JSONArray {
+        val now = System.currentTimeMillis()
+        val catalog = listOf(
+            Triple("sms", "SMS", "sms"),
+            Triple("voice", "Panggilan suara", "voice"),
+            Triple("missed_call", "Missed call / flash", "flash"),
+            Triple("other_device", "Perangkat lain", "wa_old"),
+            Triple("email", "Email", "email")
+        )
+        val flags = diag.optJSONObject("flags") ?: JSONObject()
+        val blocked = flags.optBoolean("banned", false) ||
+            flags.optBoolean("security_block", false) ||
+            flags.optBoolean("unofficial_app_block", false) ||
+            flags.optBoolean("clone_custom_block_screen", false)
+        val arr = JSONArray()
+        if (blocked) return arr
+        for ((uiId, name, waId) in catalog) {
+            val sec = cooldownSecFromDiag(diag, waId)
+            val status = if (sec > 0) "cooldown" else "available"
+            val obj = JSONObject()
+                .put("id", uiId)
+                .put("name", name)
+                .put("status", status)
+                .put("attempts", 0)
+                .put("cooldownStartAt", if (sec > 0) now else 0)
+                .put("cooldownEnd", if (sec > 0) now + sec * 1000L else 0)
+            arr.put(obj)
+        }
+        // Jika engine bilang otp belum ready dan semua available tanpa sinyal, tetap tampilkan kanal standar
+        if (arr.length() == 0 && flags.optBoolean("otp_ready", true)) {
+            for ((uiId, name, _) in catalog) {
+                arr.put(
+                    JSONObject()
+                        .put("id", uiId)
+                        .put("name", name)
+                        .put("status", "available")
+                        .put("attempts", 0)
+                        .put("cooldownStartAt", 0)
+                        .put("cooldownEnd", 0)
+                )
+            }
+        }
+        return arr
+    }
+
+    private suspend fun buildMethodPayloadViaBridge(phone: String, method: String): String {
+        val id = java.util.UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<String>()
+        pendingBuilds[id] = deferred
+        withContext(Dispatchers.Main) {
+            val js = """
+                (function() {
+                    try {
+                        if (typeof window.runMethodBuild !== 'function') {
+                            AndroidBridge.onError(${JSONObject.quote(id)}, 'Wrapper runMethodBuild tidak ditemukan');
+                            return;
+                        }
+                        window.runMethodBuild(
+                            ${JSONObject.quote(id)},
+                            ${JSONObject.quote(phone)},
+                            ${JSONObject.quote(method)},
+                            '{}'
+                        );
+                    } catch (error) {
+                        AndroidBridge.onError(${JSONObject.quote(id)}, String(error && error.message ? error.message : error));
+                    }
+                })();
+            """.trimIndent()
+            webView.evaluateJavascript(js, null)
+        }
+        return try {
+            withTimeout(10000) { deferred.await() }
+        } finally {
+            pendingBuilds.remove(id)
+        }
+    }
+
+    private suspend fun parseDiagnosticsViaBridge(phoneInfoJson: String, existRaw: String, codeRaw: String): String {
+        val id = java.util.UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<String>()
+        pendingParses[id] = deferred
+        withContext(Dispatchers.Main) {
+            val js = """
+                (function() {
+                    try {
+                        if (typeof window.runDiagnosticsParse !== 'function') {
+                            AndroidBridge.onError(${JSONObject.quote(id)}, 'Wrapper runDiagnosticsParse tidak ditemukan');
+                            return;
+                        }
+                        window.runDiagnosticsParse(
+                            ${JSONObject.quote(id)},
+                            $phoneInfoJson,
+                            ${JSONObject.quote(existRaw)},
+                            ${JSONObject.quote(codeRaw)}
+                        );
+                    } catch (error) {
+                        AndroidBridge.onError(${JSONObject.quote(id)}, String(error && error.message ? error.message : error));
+                    }
+                })();
+            """.trimIndent()
+            webView.evaluateJavascript(js, null)
+        }
+        return try {
+            withTimeout(8000) { deferred.await() }
+        } finally {
+            pendingParses.remove(id)
+        }
+    }
+
+    private suspend fun checkMethodsInternal(number: String): String {
+        if (!engineReady) return JSONArray().toString()
+        val payloadStr = buildMethodPayloadViaBridge(number, "sms")
+        val payload = JSONObject(payloadStr)
+        if (!payload.optBoolean("success", false)) return JSONArray().toString()
+
+        val userAgent = payload.getString("userAgent")
+        val phoneInfo = payload.getJSONObject("phoneInfo")
+        val lg = phoneInfo.optString("lg", "id")
+        val iso = phoneInfo.optString("iso", "ID")
+        val acceptLang = "$lg-$iso,$lg;q=0.9,en;q=0.8"
+        val codeRaw = withContext(Dispatchers.IO) {
+            postWA(payload.getString("url"), payload.getString("body"), userAgent, acceptLang)
+        }
+        // dual-ish: also try exist via dual build for richer diagnostics when possible
+        var existRaw = codeRaw
+        try {
+            val dualStr = buildPayloadViaBridge(number)
+            val dual = JSONObject(dualStr)
+            if (dual.optBoolean("success", false)) {
+                val existObj = dual.getJSONObject("exist")
+                existRaw = withContext(Dispatchers.IO) {
+                    postWA(existObj.getString("url"), existObj.getString("body"), dual.getString("userAgent"), acceptLang)
+                }
+            }
+        } catch (_: Exception) { }
+
+        val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), existRaw, codeRaw)
+        val diag = JSONObject(diagStr)
+        if (diag.optBoolean("success", true) == false && diag.has("error")) {
+            return JSONArray().toString()
+        }
+        return buildMethodsArrayFromDiag(diag).toString()
+    }
+
+    private suspend fun requestOtpInternal(number: String, methodId: String, attempts: Int): String {
+        if (!engineReady) {
+            return JSONObject()
+                .put("success", false)
+                .put("status", "fail")
+                .put("cooldownSec", 10)
+                .put("message", "Engine belum siap")
+                .toString()
+        }
+        val waMethod = mapUiMethodToWa(methodId)
+        val payloadStr = buildMethodPayloadViaBridge(number, waMethod)
+        val payload = JSONObject(payloadStr)
+        if (!payload.optBoolean("success", false)) {
+            return JSONObject()
+                .put("success", false)
+                .put("status", "fail")
+                .put("cooldownSec", 8)
+                .put("message", payload.optString("error", "Gagal membangun payload OTP"))
+                .toString()
+        }
+        val userAgent = payload.getString("userAgent")
+        val phoneInfo = payload.getJSONObject("phoneInfo")
+        val lg = phoneInfo.optString("lg", "id")
+        val iso = phoneInfo.optString("iso", "ID")
+        val acceptLang = "$lg-$iso,$lg;q=0.9,en;q=0.8"
+        val codeRaw = withContext(Dispatchers.IO) {
+            postWA(payload.getString("url"), payload.getString("body"), userAgent, acceptLang)
+        }
+
+        var codeJson = JSONObject()
+        try {
+            codeJson = JSONObject(codeRaw)
+        } catch (_: Exception) {
+            return JSONObject()
+                .put("success", false)
+                .put("status", "fail")
+                .put("cooldownSec", 15)
+                .put("message", "Respons WhatsApp tidak valid")
+                .toString()
+        }
+
+        val status = codeJson.optString("status", "")
+        val reason = codeJson.optString("reason", "")
+        val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), codeRaw, codeRaw)
+        val diag = try { JSONObject(diagStr) } catch (_: Exception) { JSONObject() }
+        val cd = cooldownSecFromDiag(diag, waMethod).let { if (it > 0) it else codeJson.optInt("retry_after", 0).coerceAtLeast(codeJson.optInt("sms_wait", 0)) }
+
+        val other = JSONObject()
+        val cds = diag.optJSONObject("cooldowns")
+        if (cds != null) {
+            listOf("sms" to "sms", "voice" to "voice", "flash" to "missed_call", "wa_old_device" to "other_device", "email_otp" to "email").forEach { (k, ui) ->
+                val sec = cds.optJSONObject(k)?.optInt("seconds", 0) ?: 0
+                if (sec > 0) other.put(ui, sec)
+            }
+        }
+
+        return when {
+            status == "sent" || status == "ok" -> JSONObject()
+                .put("success", true)
+                .put("status", "ok")
+                .put("cooldownSec", if (cd > 0) cd else 60)
+                .put("otherCooldowns", other)
+                .put("message", "OTP dikirim via $waMethod")
+                .toString()
+            reason.contains("too_recent") || reason.contains("too_many") || status == "fail" && cd > 30 -> JSONObject()
+                .put("success", false)
+                .put("status", "limit")
+                .put("cooldownSec", if (cd > 0) cd else 45)
+                .put("otherCooldowns", other)
+                .put("message", reason.ifBlank { "Limit / terlalu sering" })
+                .toString()
+            else -> JSONObject()
+                .put("success", false)
+                .put("status", "fail")
+                .put("cooldownSec", if (cd > 0) cd else 12)
+                .put("otherCooldowns", other)
+                .put("message", reason.ifBlank { status.ifBlank { "Gagal meminta OTP" } })
+                .toString()
+        }
+    }
+
     // ── JS Bridges ───────────────────────────────────────────
     inner class UiBridge {
         @JavascriptInterface
@@ -1986,18 +2240,33 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun checkMethods(number: String): String {
-            // OTP channel probe belum di-wire ke engine WA (hanya dual-probe exist/code).
-            return JSONArray().toString()
+            return try {
+                kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeout(20000L) {
+                        this@MainActivity.checkMethodsInternal(number)
+                    }
+                }
+            } catch (e: Exception) {
+                JSONArray().toString()
+            }
         }
 
         @JavascriptInterface
         fun requestOtp(number: String, methodId: String, attempts: Int): String {
-            return JSONObject()
-                .put("success", false)
-                .put("status", "fail")
-                .put("cooldownSec", 10)
-                .put("message", "Engine OTP native belum diaktifkan. Deteksi nomor (exist/code) sudah real; permintaan OTP menunggu modul engine berikutnya.")
-                .toString()
+            return try {
+                kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeout(25000L) {
+                        this@MainActivity.requestOtpInternal(number, methodId, attempts)
+                    }
+                }
+            } catch (e: Exception) {
+                JSONObject()
+                    .put("success", false)
+                    .put("status", "fail")
+                    .put("cooldownSec", 12)
+                    .put("message", e.message ?: "Gagal meminta OTP")
+                    .toString()
+            }
         }
 
         @JavascriptInterface
