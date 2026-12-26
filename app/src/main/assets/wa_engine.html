@@ -19,6 +19,22 @@ window.setEngineConfig = function(configStr) {
   }
 };
 
+function _resolvePromise(p, id, okFn) {
+  if (p && typeof p.then === "function") {
+    p.then(function(res) {
+      if (window.AndroidBridge) okFn(id, JSON.stringify(res));
+    }).catch(function(err) {
+      if (window.AndroidBridge) AndroidBridge.onError(id, "" + (err && err.message ? err.message : err));
+    });
+  } else {
+    try {
+      if (window.AndroidBridge) okFn(id, JSON.stringify(p));
+    } catch (e) {
+      if (window.AndroidBridge) AndroidBridge.onError(id, "" + e.message);
+    }
+  }
+}
+
 window.runDualBuild = function(id, phone, optionsStr) {
   if (!window.WADetector || !window.WADetector.buildDualPayloads) {
     if (window.AndroidBridge) AndroidBridge.onError(id, "Engine dual-probe belum siap");
@@ -29,27 +45,17 @@ window.runDualBuild = function(id, phone, optionsStr) {
     try { opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {}); }
     catch (e) { opts = {}; }
   }
-  // Original engine: buildDualPayloads(phone) only
-  // v4 engine: buildDualPayloads(phone, opts)
   var p;
   try {
     p = window.WADetector.buildDualPayloads(phone, opts);
   } catch (e1) {
-    p = window.WADetector.buildDualPayloads(phone);
-  }
-  if (p && typeof p.then === "function") {
-    p.then(function(res) {
-      if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(res));
-    }).catch(function(err) {
-      if (window.AndroidBridge) AndroidBridge.onError(id, "" + (err && err.message ? err.message : err));
-    });
-  } else {
-    try {
-      if (window.AndroidBridge) AndroidBridge.onDualPayloadReady(id, JSON.stringify(p));
-    } catch (e) {
-      if (window.AndroidBridge) AndroidBridge.onError(id, "" + e.message);
+    try { p = window.WADetector.buildDualPayloads(phone); }
+    catch (e2) {
+      if (window.AndroidBridge) AndroidBridge.onError(id, String(e2 && e2.message ? e2.message : e2));
+      return;
     }
   }
+  _resolvePromise(p, id, function(i, s) { AndroidBridge.onDualPayloadReady(i, s); });
 };
 
 window.runDualParse = function(id, phoneInfoStr, existResponseStr, codeResponseStr) {
@@ -59,6 +65,41 @@ window.runDualParse = function(id, phoneInfoStr, existResponseStr, codeResponseS
     if (window.AndroidBridge) AndroidBridge.onResultReady(id, JSON.stringify(parsed));
   } catch (e) {
     if (window.AndroidBridge) AndroidBridge.onError(id, "Parse error: " + e.message);
+  }
+};
+
+/** Build encrypted /v2/code payload for a specific OTP method (sms|voice|flash|wa_old|email). */
+window.runMethodBuild = function(id, phone, method, optionsStr) {
+  if (!window.WADetector || !window.WADetector.buildMethodPayload) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, "Engine buildMethodPayload belum siap");
+    return;
+  }
+  var opts = {};
+  if (optionsStr) {
+    try { opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {}); }
+    catch (e) { opts = {}; }
+  }
+  var p;
+  try {
+    p = window.WADetector.buildMethodPayload(phone, method || "sms", opts);
+  } catch (e) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, String(e && e.message ? e.message : e));
+    return;
+  }
+  _resolvePromise(p, id, function(i, s) { AndroidBridge.onDualPayloadReady(i, s); });
+};
+
+/** Parse exist+code raw JSON into full diagnostics (cooldowns per method). */
+window.runDiagnosticsParse = function(id, phoneInfoStr, existResponseStr, codeResponseStr) {
+  try {
+    var phoneInfo = typeof phoneInfoStr === "string" ? JSON.parse(phoneInfoStr) : phoneInfoStr;
+    var existRaw = null, codeRaw = null;
+    try { existRaw = existResponseStr ? JSON.parse(existResponseStr) : null; } catch (e1) { existRaw = { status: "error", raw: String(existResponseStr || "").slice(0, 120) }; }
+    try { codeRaw = codeResponseStr ? JSON.parse(codeResponseStr) : null; } catch (e2) { codeRaw = { status: "error", raw: String(codeResponseStr || "").slice(0, 120) }; }
+    var diag = window.WADetector.parseWhatsAppDiagnostics(existRaw, codeRaw, phoneInfo, { mode: "both", via: "ANDROID_LOCAL" });
+    if (window.AndroidBridge) AndroidBridge.onResultReady(id, JSON.stringify(diag));
+  } catch (e) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, "Diagnostics parse error: " + e.message);
   }
 };
 </script>
