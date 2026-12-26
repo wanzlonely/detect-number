@@ -2465,7 +2465,26 @@ h3.cap span{background:linear-gradient(100deg,#0b0b10 40%,var(--c1) 48%,var(--c2
 #profileGuest>*{position:relative;z-index:1}
 .au-badge{width:84px;height:84px;margin:0 auto 18px;display:grid;place-items:center;border-radius:26px;color:#fff;background:linear-gradient(150deg,#4aa8ff,#007aff 45%,#5e4ae8);box-shadow:inset 0 1px 1px #ffffffb3,inset 0 -8px 16px #00000026,0 18px 28px -12px #007aff99;animation:auFloat 5s ease-in-out infinite}
 #profileGuest .au-title{margin:0 0 8px;font-size:23px;font-weight:700;letter-spacing:-.5px;color:#0b0b10}
+
 #profileGuest .au-sub{margin:0 0 24px;font-size:14px;line-height:1.5;color:#343a4d}
+.au-divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:#5a6175;font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.au-divider::before,.au-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#1e285033 20%,#1e285033 80%,transparent)}
+.au-divider span{flex:none;white-space:nowrap}
+#profileGuest .au-login-form{text-align:left;margin:0 2px 4px}
+#profileGuest .au-label{display:block;font-size:11px;font-weight:600;color:#434a5e;margin:10px 0 6px}
+#profileGuest .au-field input{width:100%;box-sizing:border-box;min-height:52px;padding:14px 48px 14px 46px;border-radius:16px;border:1px solid #1e28501a;background:#ffffffcc;color:#111118;font:inherit;font-size:15px;outline:none;box-shadow:inset 0 1px 2px #1e28500d;transition:box-shadow .2s,border-color .2s}
+#profileGuest .au-field input:focus{border-color:#007aff;background:#fff;box-shadow:0 0 0 4px #007aff24}
+#profileGuest .au-field input.is-invalid{border-color:#ff3b30!important;box-shadow:0 0 0 4px #ff3b3020}
+#profileSetup .au-field input.is-invalid{border-color:#ff3b30!important;box-shadow:0 0 0 4px #ff3b3020}
+.au-field-hint{min-height:16px;margin:4px 2px 0;font-size:11px;line-height:1.35;color:#5a6175}
+.au-field-hint.is-error{color:#c62828;font-weight:600}
+.au-field-hint.is-ok{color:#1b7f4a;font-weight:600}
+#profileGuest .au-password-btn{margin-top:14px;justify-content:center}
+#profileGuest .au-password-btn span{flex:1;text-align:center}
+#profileGuest .google-login-btn.is-loading,
+#btnCreateAccount.is-loading{opacity:.72;pointer-events:none}
+#profileGuest .au-login-form .au-field>svg{left:15px}
+
 #profileGuest .google-login-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 16px 7px 7px;border-radius:999px;border:1px solid #fff;background:linear-gradient(180deg,#fff,#f4f6fb);color:#111118;font-size:15.5px;font-weight:600;box-shadow:0 0 0 .5px #1e28501f,0 1px 2px #1e285014,0 14px 26px -14px #1e285066;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
 #profileGuest .google-login-btn:active{transform:scale(.97);box-shadow:0 0 0 .5px #1e28501f,0 6px 12px -10px #1e285066}
 #profileGuest .google-login-btn span{flex:1;text-align:center}
@@ -3313,7 +3332,7 @@ html body nav.nav-dock{background:#fdfdff!important}
       <div class="glass-card profile-guest-card" id="profileGuest">
         <div class="au-badge"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z" fill="currentColor" fill-opacity=".18"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></svg></div>
         <h3 class="au-title">Masuk ke MetaDetect</h3>
-        <p class="au-sub">Masuk atau daftar dengan akun Google.</p>
+        <p class="au-sub">Masuk dengan Google atau username/password akun yang sudah dibuat.</p>
         <button type="button" id="btnGoogleLogin" class="google-login-btn ripple-target">
           <i class="au-g"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/>
@@ -3324,22 +3343,50 @@ html body nav.nav-dock{background:#fdfdff!important}
           <span>Masuk dengan Google</span>
           <i class="au-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>
         </button>
-        <p class="au-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Akun baru akan diminta membuat username dan password.</p>
+
+        <div class="au-divider" role="separator"><span>atau masuk dengan akun</span></div>
+
+        <form id="passwordLoginForm" class="au-login-form" autocomplete="on" novalidate>
+          <label for="loginUsername" class="au-label">Username atau email</label>
+          <div class="au-field">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5 7.5-5s6.1 1.4 7.5 5"/></svg>
+            <input id="loginUsername" type="text" name="username" maxlength="120" autocapitalize="none" autocomplete="username" placeholder="username atau email" required>
+          </div>
+          <div id="loginUsernameHint" class="au-field-hint" aria-live="polite"></div>
+
+          <label for="loginPassword" class="au-label">Password</label>
+          <div class="au-field">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+            <input id="loginPassword" type="password" name="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="Password akun MetaDetect" required>
+            <button type="button" class="au-eye" aria-label="Tampilkan password" data-for="loginPassword"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div id="loginPasswordHint" class="au-field-hint" aria-live="polite"></div>
+
+          <button type="submit" id="btnPasswordLogin" class="google-login-btn au-password-btn ripple-target">
+            <span>Masuk dengan password</span>
+          </button>
+        </form>
+
+        <p class="au-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>Akun baru: masuk Google dulu, lalu buat username &amp; password.</p>
       </div>
 
       <div id="profileSetup" class="glass-card" style="display: none; border-radius: 20px; padding: 18px; margin-bottom: 14px">
         <div class="au-steps" aria-label="Langkah 2 dari 2"><i></i><i></i></div>
-        <h3 style="margin: 0 0 6px; font-size: 18px">Atur akun MetaDetect</h3>
-        <p style="color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 14px">Akun Google sudah diverifikasi. Buat username dan password untuk menyelesaikan pendaftaran.</p>
+        <h3 style="margin: 0 0 6px; font-size: 18px">Lengkapi verifikasi akun</h3>
+        <p style="color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 14px">Google sudah terverifikasi. Buat username dan password (minimal 10 karakter) untuk mengamankan akun MetaDetect.</p>
         <div id="setupGoogleEmail" style="font-size: 12px; color: var(--muted); margin-bottom: 12px"></div>
         <label for="setupDisplayName" style="display:block;font-size:11px;color:var(--muted);margin:10px 0 6px">Nama tampilan</label>
         <div class="au-field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5 7.5-5s6.1 1.4 7.5 5"/></svg><input id="setupDisplayName" type="text" maxlength="40" autocomplete="name" placeholder="Nama yang ditampilkan"></div>
+        <div id="setupDisplayNameHint" class="au-field-hint" aria-live="polite">1–40 karakter</div>
         <label for="setupUsername" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Username</label>
         <div class="au-field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 005 0V12a9 9 0 10-4 7.5"/></svg><input id="setupUsername" type="text" minlength="3" maxlength="20" autocapitalize="none" autocomplete="username" placeholder="contoh: ridwan_01"></div>
+        <div id="setupUsernameHint" class="au-field-hint" aria-live="polite">3–20 karakter: a-z, 0-9, _</div>
         <label for="setupPassword" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Password baru</label>
         <div class="au-field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-4 4l3 3"/></svg><input id="setupPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Minimal 10 karakter"><button type="button" class="au-eye" aria-label="Tampilkan password" data-for="setupPassword"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div id="setupPasswordHint" class="au-field-hint" aria-live="polite">Minimal 10 karakter</div>
         <label for="setupPasswordConfirm" style="display:block;font-size:11px;color:var(--muted);margin:12px 0 6px">Ulangi password</label>
         <div class="au-field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg><input id="setupPasswordConfirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Ketik ulang password"><button type="button" class="au-eye" aria-label="Tampilkan password" data-for="setupPasswordConfirm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div id="setupPasswordConfirmHint" class="au-field-hint" aria-live="polite">Harus sama dengan password</div>
         <button type="button" id="btnCreateAccount" class="google-login-btn ripple-target" style="width:100%;margin-top:16px">Buat akun MetaDetect</button>
         <button type="button" id="btnCancelSetup" class="action-pill ripple-target" style="width:100%;margin-top:9px">Batalkan pendaftaran</button>
       </div>
@@ -5051,6 +5098,119 @@ html body nav.nav-dock{background:#fdfdff!important}
     if (!ok && error) console.warn('onNativeHistorySaved', error);
   };
 
+  function setFieldHint(id, message, kind) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = message || '';
+    node.classList.toggle('is-error', kind === 'error');
+    node.classList.toggle('is-ok', kind === 'ok');
+  }
+
+  function clearFieldHints(ids) {
+    (ids || []).forEach(id => setFieldHint(id, '', ''));
+  }
+
+  function markInvalid(input, invalid) {
+    if (!input) return;
+    input.classList.toggle('is-invalid', !!invalid);
+  }
+
+  function passwordStrengthLabel(pw) {
+    if (!pw) return { text: 'Minimal 10 karakter', kind: '' };
+    if (pw.length < 10) return { text: 'Terlalu pendek (' + pw.length + '/10)', kind: 'error' };
+    let score = 0;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    if (score >= 3) return { text: 'Kekuatan password: kuat', kind: 'ok' };
+    if (score >= 2) return { text: 'Kekuatan password: sedang', kind: 'ok' };
+    return { text: 'Password diterima. Disarankan campur huruf, angka, simbol.', kind: '' };
+  }
+
+  function validateSetupForm() {
+    const nameInput = document.getElementById('setupDisplayName');
+    const userInput = document.getElementById('setupUsername');
+    const passInput = document.getElementById('setupPassword');
+    const confirmInput = document.getElementById('setupPasswordConfirm');
+    const name = (nameInput && nameInput.value || '').trim();
+    const username = (userInput && userInput.value || '').trim().toLowerCase();
+    const password = passInput ? passInput.value : '';
+    const confirm = confirmInput ? confirmInput.value : '';
+    let ok = true;
+
+    if (!name || name.length > 40) {
+      markInvalid(nameInput, true);
+      setFieldHint('setupDisplayNameHint', 'Nama tampilan wajib, maksimal 40 karakter.', 'error');
+      ok = false;
+    } else {
+      markInvalid(nameInput, false);
+      setFieldHint('setupDisplayNameHint', 'Siap dipakai', 'ok');
+    }
+
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+      markInvalid(userInput, true);
+      setFieldHint('setupUsernameHint', 'Username 3–20 karakter: huruf kecil, angka, underscore.', 'error');
+      ok = false;
+    } else {
+      markInvalid(userInput, false);
+      setFieldHint('setupUsernameHint', 'Format username valid', 'ok');
+    }
+
+    if (password.length < 10 || password.length > 128) {
+      markInvalid(passInput, true);
+      setFieldHint('setupPasswordHint', 'Password harus 10–128 karakter.', 'error');
+      ok = false;
+    } else {
+      markInvalid(passInput, false);
+      const strength = passwordStrengthLabel(password);
+      setFieldHint('setupPasswordHint', strength.text, strength.kind);
+    }
+
+    if (!confirm || confirm !== password) {
+      markInvalid(confirmInput, true);
+      setFieldHint('setupPasswordConfirmHint', 'Konfirmasi password belum sama.', 'error');
+      ok = false;
+    } else {
+      markInvalid(confirmInput, false);
+      setFieldHint('setupPasswordConfirmHint', 'Password cocok', 'ok');
+    }
+
+    return ok ? { name, username, password } : null;
+  }
+
+  function validatePasswordLoginForm() {
+    const userInput = document.getElementById('loginUsername');
+    const passInput = document.getElementById('loginPassword');
+    const login = (userInput && userInput.value || '').trim().toLowerCase();
+    const password = passInput ? passInput.value : '';
+    let ok = true;
+
+    if (!login) {
+      markInvalid(userInput, true);
+      setFieldHint('loginUsernameHint', 'Isi username atau email.', 'error');
+      ok = false;
+    } else {
+      markInvalid(userInput, false);
+      setFieldHint('loginUsernameHint', '', '');
+    }
+
+    if (!password) {
+      markInvalid(passInput, true);
+      setFieldHint('loginPasswordHint', 'Password wajib diisi.', 'error');
+      ok = false;
+    } else if (password.length > 128) {
+      markInvalid(passInput, true);
+      setFieldHint('loginPasswordHint', 'Password terlalu panjang.', 'error');
+      ok = false;
+    } else {
+      markInvalid(passInput, false);
+      setFieldHint('loginPasswordHint', '', '');
+    }
+
+    return ok ? { login, password } : null;
+  }
+
   let lfTimer = null;
   function loginFx(mode, sub) {
     const fx = document.getElementById('loginFx');
@@ -5092,7 +5252,7 @@ html body nav.nav-dock{background:#fdfdff!important}
       const d = typeof json === 'string' ? JSON.parse(json) : json;
       if (!d || !d.email || !d.accountId) throw new Error('Data akun server tidak lengkap');
       state.user = {
-        provider: 'google',
+        provider: d.username ? 'password' : 'google',
         name: d.displayName || 'Pengguna MetaDetect',
         email: d.email,
         photo: d.photo || '',
@@ -5102,10 +5262,14 @@ html body nav.nav-dock{background:#fdfdff!important}
         offline: !!offline
       };
       state.pendingSetup = null;
-      ['setupPassword', 'setupPasswordConfirm'].forEach(id => {
+      ['setupPassword', 'setupPasswordConfirm', 'setupUsername', 'loginUsername', 'loginPassword'].forEach(id => {
         const input = document.getElementById(id);
-        if (input) input.value = '';
+        if (input) {
+          input.value = '';
+          input.classList.remove('is-invalid');
+        }
       });
+      clearFieldHints(['loginUsernameHint', 'loginPasswordHint', 'setupUsernameHint', 'setupPasswordHint', 'setupPasswordConfirmHint', 'setupDisplayNameHint']);
       renderProfile();
       loginFx('success', 'Halo, ' + state.user.name);
       if (offline) showToast('Sesi tersimpan, tetapi server belum dapat diverifikasi.', 'info');
@@ -5161,13 +5325,31 @@ html body nav.nav-dock{background:#fdfdff!important}
 
   window.onGoogleSignInLoading = function (loading) {
     const btn = document.getElementById('btnGoogleLogin');
-    if (!btn) return;
-    btn.disabled = !!loading;
-    btn.classList.toggle('is-loading', !!loading);
-    if (loading) loginFx('loading');
+    const pwBtn = document.getElementById('btnPasswordLogin');
+    const createBtn = document.getElementById('btnCreateAccount');
+    const form = document.getElementById('passwordLoginForm');
+    if (btn) {
+      btn.disabled = !!loading;
+      btn.classList.toggle('is-loading', !!loading);
+      const label = btn.querySelector('span');
+      if (label) label.textContent = loading ? 'Menghubungkan…' : 'Masuk dengan Google';
+    }
+    if (pwBtn) {
+      pwBtn.disabled = !!loading;
+      pwBtn.classList.toggle('is-loading', !!loading);
+      const label = pwBtn.querySelector('span');
+      if (label) label.textContent = loading ? 'Memverifikasi…' : 'Masuk dengan password';
+    }
+    if (createBtn) {
+      createBtn.disabled = !!loading;
+      createBtn.classList.toggle('is-loading', !!loading);
+      createBtn.textContent = loading ? 'Membuat akun…' : 'Buat akun MetaDetect';
+    }
+    if (form) {
+      Array.from(form.querySelectorAll('input')).forEach(input => { input.disabled = !!loading; });
+    }
+    if (loading) loginFx('loading', 'Memverifikasi akun');
     else if (document.getElementById('loginFx').dataset.mode === 'loading') loginFx('');
-    const label = btn.querySelector('span');
-    if (label) label.textContent = loading ? 'Menghubungkan Google…' : 'Masuk dengan Google';
   };
 
   window.onGoogleSignInError = function (message) {
@@ -5943,32 +6125,77 @@ html body nav.nav-dock{background:#fdfdff!important}
     });
 
     document.getElementById('btnCreateAccount').addEventListener('click', () => {
-      const name = document.getElementById('setupDisplayName').value.trim();
-      const username = document.getElementById('setupUsername').value.trim().toLowerCase();
-      const password = document.getElementById('setupPassword').value;
-      const confirm = document.getElementById('setupPasswordConfirm').value;
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-        showToast('Username 3–20 karakter: huruf kecil, angka, underscore.', 'warn');
-        return;
-      }
-      if (password.length < 10 || password.length > 128) {
-        showToast('Password harus 10–128 karakter.', 'warn');
-        return;
-      }
-      if (password !== confirm) {
-        showToast('Konfirmasi password belum sama.', 'warn');
-        return;
-      }
-      if (!name || name.length > 40) {
-        showToast('Isi nama tampilan maksimal 40 karakter.', 'warn');
+      const data = validateSetupForm();
+      if (!data) {
+        showToast('Periksa kembali isian verifikasi akun.', 'warn');
         return;
       }
       if (window.AndroidBridge && typeof AndroidBridge.submitAccountSetup === 'function') {
-        AndroidBridge.submitAccountSetup(username, password, name);
+        AndroidBridge.submitAccountSetup(data.username, data.password, data.name);
       } else {
-        showToast('Layanan pendaftaran tidak tersedia.', 'warn');
+        showToast('Layanan pendaftaran hanya tersedia di aplikasi Android.', 'warn');
       }
     });
+
+    const passwordLoginForm = document.getElementById('passwordLoginForm');
+    if (passwordLoginForm) {
+      passwordLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = validatePasswordLoginForm();
+        if (!data) {
+          showToast('Isi username/email dan password dengan benar.', 'warn');
+          return;
+        }
+        if (window.AndroidBridge && typeof AndroidBridge.loginWithPassword === 'function') {
+          AndroidBridge.loginWithPassword(data.login, data.password);
+        } else {
+          showToast('Login password hanya tersedia di aplikasi Android.', 'warn');
+        }
+      });
+    }
+
+    // Live validation feedback on setup + login fields
+    const setupUsernameInput = document.getElementById('setupUsername');
+    if (setupUsernameInput) {
+      setupUsernameInput.addEventListener('input', () => {
+        const v = setupUsernameInput.value.trim().toLowerCase();
+        if (!v) {
+          markInvalid(setupUsernameInput, false);
+          setFieldHint('setupUsernameHint', '3–20 karakter: a-z, 0-9, _', '');
+          return;
+        }
+        if (!/^[a-z0-9_]{3,20}$/.test(v)) {
+          markInvalid(setupUsernameInput, true);
+          setFieldHint('setupUsernameHint', 'Format belum valid', 'error');
+        } else {
+          markInvalid(setupUsernameInput, false);
+          setFieldHint('setupUsernameHint', 'Format username valid', 'ok');
+        }
+      });
+    }
+    const setupPasswordInput = document.getElementById('setupPassword');
+    if (setupPasswordInput) {
+      setupPasswordInput.addEventListener('input', () => {
+        const strength = passwordStrengthLabel(setupPasswordInput.value);
+        markInvalid(setupPasswordInput, setupPasswordInput.value.length > 0 && setupPasswordInput.value.length < 10);
+        setFieldHint('setupPasswordHint', strength.text, strength.kind);
+        const confirmInput = document.getElementById('setupPasswordConfirm');
+        if (confirmInput && confirmInput.value) {
+          const match = confirmInput.value === setupPasswordInput.value;
+          markInvalid(confirmInput, !match);
+          setFieldHint('setupPasswordConfirmHint', match ? 'Password cocok' : 'Konfirmasi password belum sama.', match ? 'ok' : 'error');
+        }
+      });
+    }
+    const setupConfirmInput = document.getElementById('setupPasswordConfirm');
+    if (setupConfirmInput) {
+      setupConfirmInput.addEventListener('input', () => {
+        const pass = (document.getElementById('setupPassword') || {}).value || '';
+        const match = !!setupConfirmInput.value && setupConfirmInput.value === pass;
+        markInvalid(setupConfirmInput, !!setupConfirmInput.value && !match);
+        setFieldHint('setupPasswordConfirmHint', !setupConfirmInput.value ? 'Harus sama dengan password' : (match ? 'Password cocok' : 'Konfirmasi password belum sama.'), match ? 'ok' : (setupConfirmInput.value ? 'error' : ''));
+      });
+    }
 
     document.getElementById('btnCancelSetup').addEventListener('click', () => {
       if (window.AndroidBridge && typeof AndroidBridge.cancelAccountSetup === 'function') {
