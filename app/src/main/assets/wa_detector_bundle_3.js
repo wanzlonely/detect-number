@@ -21,6 +21,7 @@ var WADetector = (() => {
   var bridge_entry_exports = {};
   __export(bridge_entry_exports, {
     buildDualPayloads: () => buildDualPayloads,
+    buildMethodPayload: () => buildMethodPayload,
     parseDualResponse: () => parseDualResponse,
     configureDetector: () => configureDetector,
     getEngineInfo: () => getEngineInfo,
@@ -3147,9 +3148,64 @@ var WADetector = (() => {
       engineVersion: ENGINE_VERSION
     };
   }
+
+  async function buildMethodPayload(inputPhone, method, options) {
+    const opts = (options && typeof options === "object") ? options : {};
+    const cleaned = sanitizePhoneInput(inputPhone);
+    if (!cleaned) {
+      return { success: false, error: "Nomor kosong", error_code: "EMPTY_INPUT" };
+    }
+    const defaultCc = opts.defaultCountry || (__runtimeCfg && __runtimeCfg.defaultCountry) || "ID";
+    const parsed = parsePhoneNumber(cleaned, opts.cc || null, opts.in || null, defaultCc);
+    if (!parsed || !parsed.valid) {
+      return { success: false, error: (parsed && parsed.error) || "Format nomor tidak valid", error_code: "INVALID_FORMAT", input: cleaned };
+    }
+    const lenCheck = softLengthCheck(parsed.cc, parsed.in);
+    const accuracyFlags = [];
+    if (!lenCheck.ok) accuracyFlags.push(lenCheck.note);
+    if (parsed.cc === "62" && !String(parsed.in).startsWith("8")) accuracyFlags.push("id_not_mobile_prefix");
+
+    const platform = opts.platform || "smb_ios";
+    const version = opts.version || (__runtimeCfg && __runtimeCfg.version) || DEFAULT_WA_BUSINESS_VERSION;
+    const isBusiness = opts.business !== undefined ? !!opts.business : (__runtimeCfg ? __runtimeCfg.business : true);
+    const device = opts.device || (__runtimeCfg && __runtimeCfg.device) || "iPhone_15_Pro";
+    const iosVer = opts.iosVersion || (__runtimeCfg && __runtimeCfg.iosVersion) || "18.1";
+    const userAgent = buildUserAgent(version, platform, device, iosVer);
+
+    const session = createRegistrationSession(parsed.cc, parsed.in, {
+      platform,
+      lg: parsed.lg || "id",
+      lc: parsed.iso || "ID",
+      mcc: parsed.mcc || "510",
+      mnc: parsed.mnc || "010"
+    });
+    const waToken = computeWAMobileToken(version, parsed.in, isBusiness);
+    const extraPairs = [
+      ["method", String(method || "sms")],
+      ["hasinrc", "1"],
+      ["sim_mcc", parsed.mcc || "510"],
+      ["sim_mnc", String(parsed.mnc || "010").padStart(3, "0")],
+      ["jailbroken", "0"],
+      ["cellular_strength", "1"]
+    ];
+    const plaintext = serializeSessionQuery(session, waToken, extraPairs);
+    const enc = await encryptWAQuery(plaintext);
+    return {
+      success: true,
+      userAgent,
+      url: "https://v.whatsapp.net/v2/code",
+      method: "POST",
+      body: "ENC=" + enc,
+      method_param: String(method || "sms"),
+      phoneInfo: Object.assign({}, parsed, { accuracyFlags, lengthCheck: lenCheck }),
+      meta: { engineVersion: ENGINE_VERSION, version, device, iosVersion: iosVer, platform, business: isBusiness }
+    };
+  }
+
   if (typeof window !== "undefined") {
     window.WADetector = {
       buildDualPayloads,
+      buildMethodPayload,
       parseDualResponse,
       configureDetector,
       getEngineInfo,
