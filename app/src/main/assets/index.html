@@ -1664,7 +1664,7 @@
     transform: translate3d(-50%, 0, 0);
     width: min(444px, calc(100% - 28px));
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding: 7px 7px max(7px, env(safe-area-inset-bottom));
     border: 1px solid rgba(60,60,80,0.132);
     border-radius: 24px;
@@ -1678,7 +1678,7 @@
     top: 7px;
     bottom: max(7px, env(safe-area-inset-bottom));
     left: 7px;
-    width: calc((100% - 14px) / 3);
+    width: calc((100% - 14px) / 4);
     border-radius: 17px;
     background: linear-gradient(145deg, rgba(0,122,255,0.280), rgba(0,122,255,0.160));
     border: 1px solid rgba(60,60,80,0.160);
@@ -2994,6 +2994,383 @@ html body nav.nav-dock{background:#fdfdff!important}
 .mail-addr{font-size:13.5px}
 }
 </style>
+<style>
+  #view-verify.active { animation: none; }
+  .verify-frame-shell { position: fixed; inset: 0; z-index: 30; }
+  .verify-frame-shell iframe { display: block; width: 100%; height: 100%; border: 0; }
+  body:has(#view-verify.active) .nav-dock { z-index: 40; }
+  body.verify-modal .nav-dock { display: none; }
+</style>
+<style>
+.vh{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, sans-serif;color:rgb(6, 10, 18);line-height:21.75px;letter-spacing:-0.165px}.vh *{box-sizing:border-box}.vh{margin-top:-2px}.vh,.vh .masthead *{line-height:1.45!important}.vh .masthead h1{line-height:1.15!important}
+.vh{color-scheme: light; --bg: #e6eefb; --ink: #060a12; --ink-2: #1d263b; --muted: #4a5672; --blue: #007aff; --blue-deep: #004ec4; --indigo: #5856d6; --mint: #00a372; --mint-bright: #30d158; --amber: #f58200; --rose: #e61942; --font-sans: -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",sans-serif; --font-mono: ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace; --ios: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.22,1.34,.38,1); --glass-crystal: linear-gradient(155deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.56) 48%,rgba(255,255,255,.80) 100%); --glass-rim: inset 0 1.5px 0.5px rgba(255,255,255,1),
+    inset 0 -1px 1px rgba(255,255,255,.6),
+    inset 1px 0 1px rgba(255,255,255,.84),
+    inset -1px 0 1px rgba(255,255,255,.48),
+    0 0 0 1px rgba(255,255,255,.88),
+    0 20px 44px -20px rgba(12,28,66,.20),
+    0 4px 12px -4px rgba(12,28,66,.06);}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.vh .glass{position: relative; isolation: isolate; background: var(--glass-crystal); border-radius: 24px; box-shadow: var(--glass-rim); backdrop-filter: blur(32px) saturate(215%);}
+.vh .glass::after{content: ""; position: absolute; inset: 0px; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(230px circle at var(--mx,18%) var(--my,0%),rgba(255,255,255,.84),transparent 70%),
+    linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,0) 46%);}
+
+
+.vh .masthead{position: relative; overflow: hidden; padding: 14px 16px 15px; margin-bottom: 15px; border-radius: 27px; background: radial-gradient(95% 110% at 0% 0%, rgba(90, 200, 250, 0.28), transparent 58%), radial-gradient(85% 105% at 100% 0%, rgba(88, 86, 214, 0.22), transparent 58%), radial-gradient(75% 80% at 52% 105%, rgba(48, 209, 88, 0.14), transparent 62%), linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.64) 50%, rgba(255, 255, 255, 0.88) 100%); box-shadow: rgb(255, 255, 255) 0px 2px 1px inset, rgba(255, 255, 255, 0.76) 0px -1.5px 1px inset, rgba(255, 255, 255, 0.9) 1.5px 0px 1px inset, rgba(255, 255, 255, 0.95) 0px 0px 0px 1px, rgba(0, 92, 220, 0.26) 0px 24px 48px -20px, rgba(12, 28, 66, 0.08) 0px 6px 16px -4px; animation: navDrop .6s var(--spring) both;}
+.vh .masthead::before{content: ""; position: absolute; top: -45%; left: -60%; width: 50%; height: 190%; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent); transform: rotate(22deg); animation: glassSweep 8s var(--ios) infinite;}
+.vh .mast-geo{position: absolute; right: -14px; top: -14px; width: 152px; height: 122px; z-index: 0; pointer-events: none; opacity: 0.65;}
+.vh .mast-top{position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;}
+.vh .mast-suite{display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-variant-caps: all-small-caps; font-size: 11px; font-weight: 800; letter-spacing: 0.065em; color: var(--blue-deep); background: linear-gradient(rgba(255, 255, 255, 0.96), rgba(235, 244, 255, 0.84)); box-shadow: rgb(255, 255, 255) 0px 1px 0px inset, rgba(0, 122, 255, 0.26) 0px 0px 0px 0.5px, rgba(0, 122, 255, 0.2) 0px 4px 10px -4px;}
+.vh .mast-suite svg{color: var(--blue); flex: 0 0 auto;}
+.vh .live-chip{display: inline-flex; align-items: center; gap: 7px; padding: 4.5px 11px 4.5px 9px; border-radius: 999px; font-variant-caps: all-small-caps; font-size: 11.5px; font-weight: 800; letter-spacing: 0.065em; color: rgb(7, 88, 36); background: linear-gradient(rgba(255, 255, 255, 0.94), rgba(226, 252, 236, 0.84)); box-shadow: rgba(255, 255, 255, 0.96) 0px 1px 1px inset, rgba(48, 209, 88, 0.44) 0px 0px 0px 0.5px, rgba(48, 209, 88, 0.42) 0px 6px 14px -6px; flex: 0 0 auto;}
+.vh .live-dot{position: relative; width: 8px; height: 8px; display: grid; place-items: center;}
+.vh .live-dot::before{content: ""; width: 6.5px; height: 6.5px; border-radius: 50%; background: rgb(31, 177, 70);}
+.vh .live-dot::after{content: ""; position: absolute; inset: -2.5px; border-radius: 50%; border: 1.5px solid rgb(31, 177, 70); animation: 2s cubic-bezier(0.16, 1, 0.3, 1) 0s infinite normal none running vh_sonar;}
+
+.vh .mast-main{position: relative; z-index: 1; display: flex; align-items: center; gap: 13px;}
+.vh .logo-bezel{position: relative; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 15.5px; padding: 3px; background: linear-gradient(145deg, rgb(255, 255, 255) 0%, rgba(0, 122, 255, 0.26) 100%); box-shadow: rgba(255, 255, 255, 0.96) 0px 0px 0px 0.5px, rgba(0, 102, 230, 0.46) 0px 12px 24px -8px;}
+.vh .logo{position: relative; width: 100%; height: 100%; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(150deg, rgb(100, 210, 255) 0%, rgb(0, 122, 255) 50%, rgb(88, 86, 214) 100%); color: rgb(255, 255, 255); box-shadow: rgba(255, 255, 255, 0.92) 0px 1.5px 1px inset, rgba(15, 20, 85, 0.32) 0px -2px 3px inset; overflow: hidden;}
+.vh .logo::before{content: ""; position: absolute; inset: 0px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 52%); pointer-events: none;}
+.vh .brand-text{flex: 1 1 0%; min-width: 0px;}
+.vh .brand-text h1{margin: 0px; font-size: 19px; font-weight: 790; letter-spacing: -0.034em; line-height: 1.15; background: linear-gradient(135deg, rgb(6, 10, 18) 0%, rgb(18, 40, 84) 100%) padding-box text; color: transparent;}
+.vh .mast-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px;}
+.vh .mast-tag{display: inline-flex; align-items: center; gap: 4.5px; padding: 3px 8.5px; border-radius: 999px; font-size: 11px; font-weight: 710; letter-spacing: -0.01em; color: var(--ink-2); background: rgba(255, 255, 255, 0.86); box-shadow: rgb(255, 255, 255) 0px 1px 0px inset, rgba(12, 28, 66, 0.1) 0px 0px 0px 0.5px;}
+.vh .mast-tag svg{color: var(--blue); flex: 0 0 auto;}
+.vh .mast-tag.cap{color: var(--blue-deep); background: rgba(0, 122, 255, 0.1); box-shadow: rgba(255, 255, 255, 0.85) 0px 1px 0px inset, rgba(0, 122, 255, 0.22) 0px 0px 0px 0.5px; font-variant-numeric: tabular-nums;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 380px){
+.vh .masthead{padding: 13px 14px 14px;}
+
+
+
+
+}
+
+@keyframes vh_sonar { 
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+#profileGuest{padding:30px 20px 22px!important;border-radius:32px!important;border:1px solid #fff!important;background:radial-gradient(120% 55% at 50% 0,rgba(90,170,255,.30),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.84))!important;box-shadow:0 30px 60px -30px rgba(20,50,120,.45),0 0 0 .5px rgba(20,50,120,.10)!important}
+#profileGuest .au-title{font-size:25px!important;letter-spacing:-.7px;margin:16px 0 6px!important;color:#0a1330}
+#profileGuest .au-sub{font-size:13.5px!important;line-height:1.5;color:#667085!important;margin:0 auto 22px!important;max-width:280px}
+#profileGuest .google-login-btn{width:100%;height:54px;min-height:54px;margin:0!important;border-radius:17px!important;background:#fff!important;border:1px solid #e3e8f2!important;box-shadow:0 8px 18px -12px rgba(20,40,90,.35)!important;font-size:15px!important}
+#profileGuest .au-divider{margin:20px 0 16px!important;font-size:10.5px!important;letter-spacing:.8px;color:#98a2b3!important}
+#profileGuest .au-label{display:block;text-align:left;margin:0 0 7px 4px!important;font-size:12.5px!important;font-weight:600;color:#475467!important}
+#profileGuest .au-field{height:54px;margin:0!important;border-radius:16px!important;background:#f2f4f9!important;border:1.5px solid transparent!important;box-shadow:none!important;transition:border-color .25s,box-shadow .25s,background .25s}
+#profileGuest .au-field:focus-within{background:#fff!important;border-color:#0a7aff!important;box-shadow:0 0 0 4px rgba(10,122,255,.14)!important}
+#profileGuest .au-field input{font-size:16px!important;background:transparent!important}
+#profileGuest .au-field-hint{min-height:14px;margin:0 4px!important}
+#profileGuest .au-password-btn{margin-top:4px!important;border:0!important;color:#fff!important;font-weight:700;background:linear-gradient(135deg,#1590ff,#0a64ff 55%,#5856d6)!important;box-shadow:0 16px 26px -14px rgba(10,100,255,.8),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#profileGuest .au-password-btn *{color:#fff!important}
+</style>
+<style>
+/* jarak: tepi 16px, antar blok 14px, sebelum judul bagian 24px */
+.vh .masthead{margin-bottom:14px!important}
+.view>.section-head{margin:24px 0 10px!important;padding:0!important}
+.view>.section-head:first-child{margin-top:0!important}
+#heroCard,#workspaceBox,.cta-row,.results-toolbar,.results-viewport-shell,#profileGuest,.settings-group,#btnClearSecure,.hy-search{margin-left:0!important;margin-right:0!important;width:100%!important;box-sizing:border-box}
+#heroCard,#workspaceBox,#profileGuest,.settings-group{margin-top:0!important}
+.cta-row,.results-toolbar{margin-top:14px!important;margin-bottom:0!important}
+.results-toolbar{margin-top:0!important;margin-bottom:14px!important;padding-left:0!important;padding-right:0!important}
+#btnClearSecure{margin-top:14px!important}
+.au-sub,.au-title,#profileGuest p{text-wrap:balance}
+#view-history .hy-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px!important;padding:0!important}
+#view-history .hy-head>div{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view-history .hy-head p{margin:0!important}
+#view-history .hy-head h3.cap{margin:0;position:relative;overflow:hidden;animation:capIn .7s cubic-bezier(.3,1.6,.5,1) backwards}
+#view-history .hy-head h3.cap i{animation:capSpin .9s .15s cubic-bezier(.3,1.4,.5,1) backwards}
+#view-history .hy-head h3.cap::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:translateX(-130%) skewX(-20deg);animation:capShine 3s .8s ease-in-out infinite;pointer-events:none}
+#view-history .hy-search{margin-top:0!important;margin-bottom:14px!important}
+#view-history .hy-sum:empty{display:none}
+#historyList>:first-child{margin-top:0!important}
+@keyframes rw_capIn{from{opacity:0;transform:translateX(-18px) scale(.7)}}
+@keyframes rw_capSpin{from{transform:rotate(-200deg) scale(.3)}}
+@keyframes rw_capShine{45%,100%{transform:translateX(420%) skewX(-20deg)}}
+@media (prefers-reduced-motion:reduce){#view-history .hy-head h3.cap,#view-history .hy-head h3.cap *,#view-history .hy-head h3.cap::after{animation:none!important}}
+</style>
 </head>
 <body data-theme="prism">
 
@@ -3004,20 +3381,54 @@ html body nav.nav-dock{background:#fdfdff!important}
   </div>
 
   <main class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="mdg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38d6ff"/><stop offset=".5" stop-color="#1673ff"/><stop offset="1" stop-color="#7a3cff"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#mdg)"/><path d="M24 9C15.200 9 8.500 15.100 8.500 23c0 3 1 5.700 2.700 8L9 39l8.600-2.400c2 .900 4.100 1.400 6.400 1.400 8.800 0 15.500-6.700 15.500-15S32.800 9 24 9z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="2.200" stroke-linejoin="round"/><path d="M15 27l4.500-8 4.500 6 4.500-6 4.500 8" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <div class="brand-row">
-            <h1>MetaDetect</h1>
-          </div>
+    <div class="vh"><header class="glass tactile masthead">
+    <svg class="mast-geo" viewBox="0 0 160 120" fill="none" aria-hidden="true">
+      <circle cx="132" cy="24" r="24" stroke="#007aff" stroke-opacity=".22" stroke-width="1.2"></circle>
+      <circle cx="132" cy="24" r="46" stroke="#5856d6" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="3 4"></circle>
+      <circle cx="132" cy="24" r="70" stroke="#007aff" stroke-opacity=".11" stroke-width="1.2"></circle>
+      <path d="M96 94c18-16 40-18 58-8" stroke="#007aff" stroke-opacity=".18" stroke-width="1.2" stroke-linecap="round"></path>
+    </svg>
+
+    <div class="mast-top">
+      <span class="mast-suite">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.6 5.4L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.6L12 2z"></path>
+        </svg>
+        MetaDetect Engine
+      </span>
+      <span class="live-chip"><span class="live-dot"></span>Live</span>
+    </div>
+
+    <div class="mast-main">
+      <div class="logo-bezel">
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l7.5 3.5v5.5c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10V6L12 2.5z"></path>
+            <path d="M9.2 12.2l2 2 3.8-4"></path>
+          </svg>
         </div>
       </div>
-      <div class="header-actions">
-
+      <div class="brand-text">
+        <h1 id="mhTitle">Cek Nomor</h1>
+        <div class="mast-meta">
+          <span class="mast-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+            MetaDetect
+          </span>
+          <span class="mast-tag cap">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="6" rx="2"></rect>
+              <rect x="4" y="14" width="16" height="6" rx="2"></rect>
+            </svg>
+            <span id="mhTag">WhatsApp</span>
+          </span>
+        </div>
       </div>
-      <span class="live"><i></i>Aktif</span>
-    </header>
+    </div>
+  </header></div>
 
     <section class="view active" id="view-scan" aria-label="Scan Workspace">
       <div class="glass-card hx" id="heroCard">
@@ -3225,7 +3636,7 @@ html body nav.nav-dock{background:#fdfdff!important}
 
     <section class="view" id="view-history" aria-label="History">
       <div class="hy-head">
-        <div><h2>Riwayat</h2><p id="hySub">Belum ada sesi</p></div>
+        <div><h3 class="cap" style="--c1:#007aff;--c2:#7a5cff"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/></svg></i><span>Riwayat</span></h3><p id="hySub">Belum ada sesi</p></div>
         <button type="button" class="hy-clear" id="clearHistoryBtn"><span>Hapus semua</span></button>
       </div>
       <div class="hy-sum" id="hySum"></div>
@@ -3551,6 +3962,9 @@ html body nav.nav-dock{background:#fdfdff!important}
         <span>Hapus semua data</span>
       </button>
     </section>
+    <section class="view" id="view-verify" aria-label="Verifikasi OTP">
+      <div class="verify-frame-shell"><iframe id="verifyFrame" title="Verifikasi OTP"></iframe></div>
+    </section>
   </main>
 
   <div class="detail-sheet-backdrop" id="detailBackdrop"></div>
@@ -3571,7 +3985,16 @@ html body nav.nav-dock{background:#fdfdff!important}
       </b>
       <span>Cek</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="history" data-index="1">
+    <button type="button" class="nav-btn" data-tab="verify" data-index="1">
+      <b>
+        <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3.5L19 6.3V11.2C19 15.6 16.1 19.4 12 20.5C7.9 19.4 5 15.6 5 11.2V6.3L12 3.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+          <path d="M9 11.6L11.1 13.7L15.3 9.5" stroke="#6DF2C0" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </b>
+      <span>Verifikasi</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history" data-index="2">
       <span class="nav-badge" id="historyNavBadge">0</span>
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
@@ -3582,7 +4005,7 @@ html body nav.nav-dock{background:#fdfdff!important}
       </b>
       <span>Riwayat</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="profile" data-index="2">
+    <button type="button" class="nav-btn" data-tab="profile" data-index="3">
       <b>
         <svg class="svg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
           <path d="M4 7H12.5M17.5 7H20M4 17H6.5M11.5 17H20" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
@@ -5412,12 +5835,27 @@ html body nav.nav-dock{background:#fdfdff!important}
   }
 
   let pillStretchTimer = null;
+  function ensureVerifyFrameLoaded() {
+    const frame = document.getElementById('verifyFrame');
+    const source = document.getElementById('verifyPageSource');
+    if (!frame || !source || frame.dataset.loaded === '1') return;
+    const html = source.textContent.replace(/@@MD_OTP_ENDSCRIPT@@/g, '<\/script>');
+    frame.addEventListener('load', () => {
+      const modal = frame.contentDocument.getElementById('confirmModal');
+      new MutationObserver(() => document.body.classList.toggle('verify-modal',
+        modal.classList.contains('open'))).observe(modal, { attributes: true });
+    });
+    frame.srcdoc = html;
+    frame.dataset.loaded = '1';
+  }
+
   function switchTab(tabName, index) {
     if (tabName !== 'profile' && !hasAccountAccess()) {
       showToast('Masuk atau buat akun MetaDetect terlebih dahulu untuk menggunakan fitur ini.', 'warn');
       tabName = 'profile';
       index = 2;
     }
+    index = { scan: 0, verify: 1, history: 2, 'history-detail': 2, profile: 3 }[tabName];
     const targetView = document.getElementById('view-' + tabName);
     if (!targetView) return;
     const jump = Math.abs(index - state.activeTabIndex);
@@ -5440,6 +5878,12 @@ html body nav.nav-dock{background:#fdfdff!important}
       if (tabName === 'history') renderHistoryView();
     }
     if (tabName === 'profile') renderProfile();
+    if (tabName === 'verify') ensureVerifyFrameLoaded();
+    const mh = { scan: ['Cek Nomor', 'WhatsApp'], history: ['Aktivitas', 'Sesi tersimpan'], 'history-detail': ['Aktivitas', 'Detail sesi'], profile: ['Profil', 'Akun kamu'] }[tabName];
+    if (mh) {
+      document.getElementById('mhTitle').textContent = mh[0];
+      document.getElementById('mhTag').textContent = mh[1];
+    }
 
     if (el.navPillBg) {
       el.navPillBg.style.transform = `translate3d(${index * 100}%, 0, 0)`;
@@ -5468,14 +5912,14 @@ html body nav.nav-dock{background:#fdfdff!important}
   function initGlassNav() {
     const dock = document.querySelector('.nav-dock');
     const app = document.querySelector('.app');
-    const tabs = ['scan', 'history', 'profile'];
+    const tabs = ['scan', 'verify', 'history', 'profile'];
     let startX = null;
     let dragging = false;
     let swallow = false;
     const position = x => {
       const rect = dock.getBoundingClientRect();
-      const slot = (rect.width - 14) / 3;
-      return Math.max(0, Math.min(2, (x - rect.left - 7) / slot - 0.5));
+      const slot = (rect.width - 14) / tabs.length;
+      return Math.max(0, Math.min(tabs.length - 1, (x - rect.left - 7) / slot - 0.5));
     };
     dock.addEventListener('pointerdown', e => {
       startX = e.clientX;
@@ -6286,6 +6730,3187 @@ document.getElementById('pfCopy').addEventListener('click',e=>{const b=e.current
 <script>
 (()=>{const t=document.getElementById('engineStatusText');let last=t.textContent;
 new MutationObserver(()=>{if(t.textContent===last)return;last=t.textContent;t.classList.remove('swap');void t.offsetWidth;t.classList.add('swap')}).observe(t,{childList:true})})();
+</script>
+<script type="text/plain" id="verifyPageSource"><!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e6eefb">
+<title>Verifikasi OTP · MetaDetect</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mdg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%235ac8fa%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23007aff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235856d6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22url%28%23mdg%29%22/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e6eefb;
+  --ink:#060a12;
+  --ink-2:#1d263b;
+  --muted:#4a5672;
+  --blue:#007aff;
+  --blue-deep:#004ec4;
+  --indigo:#5856d6;
+  --mint:#00a372;
+  --mint-bright:#30d158;
+  --amber:#f58200;
+  --rose:#e61942;
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;
+  --ios:cubic-bezier(.32,.72,0,1);
+  --spring:cubic-bezier(.22,1.34,.38,1);
+  --glass-crystal:linear-gradient(155deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.56) 48%,rgba(255,255,255,.80) 100%);
+  --glass-rim:
+    inset 0 1.5px 0.5px rgba(255,255,255,1),
+    inset 0 -1px 1px rgba(255,255,255,.6),
+    inset 1px 0 1px rgba(255,255,255,.84),
+    inset -1px 0 1px rgba(255,255,255,.48),
+    0 0 0 1px rgba(255,255,255,.88),
+    0 20px 44px -20px rgba(12,28,66,.20),
+    0 4px 12px -4px rgba(12,28,66,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  min-height:100dvh;
+  font:15px/1.45 var(--font-sans);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  letter-spacing:-.011em;
+}
+body{background:var(--bg)}
+::-webkit-scrollbar{display:none}
+button{
+  font-family:inherit;
+  cursor:pointer;
+  transition:transform .4s var(--spring),opacity .2s,box-shadow .32s var(--ios),background .25s;
+}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.42;pointer-events:none}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+
+.ambient{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  background:
+    radial-gradient(95% 55% at 4% -4%,#c2e0ff 0%,transparent 66%),
+    radial-gradient(85% 52% at 98% 8%,#d8d0ff 0%,transparent 65%),
+    radial-gradient(90% 50% at 8% 98%,#ffd2e8 0%,transparent 66%),
+    radial-gradient(85% 50% at 94% 96%,#baf3e6 0%,transparent 66%),
+    #e6eefb;
+}
+.orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(54px);
+  opacity:.62;
+  will-change:transform;
+}
+.orb-1{
+  width:300px;height:300px;top:-85px;left:-65px;
+  background:radial-gradient(circle,#5ac8fa,#2b8eff 70%,transparent);
+  animation:driftA 16s ease-in-out infinite alternate;
+}
+.orb-2{
+  width:280px;height:280px;top:22%;right:-80px;
+  background:radial-gradient(circle,#b494ff,#6c68eb 70%,transparent);
+  animation:driftB 19s ease-in-out infinite alternate;
+}
+.orb-3{
+  width:320px;height:320px;bottom:-90px;left:8%;
+  background:radial-gradient(circle,#5cf0c4,#18bd8c 70%,transparent);
+  animation:driftC 21s ease-in-out infinite alternate;
+}
+@keyframes driftA{to{transform:translate(44px,30px) scale(1.08)}}
+@keyframes driftB{to{transform:translate(-38px,42px) scale(1.11)}}
+@keyframes driftC{to{transform:translate(36px,-36px) scale(1.06)}}
+
+.app{
+  position:relative;
+  z-index:1;
+  max-width:456px;
+  margin:0 auto;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom));
+}
+
+.glass{
+  position:relative;
+  isolation:isolate;
+  background:var(--glass-crystal);
+  border-radius:24px;
+  box-shadow:var(--glass-rim);
+  -webkit-backdrop-filter:blur(32px) saturate(215%);
+  backdrop-filter:blur(32px) saturate(215%);
+}
+.glass::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(230px circle at var(--mx,18%) var(--my,0%),rgba(255,255,255,.84),transparent 70%),
+    linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,0) 46%);
+}
+
+.tactile{
+  touch-action:pan-y;
+  transition:transform .45s var(--spring),box-shadow .35s var(--ios);
+  will-change:transform;
+}
+.tactile.pressed{transform:scale(.985)}
+
+.masthead{
+  position:relative;
+  overflow:hidden;
+  padding:14px 16px 15px;
+  margin-bottom:15px;
+  border-radius:27px;
+  background:
+    radial-gradient(95% 110% at 0% 0%,rgba(90,200,250,.28),transparent 58%),
+    radial-gradient(85% 105% at 100% 0%,rgba(88,86,214,.22),transparent 58%),
+    radial-gradient(75% 80% at 52% 105%,rgba(48,209,88,.14),transparent 62%),
+    linear-gradient(155deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.64) 50%,rgba(255,255,255,.88) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,1),
+    inset 0 -1.5px 1px rgba(255,255,255,.76),
+    inset 1.5px 0 1px rgba(255,255,255,.9),
+    0 0 0 1px rgba(255,255,255,.95),
+    0 24px 48px -20px rgba(0,92,220,.26),
+    0 6px 16px -4px rgba(12,28,66,.08);
+  animation:navDrop .6s var(--spring) both;
+}
+.masthead::before{
+  content:"";
+  position:absolute;
+  top:-45%;
+  left:-60%;
+  width:50%;
+  height:190%;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+  transform:rotate(22deg);
+  animation:glassSweep 8s var(--ios) infinite;
+}
+.mast-geo{
+  position:absolute;
+  right:-14px;
+  top:-14px;
+  width:152px;
+  height:122px;
+  z-index:0;
+  pointer-events:none;
+  opacity:.65;
+}
+.mast-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+.mast-suite{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px 4px 8px;
+  border-radius:999px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.065em;
+  color:var(--blue-deep);
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(235,244,255,.84));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 .5px rgba(0,122,255,.26),
+    0 4px 10px -4px rgba(0,122,255,.2);
+}
+.mast-suite svg{color:var(--blue);flex:none}
+.live-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:4.5px 11px 4.5px 9px;
+  border-radius:999px;
+  font-variant-caps:all-small-caps;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.065em;
+  color:#075824;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(226,252,236,.84));
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.96),
+    0 0 0 .5px rgba(48,209,88,.44),
+    0 6px 14px -6px rgba(48,209,88,.42);
+  flex:none;
+}
+.live-dot{
+  position:relative;
+  width:8px;height:8px;
+  display:grid;place-items:center;
+}
+.live-dot::before{
+  content:"";
+  width:6.5px;height:6.5px;
+  border-radius:50%;
+  background:#1fb146;
+}
+.live-dot::after{
+  content:"";
+  position:absolute;
+  inset:-2.5px;
+  border-radius:50%;
+  border:1.5px solid #1fb146;
+  animation:sonar 2s cubic-bezier(.16,1,.3,1) infinite;
+}
+@keyframes sonar{
+  0%{transform:scale(.7);opacity:.9}
+  100%{transform:scale(2.15);opacity:0}
+}
+.mast-main{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+.logo-bezel{
+  position:relative;
+  flex:none;
+  width:48px;height:48px;
+  border-radius:15.5px;
+  padding:3px;
+  background:linear-gradient(145deg,#ffffff 0%,rgba(0,122,255,.26) 100%);
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.96),
+    0 12px 24px -8px rgba(0,102,230,.46);
+}
+.logo{
+  position:relative;
+  width:100%;height:100%;
+  border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,#64d2ff 0%,#007aff 50%,#5856d6 100%);
+  color:#fff;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.92),
+    inset 0 -2px 3px rgba(15,20,85,.32);
+  overflow:hidden;
+}
+.logo::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,0) 52%);
+  pointer-events:none;
+}
+.brand-text{flex:1;min-width:0}
+.brand-text h1{
+  margin:0;
+  font-size:19px;
+  font-weight:790;
+  letter-spacing:-.034em;
+  line-height:1.15;
+  background:linear-gradient(135deg,#060a12 0%,#122854 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.mast-meta{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:5px;
+}
+.mast-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4.5px;
+  padding:3px 8.5px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:710;
+  letter-spacing:-.01em;
+  color:var(--ink-2);
+  background:rgba(255,255,255,.86);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.1);
+}
+.mast-tag svg{color:var(--blue);flex:none}
+.mast-tag.cap{
+  color:var(--blue-deep);
+  background:rgba(0,122,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(0,122,255,.22);
+  font-variant-numeric:tabular-nums;
+}
+@keyframes navDrop{
+  from{opacity:0;transform:translateY(-14px) scale(.96);filter:blur(6px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+
+.flow-stepper{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  align-items:start;
+  padding:4px 0 13px;
+  margin-bottom:4px;
+  animation:navDrop .65s .05s var(--spring) both;
+}
+.flow-rail{
+  position:absolute;
+  top:21px;
+  left:calc(100% / 6);
+  right:calc(100% / 6);
+  height:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.78);
+  box-shadow:
+    inset 0 1px 1.5px rgba(12,28,66,.12),
+    0 1px 0 rgba(255,255,255,.95);
+  overflow:hidden;
+  z-index:0;
+}
+.flow-rail-fill{
+  height:100%;
+  width:0%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#30d158 0%,#007aff 68%,#5ac8fa 100%);
+  box-shadow:0 0 10px rgba(0,122,255,.48);
+  transition:width .62s var(--spring);
+}
+.flow-step{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  user-select:none;
+}
+.flow-orb{
+  position:relative;
+  width:36px;height:36px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-size:12px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  color:var(--muted);
+  background:linear-gradient(160deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.68) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1.5px 1px #fff,
+    inset 0 -1px 1px rgba(12,28,66,.06),
+    0 0 0 1px rgba(255,255,255,.92),
+    0 8px 18px -6px rgba(12,28,66,.20);
+  transition:transform .48s var(--spring),background .35s var(--ios),box-shadow .4s var(--ios),color .3s;
+}
+.flow-step.active .flow-orb{
+  transform:scale(1.1);
+  color:#fff;
+  background:linear-gradient(150deg,#64d2ff 0%,#007aff 55%,#5856d6 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.92),
+    0 0 0 4px rgba(0,122,255,.16),
+    0 12px 22px -6px rgba(0,112,255,.55);
+}
+.flow-step.active .flow-orb::after{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  border:1.5px solid rgba(0,122,255,.45);
+  animation:sonar 2.2s cubic-bezier(.16,1,.3,1) infinite;
+}
+.flow-step.done .flow-orb{
+  color:#fff;
+  background:linear-gradient(150deg,#34e89e 0%,#00a372 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.9),
+    0 0 0 1px rgba(255,255,255,.88),
+    0 8px 16px -6px rgba(0,163,114,.48);
+}
+.flow-meta{text-align:center;line-height:1.18}
+.flow-kicker{
+  display:block;
+  font-variant-caps:all-small-caps;
+  font-size:10px;
+  font-weight:790;
+  letter-spacing:.06em;
+  color:var(--muted);
+  transition:color .3s;
+}
+.flow-title{
+  display:block;
+  font-size:12px;
+  font-weight:680;
+  color:var(--ink-2);
+  letter-spacing:-.014em;
+  margin-top:1.5px;
+  transition:color .3s;
+}
+.flow-step.active .flow-kicker{color:var(--blue-deep)}
+.flow-step.active .flow-title{color:var(--ink);font-weight:770}
+.flow-step.done .flow-kicker{color:#075824}
+.flow-step.done .flow-title{color:#075824;font-weight:730}
+
+.hero-card{
+  position:relative;
+  overflow:hidden;
+  padding:16px 17px 15px;
+  margin-bottom:15px;
+  border-radius:26px;
+  background:
+    radial-gradient(90% 90% at 4% 0%,rgba(56,189,248,.20),transparent 60%),
+    radial-gradient(85% 90% at 96% 14%,rgba(99,102,241,.16),transparent 60%),
+    linear-gradient(155deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.58) 48%,rgba(255,255,255,.84) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,1),
+    inset 0 -1.5px 1px rgba(255,255,255,.7),
+    0 0 0 1px rgba(255,255,255,.92),
+    0 24px 48px -22px rgba(0,102,230,.24),
+    0 6px 16px -4px rgba(12,28,66,.07);
+}
+.hero-card::before{
+  content:"";
+  position:absolute;
+  top:-40%;
+  left:-65%;
+  width:55%;
+  height:180%;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+  transform:rotate(22deg);
+  animation:glassSweep 7.5s var(--ios) infinite;
+}
+@keyframes glassSweep{
+  0%,62%{transform:translateX(0) rotate(22deg);opacity:0}
+  70%{opacity:1}
+  100%{transform:translateX(440%) rotate(22deg);opacity:0}
+}
+.hero-radar{
+  position:absolute;
+  top:-18px;
+  right:-18px;
+  width:138px;
+  height:138px;
+  z-index:0;
+  pointer-events:none;
+  opacity:.52;
+}
+.hero-top-strip{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:13px;
+}
+.hero-stage-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4.5px 10.5px 4.5px 8.5px;
+  border-radius:999px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:790;
+  letter-spacing:.06em;
+  color:var(--blue-deep);
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(235,244,255,.84));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 .5px rgba(0,122,255,.28),
+    0 4px 10px -4px rgba(0,122,255,.22);
+}
+.hero-stage-pill i{
+  position:relative;
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--blue);
+}
+.hero-stage-pill i::after{
+  content:"";
+  position:absolute;
+  inset:-2.5px;
+  border-radius:50%;
+  border:1.5px solid var(--blue);
+  animation:sonar 2.2s infinite;
+}
+.hero-telemetry-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4.5px 10px;
+  border-radius:999px;
+  font-variant-caps:all-small-caps;
+  font-size:10.5px;
+  font-weight:780;
+  letter-spacing:.06em;
+  color:var(--blue-deep);
+  background:rgba(255,255,255,.86);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,122,255,.22);
+}
+.hero-lockup{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:11px;
+}
+.hero-orb-wrap{
+  position:relative;
+  flex:none;
+  width:46px;
+  height:46px;
+  border-radius:15px;
+  padding:2.5px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(0,122,255,.22));
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.92),
+    0 10px 20px -8px rgba(0,112,255,.35);
+}
+.hero-ico{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:12.5px;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(150deg,#5ac8fa 0%,#007aff 56%,#5856d6 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.88),
+    inset 0 -2px 3px rgba(10,25,80,.24);
+}
+.hero-ico::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(160deg,rgba(255,255,255,.45),transparent 54%);
+  pointer-events:none;
+}
+.hero-head-text{flex:1;min-width:0}
+.hero-title{
+  margin:0;
+  font-size:16.5px;
+  font-weight:760;
+  color:var(--ink);
+  letter-spacing:-.026em;
+  line-height:1.22;
+  text-wrap:balance;
+}
+.hero-subline{
+  display:block;
+  margin-top:2px;
+  font-size:11.5px;
+  font-weight:620;
+  color:var(--muted);
+  letter-spacing:-.006em;
+  line-height:1.3;
+}
+.hero-desc{
+  position:relative;
+  z-index:1;
+  margin:0;
+  font-size:12.8px;
+  line-height:1.56;
+  color:var(--ink-2);
+  font-weight:510;
+  letter-spacing:-.008em;
+  text-wrap:pretty;
+}
+.hero-desc strong{
+  font-weight:750;
+  color:var(--ink);
+}
+
+.channel-strip{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:11px;
+  padding-top:11px;
+  border-top:1px solid rgba(12,28,66,.07);
+}
+.ch-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4.5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:690;
+  letter-spacing:-.01em;
+  color:var(--ink-2);
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.74));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 .5px rgba(12,28,66,.1),
+    0 3px 8px -5px rgba(12,28,66,.16);
+}
+.ch-chip svg{
+  color:var(--blue);
+  flex:none;
+}
+
+.hero-command{
+  padding:16px 17px 15px;
+  border-radius:26px;
+  background:
+    radial-gradient(90% 90% at 6% 0%,rgba(52,238,184,.22),transparent 60%),
+    radial-gradient(85% 90% at 96% 12%,rgba(56,189,248,.18),transparent 58%),
+    radial-gradient(80% 70% at 50% 100%,rgba(88,86,214,.10),transparent 65%),
+    linear-gradient(155deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.58) 48%,rgba(255,255,255,.84) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,1),
+    inset 0 -1.5px 1px rgba(255,255,255,.7),
+    0 0 0 1px rgba(255,255,255,.92),
+    0 26px 52px -22px rgba(6,95,70,.28),
+    0 6px 16px -4px rgba(12,28,66,.08);
+}
+.hero-command .hero-stage-pill{
+  color:#065f32;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(232,253,244,.84));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 .5px rgba(0,163,114,.32),
+    0 4px 10px -4px rgba(0,163,114,.26);
+}
+.hero-command .hero-stage-pill i{background:#10b981}
+.hero-command .hero-stage-pill i::after{border-color:#10b981}
+.hero-command .hero-orb-wrap{
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(16,185,129,.25));
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.92),
+    0 10px 22px -8px rgba(0,163,114,.38);
+}
+.hero-command .hero-ico{
+  background:linear-gradient(145deg,#34eeb8 0%,#00a876 52%,#007aff 100%);
+}
+.eq-bars{
+  display:inline-flex;
+  align-items:flex-end;
+  gap:2px;
+  height:10px;
+}
+.eq-bars span{
+  width:2px;
+  border-radius:2px;
+  background:linear-gradient(180deg,#007aff,#10b981);
+  animation:eqIdle 1.6s ease-in-out infinite alternate;
+}
+.eq-bars span:nth-child(1){height:5px;animation-delay:0s}
+.eq-bars span:nth-child(2){height:9px;animation-delay:.22s}
+.eq-bars span:nth-child(3){height:6px;animation-delay:.44s}
+.eq-bars span:nth-child(4){height:10px;animation-delay:.15s}
+.hero-command.is-active .eq-bars span{animation-duration:.55s}
+@keyframes eqIdle{
+  from{transform:scaleY(.45)}
+  to{transform:scaleY(1)}
+}
+.hero-dock{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  margin-top:13px;
+  padding:4px;
+  border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(255,255,255,.64));
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.96),
+    inset 0 -1px 1px rgba(12,28,66,.04),
+    0 0 0 .5px rgba(255,255,255,.88),
+    0 8px 18px -10px rgba(12,28,66,.16);
+}
+.dock-cell{
+  position:relative;
+  padding:7px 6px;
+  text-align:center;
+  border-radius:14px;
+  transition:background .28s var(--ios);
+}
+.dock-cell.has-val.sb-run{background:rgba(0,122,255,.08)}
+.dock-cell.has-val.sb-done{background:rgba(0,163,114,.08)}
+.dock-cell.has-val.sb-stop{background:rgba(245,130,0,.09)}
+.dock-cell + .dock-cell::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:22%;
+  bottom:22%;
+  width:1px;
+  background:rgba(12,28,66,.08);
+}
+.dock-cell small{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:760;
+  letter-spacing:.05em;
+  color:var(--ink-2);
+}
+.dock-cell small::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+}
+.dock-cell.sb-run small::before{background:var(--blue);box-shadow:0 0 0 2px rgba(0,122,255,.2)}
+.dock-cell.sb-done small::before{background:var(--mint);box-shadow:0 0 0 2px rgba(0,163,114,.2)}
+.dock-cell.sb-stop small::before{background:var(--amber);box-shadow:0 0 0 2px rgba(245,130,0,.2)}
+.dock-cell b{
+  display:block;
+  margin-top:2px;
+  font-size:19px;
+  font-weight:790;
+  line-height:1.15;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+.dock-cell.sb-run b{color:var(--blue-deep)}
+.dock-cell.sb-done b{color:#075824}
+.dock-cell.sb-stop b{color:#a64e00}
+
+.panel{display:none}
+.panel.active{display:block}
+.panel.active > *{animation:cascadeIn .52s var(--spring) both}
+.panel.active > *:nth-child(2){animation-delay:.04s}
+.panel.active > *:nth-child(3){animation-delay:.08s}
+.panel.active > *:nth-child(4){animation-delay:.12s}
+.panel.active > *:nth-child(5){animation-delay:.16s}
+@keyframes cascadeIn{
+  from{opacity:0;transform:translateY(16px) scale(.975);filter:blur(5px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:2px 6px 8px;
+}
+.section-head h3{
+  margin:0;
+  font-variant-caps:all-small-caps;
+  font-size:13px;
+  font-weight:760;
+  letter-spacing:.05em;
+  color:var(--ink-2);
+}
+.micro{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--muted);
+  font-weight:680;
+  font-variant-numeric:tabular-nums;
+}
+
+.input-box{padding:14px 15px 12px;margin-bottom:14px;transition:box-shadow .3s var(--ios)}
+.input-box:focus-within{
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    0 0 0 1.5px rgba(0,122,255,.5),
+    0 0 0 5px rgba(0,122,255,.12),
+    0 20px 42px -18px rgba(0,122,255,.24);
+}
+.input-well{
+  border-radius:16px;
+  padding:11px 13px;
+  background:rgba(255,255,255,.84);
+  box-shadow:inset 0 1px 2px rgba(12,28,66,.07),0 0 0 .5px rgba(12,28,66,.07);
+}
+.input-box textarea{
+  width:100%;
+  height:108px;
+  resize:none;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--ink);
+  font:580 14.5px/1.64 var(--font-mono);
+}
+.input-box textarea::placeholder{color:#66718c;font-family:var(--font-sans);font-size:13px;font-weight:500}
+.input-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-top:11px;
+}
+.hint{font-size:11.5px;color:var(--muted);font-weight:620}
+.hint.warn{color:var(--rose);font-weight:720}
+.pill-row{display:flex;gap:7px}
+.pill-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 13px;
+  border:0;
+  border-radius:999px;
+  background:rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(12,28,66,.12),0 3px 8px -4px rgba(12,28,66,.14);
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+}
+
+.primary-btn{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  min-height:54px;
+  border:0;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  font-size:15px;
+  font-weight:720;
+  letter-spacing:-.015em;
+  color:#fff;
+  background:linear-gradient(180deg,#3da2ff 0%,#007aff 52%,#005ce6 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.82),
+    inset 0 -1.5px 2px rgba(0,38,120,.35),
+    0 0 0 .5px rgba(0,102,230,.5),
+    0 18px 34px -12px rgba(0,112,255,.55);
+  margin-bottom:6px;
+}
+.primary-btn::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),transparent 52%);
+  pointer-events:none;
+}
+.session-actions{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:14px;
+}
+.ghost-btn{
+  width:100%;
+  min-height:50px;
+  border:0;
+  border-radius:999px;
+  background:rgba(255,255,255,.86);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(255,255,255,.92),0 8px 20px -10px rgba(12,28,66,.14);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);
+  backdrop-filter:blur(24px) saturate(190%);
+  color:var(--ink);
+  font-size:13.5px;
+  font-weight:710;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.danger-ghost-btn{
+  width:100%;
+  min-height:50px;
+  border:0;
+  border-radius:999px;
+  background:rgba(230,25,66,.13);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.84),0 0 0 .5px rgba(230,25,66,.3);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);
+  backdrop-filter:blur(24px) saturate(190%);
+  color:#b80025;
+  font-size:13.5px;
+  font-weight:730;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+
+.check-scan{padding:24px 18px 22px;text-align:center;margin-bottom:14px;overflow:hidden}
+.radar-stage{
+  position:relative;
+  width:152px;height:152px;
+  margin:0 auto 14px;
+  display:grid;
+  place-items:center;
+}
+.radar-pulse{
+  position:absolute;
+  inset:12px;
+  border-radius:50%;
+  border:1.5px solid rgba(0,122,255,.45);
+  background:radial-gradient(circle,rgba(90,200,250,.10) 0%,rgba(0,122,255,.03) 65%,transparent 100%);
+  pointer-events:none;
+  animation:radarRipple 2.4s cubic-bezier(.16,1,.3,1) infinite;
+}
+.radar-pulse.p2{animation-delay:.8s}
+.radar-pulse.p3{animation-delay:1.6s}
+@keyframes radarRipple{
+  0%{transform:scale(.58);opacity:.85}
+  100%{transform:scale(1.26);opacity:0}
+}
+.radar-dish{
+  position:relative;
+  width:128px;height:128px;
+  border-radius:50%;
+  background:linear-gradient(155deg,rgba(255,255,255,.92) 0%,rgba(235,245,255,.72) 100%);
+  box-shadow:
+    inset 0 2px 1px #fff,
+    inset 0 -1.5px 2px rgba(0,122,255,.12),
+    0 0 0 1px rgba(255,255,255,.92),
+    0 14px 28px -12px rgba(0,112,255,.34);
+  overflow:hidden;
+}
+.radar-sweep{
+  position:absolute;
+  inset:6px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(0,122,255,.36) 0deg,rgba(90,200,250,.14) 55deg,transparent 125deg,transparent 360deg);
+  animation:spin 1.8s linear infinite;
+  pointer-events:none;
+}
+.radar-sweep::after{
+  content:"";
+  position:absolute;
+  top:0;left:50%;
+  width:1.5px;height:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(180deg,rgba(0,122,255,.85),rgba(0,122,255,0));
+}
+.radar-dish svg{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+  rotate:-90deg;
+}
+.radar-dish circle{fill:none;stroke-linecap:round}
+.radar-dish .grid-c{stroke:rgba(0,122,255,.14);stroke-width:1}
+.radar-dish .bed{stroke:rgba(12,28,66,.09);stroke-width:5.5}
+.radar-dish .arc{stroke:url(#checkGrad);stroke-width:5.5;stroke-dasharray:calc(var(--p,0)*1%) 100;transition:--p .7s var(--ios)}
+.radar-core{
+  position:absolute;
+  inset:28px;
+  border-radius:50%;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(244,249,255,.86));
+  box-shadow:
+    inset 0 1.5px 1px #fff,
+    0 0 0 .5px rgba(0,122,255,.22),
+    0 6px 14px -6px rgba(12,28,66,.20);
+}
+.radar-core b{font-size:20px;font-weight:790;color:var(--ink);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.radar-core small{font-size:9.5px;color:var(--blue-deep);font-weight:740;letter-spacing:.02em;margin-top:2px}
+.check-scan p{margin:0;font-size:14.5px;font-weight:730;color:var(--ink)}
+.check-scan p.sub{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+
+.chk-list{
+  border-radius:24px;
+  background:var(--glass-crystal);
+  box-shadow:var(--glass-rim);
+  -webkit-backdrop-filter:blur(32px) saturate(215%);
+  backdrop-filter:blur(32px) saturate(215%);
+  overflow:hidden;
+  margin-bottom:6px;
+}
+.chk-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:13px 15px}
+.chk-row+.chk-row{border-top:1px solid rgba(12,28,66,.07)}
+.chk-row.is-scanning::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,122,255,.10) 50%,transparent 100%);
+  animation:scanRow 1.35s ease-in-out infinite;
+}
+@keyframes scanRow{
+  from{transform:translateX(-100%)}
+  to{transform:translateX(100%)}
+}
+.region-badge{
+  width:40px;height:40px;
+  border-radius:13px;
+  background:linear-gradient(155deg,#ffffff 0%,rgba(238,245,255,.88) 100%);
+  box-shadow:
+    inset 0 1.5px 0.5px #fff,
+    0 0 0 .5px rgba(0,122,255,.18),
+    0 5px 12px -5px rgba(12,28,66,.16);
+  display:grid;place-items:center;
+  font-size:11.5px;
+  font-weight:820;
+  letter-spacing:.04em;
+  color:var(--blue-deep);
+  flex:none;
+}
+.chk-id{flex:1;min-width:0}
+.chk-id b{display:block;font-size:14px;font-weight:740;color:var(--ink);font-family:var(--font-mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk-id span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1.5px}
+.chk-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chk-pill{
+  font-size:10px;
+  font-weight:700;
+  color:var(--ink-2);
+  padding:2.5px 7.5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.88);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.1);
+  animation:pillPop .35s var(--spring) both;
+}
+@keyframes pillPop{from{opacity:0;transform:scale(.82)}}
+.chk-state{flex:none;font-size:11px;font-weight:730;display:inline-flex;align-items:center;gap:5px}
+.chk-state.wait{color:var(--muted)}
+.chk-state.doing{color:var(--blue-deep)}
+.chk-state.ok{color:#075824}
+.chk-state.empty{color:#9a4400}
+.spinner{
+  width:13px;height:13px;
+  border-radius:50%;
+  border:2px solid rgba(0,122,255,.22);
+  border-top-color:var(--blue);
+  animation:spin .72s linear infinite;
+  display:inline-block;
+  vertical-align:middle;
+}
+@keyframes spin{to{rotate:360deg}}
+
+.vcard{padding:0;margin-bottom:14px;overflow:hidden;border-radius:25px}
+.vcard::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-35% -15% 40%;
+  pointer-events:none;
+  opacity:.34;
+  background:
+    radial-gradient(36% 46% at 18% 24%,var(--vk,#007aff)28,transparent 72%),
+    radial-gradient(32% 42% at 84% 22%,var(--vk2,#5856d6)24,transparent 72%);
+}
+.vcard-head{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:14px 16px 13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.14));
+  border-bottom:1px solid rgba(12,28,66,.065);
+}
+.vid{flex:1;min-width:0}
+.vnum-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.vnum{
+  font-family:var(--font-mono);
+  font-size:14.5px;
+  font-weight:760;
+  color:var(--ink);
+  letter-spacing:-.02em;
+  line-height:1.25;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.copy-num-btn{
+  flex:none;
+  width:24px;height:24px;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  display:grid;place-items:center;
+  color:var(--muted);
+  background:rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.1);
+}
+.copy-num-btn:hover{color:var(--blue)}
+.vplace{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:11.5px;
+  color:var(--muted);
+  font-weight:620;
+  margin-top:2px;
+  line-height:1.25;
+}
+.vplace-dot{
+  width:3px;height:3px;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.55;
+}
+.vstate-badge{
+  flex:none;
+  height:26px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:770;
+  letter-spacing:.04em;
+  padding:0 10.5px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:5.5px;
+  white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+.vstate-badge i{width:6px;height:6px;border-radius:50%}
+.vstate-badge.pick{color:#0049b8;background:rgba(0,122,255,.15)}
+.vstate-badge.pick i{background:var(--blue);animation:sonar 2s infinite}
+.vstate-badge.run{color:#075824;background:rgba(48,209,88,.2)}
+.vstate-badge.run i{background:#1fb146;animation:sonar 1.6s infinite}
+.vstate-badge.stop{color:#a64e00;background:rgba(245,130,0,.2)}
+.vstate-badge.done{color:#b80025;background:rgba(230,25,66,.14)}
+
+.vcard-body{padding:12px 16px 16px}
+.card-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 10px;
+}
+.step-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:760;
+  letter-spacing:.045em;
+  color:var(--ink-2);
+  padding:4px 10.5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.86);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.1);
+}
+.rt-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-variant-caps:all-small-caps;
+  font-size:10.5px;
+  font-weight:760;
+  letter-spacing:.05em;
+  color:var(--blue-deep);
+}
+.rt-tag i{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--blue);
+  animation:sonar 2.2s infinite;
+}
+
+.methods-grid{display:flex;flex-direction:column;gap:8px}
+.mrow{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.84);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(12,28,66,.09),0 4px 12px -8px rgba(12,28,66,.14);
+  animation:rowIn .42s var(--spring) both;
+}
+@keyframes rowIn{
+  from{opacity:0;transform:translateY(8px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+.mrow.cd-refreshed{animation:cdFlash .95s var(--ios)}
+@keyframes cdFlash{
+  0%{box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px rgba(245,130,0,.65),0 8px 20px -6px rgba(245,130,0,.35)}
+  100%{box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(12,28,66,.09),0 4px 12px -8px rgba(12,28,66,.14)}
+}
+.mrow .mico{
+  flex:none;
+  width:36px;height:36px;
+  border-radius:11px;
+  display:grid;place-items:center;
+  color:#fff;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.72);
+}
+.mrow .minfo{flex:1;min-width:0}
+.mrow .mtitle-row{display:flex;align-items:center;gap:6px;min-width:0}
+.mrow .minfo b{
+  font-size:13.5px;
+  font-weight:740;
+  color:var(--ink);
+  letter-spacing:-.015em;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mrow .minfo small{
+  display:block;
+  font-size:11.5px;
+  font-weight:620;
+  margin-top:2px;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cd-sync-pill{
+  flex:none;
+  font-variant-caps:all-small-caps;
+  font-size:9.5px;
+  font-weight:790;
+  letter-spacing:.05em;
+  padding:1.5px 6px;
+  border-radius:999px;
+  color:#9a4400;
+  background:rgba(245,130,0,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+.mrow .mcta{flex:none;display:flex;align-items:center;gap:6px;margin-left:2px}
+.mrow .mcta button{
+  height:32px;
+  padding:0 13px;
+  border:0;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:730;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  color:#fff;
+  background:linear-gradient(180deg,#3da2ff,#007aff);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 8px 16px -7px rgba(0,112,255,.55);
+}
+.mrow .mcta button.switch-btn{
+  color:var(--blue-deep);
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,243,255,.90));
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,122,255,.3),0 4px 10px -6px rgba(0,112,255,.35);
+}
+.stopped-pill{
+  height:24px;
+  display:inline-flex;
+  align-items:center;
+  font-variant-caps:all-small-caps;
+  font-size:10px;
+  font-weight:780;
+  letter-spacing:.05em;
+  padding:0 8.5px;
+  border-radius:999px;
+  color:#9a4400;
+  background:rgba(245,130,0,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+.cd-pill-live{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  height:26px;
+  padding:0 9px;
+  border-radius:999px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  color:#9a4400;
+  background:rgba(245,130,0,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(245,130,0,.28);
+}
+.cd-pill-live i{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:#f58200;
+  animation:sonar 1.5s infinite;
+}
+.cd-bar{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:2.5px;
+  background:rgba(12,28,66,.06);
+  overflow:hidden;
+}
+.cd-bar-fill{
+  height:100%;
+  width:var(--bp,0%);
+  border-radius:0 2px 2px 0;
+  transition:width .25s linear;
+}
+.m-cooldown .cd-bar-fill{background:linear-gradient(90deg,#ffbe3d,#f58200)}
+.m-success .cd-bar-fill{background:linear-gradient(90deg,#5ac8fa,#007aff)}
+
+.mrow.m-available .mico{background:linear-gradient(155deg,#34e89e,var(--mint))}
+.mrow.m-available .minfo small{color:#075824}
+.mrow.m-cooldown{opacity:.96}
+.mrow.m-cooldown .mico{background:linear-gradient(155deg,#ffbe3d,var(--amber))}
+.mrow.m-cooldown .minfo small{color:#9a4400;font-variant-numeric:tabular-nums}
+.mrow.m-requesting{
+  background:rgba(255,255,255,.94);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px rgba(0,122,255,.4),0 10px 22px -12px rgba(0,122,255,.38);
+}
+.mrow.m-requesting .mico{background:linear-gradient(155deg,#5ac8fa,var(--blue))}
+.mrow.m-requesting .minfo small{color:var(--blue-deep)}
+.mrow.m-success{
+  background:rgba(255,255,255,.90);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgba(0,122,255,.28);
+}
+.mrow.m-success .mico{background:linear-gradient(155deg,#5ac8fa,var(--blue))}
+.mrow.m-success .minfo small{color:var(--blue-deep);font-variant-numeric:tabular-nums}
+.mrow.m-exhausted{opacity:.66}
+.mrow.m-exhausted .mico{background:linear-gradient(155deg,#f43f5e,#be123c)}
+.mrow.m-exhausted .minfo b{text-decoration:line-through;color:var(--ink-2)}
+.mrow.m-exhausted .minfo small{color:#b80025;font-weight:680}
+.mrow.m-locked{opacity:.64}
+.mrow.m-locked .minfo small{color:var(--muted)}
+.limit-badge{
+  height:25px;
+  display:inline-flex;
+  align-items:center;
+  font-variant-caps:all-small-caps;
+  font-size:10.5px;
+  font-weight:790;
+  letter-spacing:.05em;
+  padding:0 9px;
+  border-radius:999px;
+  color:#b80025;
+  background:rgba(230,25,66,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+.empty-methods{
+  padding:14px;
+  border-radius:16px;
+  text-align:center;
+  font-size:12px;
+  font-weight:620;
+  color:var(--muted);
+  background:rgba(255,255,255,.68);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.08);
+}
+
+.ring-mini{position:relative;width:28px;height:28px;flex:none}
+.ring-mini svg{width:100%;height:100%;rotate:-90deg}
+.ring-mini circle{fill:none;stroke-width:3.2;stroke-linecap:round}
+.ring-mini .bed{stroke:rgba(0,122,255,.2)}
+.ring-mini .arc{stroke:var(--blue);stroke-dasharray:var(--rp,0) 100;transition:stroke-dasharray .25s linear}
+
+.autopanel{
+  margin-top:12px;
+  padding:13px 14px;
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,244,255,.86));
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(0,122,255,.24);
+}
+.autopanel.is-stopped{
+  background:linear-gradient(160deg,rgba(255,255,255,.90),rgba(255,246,235,.84));
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(245,130,0,.28);
+}
+.autopanel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.autopanel-head .lbl{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:740;color:var(--ink)}
+.autopanel-head .lbl i{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:sonar 1.8s infinite}
+.autopanel-head .lbl i.paused{background:var(--amber);animation:none}
+.autopanel-stop{
+  border:0;
+  background:rgba(230,25,66,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  color:#b80025;
+  font-size:11px;
+  font-weight:730;
+  padding:5.5px 12px;
+  border-radius:999px;
+}
+.autopanel-final{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-variant-caps:all-small-caps;
+  font-size:10px;
+  font-weight:790;
+  letter-spacing:.05em;
+  color:#9a4400;
+  background:rgba(245,130,0,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  padding:4px 9.5px;
+  border-radius:999px;
+}
+.autopanel-status{margin-top:9px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:710;line-height:1.35}
+.autopanel-status.wait{color:var(--blue-deep)}
+.autopanel-status.warn{color:#9a4400}
+.autopanel-status.ok{color:#075824}
+.autopanel-status.fail{color:#b80025}
+.cd-mini{font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+.autopanel-foot{
+  margin-top:9px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.attempt-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:10.5px;
+  font-weight:730;
+  color:var(--ink-2);
+  background:rgba(255,255,255,.94);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,28,66,.1);
+  padding:4px 10px;
+  border-radius:999px;
+}
+.lock-foot{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:10.5px;
+  font-weight:660;
+  color:var(--muted);
+}
+
+.log{
+  margin-top:10px;
+  border-radius:15px;
+  background:rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(12,28,66,.08);
+  overflow:hidden;
+}
+.log-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 12px 6px;
+  font-variant-caps:all-small-caps;
+  font-size:11px;
+  font-weight:760;
+  color:var(--muted);
+  letter-spacing:.05em;
+  border-bottom:1px solid rgba(12,28,66,.05);
+}
+.log-body-scroll{
+  max-height:190px;
+  overflow-y:auto;
+}
+.log-row{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  padding:8.5px 12px;
+  font-size:11.5px;
+  color:var(--ink-2);
+}
+.log-row+.log-row{border-top:1px solid rgba(12,28,66,.055)}
+.log-row i{
+  margin-top:1px;
+  width:18px;height:18px;
+  border-radius:50%;
+  flex:none;
+  display:grid;place-items:center;
+  color:#fff;
+}
+.log-row i.ok{background:linear-gradient(155deg,#34e89e,var(--mint))}
+.log-row i.fail{background:linear-gradient(155deg,#ffbe3d,var(--amber))}
+.log-row i.limit{background:linear-gradient(155deg,#ff4d6d,var(--rose))}
+.log-body{flex:1;min-width:0}
+.log-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.log-top b{color:var(--ink);font-weight:740;line-height:1.25}
+.log-status-pill{
+  font-variant-caps:all-small-caps;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.05em;
+  padding:1.5px 6.5px;
+  border-radius:999px;
+  line-height:1.2;
+}
+.log-status-pill.ok{color:#075824;background:rgba(48,209,88,.2)}
+.log-status-pill.fail{color:#9a4400;background:rgba(245,130,0,.18)}
+.log-status-pill.limit{color:#b80025;background:rgba(230,25,66,.16)}
+.log-sub{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  font-weight:600;
+  margin-top:2px;
+  line-height:1.35;
+}
+.log-row .lt{
+  margin-left:auto;
+  padding-top:1px;
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--muted);
+  white-space:nowrap;
+  flex:none;
+}
+
+.done-banner{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:rgba(255,255,255,.86);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(230,25,66,.22);
+  font-size:12px;
+  line-height:1.45;
+  color:var(--ink-2);
+  font-weight:620;
+  text-wrap:pretty;
+}
+.done-banner i{
+  flex:none;
+  width:30px;height:30px;
+  border-radius:50%;
+  background:rgba(230,25,66,.12);
+  display:grid;place-items:center;
+  color:#b80025;
+}
+.done-banner b{color:#b80025}
+
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:980;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgba(8,14,28,.40);
+  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  backdrop-filter:blur(16px) saturate(155%);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .28s var(--ios);
+}
+.modal-backdrop.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.modal-card{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  max-width:356px;
+  padding:18px 18px 17px;
+  border-radius:26px;
+  text-align:left;
+  background:
+    radial-gradient(90% 80% at 0% 0%,rgba(245,130,0,.16),transparent 58%),
+    radial-gradient(80% 75% at 100% 100%,rgba(230,25,66,.12),transparent 58%),
+    linear-gradient(155deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.82) 52%,rgba(255,255,255,.94) 100%);
+  box-shadow:
+    inset 0 2px 1px #fff,
+    inset 0 -1.5px 1px rgba(255,255,255,.85),
+    0 0 0 1px rgba(255,255,255,.96),
+    0 28px 56px -16px rgba(8,14,28,.40);
+  -webkit-backdrop-filter:blur(34px) saturate(220%);
+  backdrop-filter:blur(34px) saturate(220%);
+  transform:translateY(18px) scale(.94);
+  transition:transform .44s var(--spring);
+}
+.modal-backdrop.open .modal-card{
+  transform:translateY(0) scale(1);
+}
+.modal-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.modal-orb-wrap{
+  flex:none;
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  padding:2.5px;
+  background:linear-gradient(145deg,#ffffff 0%,rgba(245,130,0,.28) 100%);
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.95),
+    0 10px 20px -7px rgba(245,130,0,.42);
+}
+.modal-orb{
+  width:100%;
+  height:100%;
+  border-radius:11.5px;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(145deg,#ffbe3d 0%,#f58200 54%,#e61942 100%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.88);
+}
+.modal-head-text{flex:1;min-width:0}
+.modal-kicker{
+  display:block;
+  font-variant-caps:all-small-caps;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+  color:#9a4400;
+  line-height:1.15;
+}
+.modal-title{
+  margin:2px 0 0;
+  font-size:16.5px;
+  font-weight:780;
+  color:var(--ink);
+  letter-spacing:-.026em;
+  line-height:1.22;
+}
+.modal-target-box{
+  margin-top:13px;
+  padding:11px 12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.88);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 .5px rgba(12,28,66,.09),
+    0 6px 14px -10px rgba(12,28,66,.16);
+}
+.modal-target-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.modal-target-id{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.modal-target-iso{
+  flex:none;
+  width:28px;height:28px;
+  border-radius:9px;
+  display:grid;place-items:center;
+  font-size:10.5px;
+  font-weight:820;
+  letter-spacing:.04em;
+  color:var(--blue-deep);
+  background:linear-gradient(155deg,#ffffff 0%,rgba(235,244,255,.92) 100%);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,122,255,.22);
+}
+.modal-target-num{
+  font-family:var(--font-mono);
+  font-size:13.5px;
+  font-weight:760;
+  color:var(--ink);
+  letter-spacing:-.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.modal-target-pill{
+  flex:none;
+  padding:3px 8.5px;
+  border-radius:999px;
+  font-variant-caps:all-small-caps;
+  font-size:10px;
+  font-weight:790;
+  letter-spacing:.05em;
+  color:var(--blue-deep);
+  background:rgba(0,122,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+.modal-desc{
+  margin:9px 0 0;
+  padding-top:9px;
+  border-top:1px solid rgba(12,28,66,.065);
+  font-size:12.5px;
+  line-height:1.45;
+  color:var(--ink-2);
+  font-weight:560;
+}
+.modal-note{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  padding:9px 11px;
+  border-radius:13px;
+  background:rgba(230,25,66,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 .5px rgba(230,25,66,.18);
+  font-size:11.5px;
+  line-height:1.35;
+  font-weight:660;
+  color:#9f1239;
+}
+.modal-note svg{flex:none;color:#be123c}
+.modal-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:15px;
+}
+.modal-cancel{
+  height:45px;
+  border:0;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:720;
+  color:var(--ink);
+  background:rgba(255,255,255,.94);
+  box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgba(12,28,66,.14),0 6px 14px -8px rgba(12,28,66,.2);
+}
+.modal-confirm{
+  height:45px;
+  border:0;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:740;
+  color:#fff;
+  background:linear-gradient(180deg,#ff4d6d 0%,#e61942 55%,#be123c 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.72),
+    0 12px 24px -8px rgba(230,25,66,.52);
+}
+
+.toast{
+  position:fixed;
+  z-index:999;
+  top:calc(env(safe-area-inset-top,0px) + 12px);
+  left:0;right:0;
+  margin-inline:auto;
+  width:fit-content;
+  max-width:min(336px,calc(100% - 28px));
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:7px 16px 7px 7px;
+  border-radius:999px;
+  visibility:hidden;
+  opacity:0;
+  background:linear-gradient(155deg,rgba(18,24,40,.92),rgba(10,14,24,.86));
+  -webkit-backdrop-filter:blur(26px) saturate(200%);
+  backdrop-filter:blur(26px) saturate(200%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.4),
+    0 0 0 .5px rgba(255,255,255,.24),
+    0 18px 36px -10px rgba(6,10,18,.44);
+}
+.toast.show{visibility:visible;opacity:1;animation:toastIn .58s var(--spring) both}
+.toast.hide{visibility:visible;animation:toastOut .36s ease-in forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-44px) scale(.68)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-44px) scale(.68);visibility:hidden}}
+.toast-glyph{
+  flex:none;
+  width:28px;height:28px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--tc,#007aff);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55);
+}
+.toast[data-type=ok]{--tc:#1fb146}
+.toast[data-type=warn]{--tc:#f58200}
+.toast[data-type=info]{--tc:#007aff}
+#toastMsg{font-size:12.5px;font-weight:660;color:#fff;letter-spacing:-.01em}
+
+@media(max-width:380px){
+  .app{padding-inline:12px}
+  .masthead{padding:13px 14px 14px}
+  .hero-card,.hero-command{padding:14px 14px 13px}
+  .vcard-head{padding:12px 13px}
+  .vcard-body{padding:11px 13px 14px}
+  .mrow{padding:9px 10px;gap:9px}
+  .mrow .mcta button{padding:0 10.5px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>main.app{padding-bottom:120px!important}.toast{bottom:108px!important}</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="checkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#5ac8fa"/>
+      <stop offset=".55" stop-color="#007aff"/>
+      <stop offset="1" stop-color="#5856d6"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<main class="app">
+
+  <header class="glass tactile masthead">
+    <svg class="mast-geo" viewBox="0 0 160 120" fill="none" aria-hidden="true">
+      <circle cx="132" cy="24" r="24" stroke="#007aff" stroke-opacity=".22" stroke-width="1.2"/>
+      <circle cx="132" cy="24" r="46" stroke="#5856d6" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <circle cx="132" cy="24" r="70" stroke="#007aff" stroke-opacity=".11" stroke-width="1.2"/>
+      <path d="M96 94c18-16 40-18 58-8" stroke="#007aff" stroke-opacity=".18" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+
+    <div class="mast-top">
+      <span class="mast-suite">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.6 5.4L20.5 8l-4.2 4.1 1 5.9L12 15.2 6.7 18l1-5.9L3.5 8l5.9-.6L12 2z"/>
+        </svg>
+        MetaDetect Engine
+      </span>
+      <span class="live-chip"><span class="live-dot"></span>Live</span>
+    </div>
+
+    <div class="mast-main">
+      <div class="logo-bezel">
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l7.5 3.5v5.5c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10V6L12 2.5z"/>
+            <path d="M9.2 12.2l2 2 3.8-4"/>
+          </svg>
+        </div>
+      </div>
+      <div class="brand-text">
+        <h1>Verifikasi OTP</h1>
+        <div class="mast-meta">
+          <span class="mast-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            MetaDetect
+          </span>
+          <span class="mast-tag cap">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="6" rx="2"/>
+              <rect x="4" y="14" width="16" height="6" rx="2"/>
+            </svg>
+            Maks. 5 nomor
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="flow-stepper" id="stepperBar" aria-label="Tahapan verifikasi">
+    <div class="flow-rail" aria-hidden="true">
+      <div class="flow-rail-fill" id="flowRailFill"></div>
+    </div>
+    <div class="flow-step active" data-step="1">
+      <div class="flow-orb" data-orb>1</div>
+      <div class="flow-meta">
+        <span class="flow-kicker">Langkah 01</span>
+        <span class="flow-title">Input</span>
+      </div>
+    </div>
+    <div class="flow-step" data-step="2">
+      <div class="flow-orb" data-orb>2</div>
+      <div class="flow-meta">
+        <span class="flow-kicker">Langkah 02</span>
+        <span class="flow-title">Cek Status</span>
+      </div>
+    </div>
+    <div class="flow-step" data-step="3">
+      <div class="flow-orb" data-orb>3</div>
+      <div class="flow-meta">
+        <span class="flow-kicker">Langkah 03</span>
+        <span class="flow-title">Jalankan</span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="panel active" id="panel1">
+    <div class="glass tactile hero-card">
+      <svg class="hero-radar" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+        <circle cx="110" cy="30" r="26" stroke="#007aff" stroke-opacity=".20" stroke-width="1.2"/>
+        <circle cx="110" cy="30" r="48" stroke="#5856d6" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="30" r="72" stroke="#007aff" stroke-opacity=".12" stroke-width="1.2"/>
+      </svg>
+
+      <div class="hero-top-strip">
+        <span class="hero-stage-pill"><i></i>Tahap 01 · Persiapan</span>
+        <span class="hero-telemetry-pill">5 Kanal OTP</span>
+      </div>
+
+      <div class="hero-lockup">
+        <div class="hero-orb-wrap">
+          <div class="hero-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+              <path d="M8.5 9.5h7M8.5 14.5h4.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hero-head-text">
+          <h2 class="hero-title">Langkah 1 — Masukkan nomor</h2>
+          <span class="hero-subline">Deteksi otomatis seluruh kanal verifikasi</span>
+        </div>
+      </div>
+
+      <p class="hero-desc">Tempel hingga <strong>5 nomor</strong>. Sistem mendeteksi secara real-time seluruh metode verifikasi yang tersedia untuk setiap nomor:</p>
+
+      <div class="channel-strip" aria-label="Metode yang didukung">
+        <span class="ch-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="12" height="16" rx="2.5"/><rect x="13" y="8" width="8" height="13" rx="2"/></svg>
+          Perangkat Lain
+        </span>
+        <span class="ch-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 005 0v-1a9 9 0 10-3.6 7.2"/></svg>
+          Email
+        </span>
+        <span class="ch-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L4 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/></svg>
+          SMS
+        </span>
+        <span class="ch-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2.2 2A17 17 0 013 6.2 2 2 0 015 4z"/></svg>
+          Panggilan Suara
+        </span>
+        <span class="ch-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013.1 5.2 2 2 0 015.1 3h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L9 10.9a16 16 0 006.1 6.1l1.3-1.3a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/><path d="M14 4l4 4 4-4"/></svg>
+          Panggilan Tak Terjawab
+        </span>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3>Daftar nomor</h3>
+      <span class="micro" id="lineCounter">0/5 nomor</span>
+    </div>
+
+    <div class="glass input-box">
+      <div class="input-well">
+        <textarea id="numbersInput" inputmode="tel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tempel nomor di sini (maks. 5)&#10;Contoh:&#10;+6281234567890&#10;+628765432109"></textarea>
+      </div>
+      <div class="input-footer">
+        <span class="hint" id="inputHint">1 nomor per baris</span>
+        <div class="pill-row">
+          <button type="button" class="pill-btn" id="pasteBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="4" width="8" height="4" rx="1.5"/>
+              <path d="M16 6h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h2"/>
+            </svg>
+            Tempel
+          </button>
+          <button type="button" class="pill-btn" id="clearBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+            Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="primary-btn" id="startBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <span>Cek Status Metode Verifikasi</span>
+    </button>
+  </section>
+
+  <section class="panel" id="panel2">
+    <div class="glass check-scan">
+      <div class="radar-stage">
+        <span class="radar-pulse"></span>
+        <span class="radar-pulse p2"></span>
+        <span class="radar-pulse p3"></span>
+        <div class="radar-dish">
+          <div class="radar-sweep"></div>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="grid-c" cx="50" cy="50" r="34"/>
+            <circle class="grid-c" cx="50" cy="50" r="24"/>
+            <circle class="bed" cx="50" cy="50" r="43"/>
+            <circle class="arc" cx="50" cy="50" r="43" pathLength="100" id="checkRingArc"/>
+          </svg>
+          <div class="radar-core">
+            <b id="checkRingLabel">0/0</b>
+            <small>nomor dicek</small>
+          </div>
+        </div>
+      </div>
+      <p id="checkTitle">Mengambil status metode verifikasi…</p>
+      <p class="sub" id="checkSub">Mohon tunggu sebentar</p>
+    </div>
+
+    <div class="chk-list" id="checkList"></div>
+  </section>
+
+  <section class="panel" id="panel3">
+    <div class="glass tactile hero-card hero-command" id="heroStep3">
+      <svg class="hero-radar" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+        <circle cx="110" cy="30" r="26" stroke="#10b981" stroke-opacity=".24" stroke-width="1.2"/>
+        <circle cx="110" cy="30" r="48" stroke="#007aff" stroke-opacity=".18" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="30" r="72" stroke="#10b981" stroke-opacity=".14" stroke-width="1.2"/>
+        <circle cx="110" cy="30" r="96" stroke="#007aff" stroke-opacity=".10" stroke-width="1"/>
+      </svg>
+
+      <div class="hero-top-strip">
+        <span class="hero-stage-pill"><i></i>Tahap 03 · Otomatisasi Real-Time</span>
+        <span class="hero-telemetry-pill">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          Live Sync
+        </span>
+      </div>
+
+      <div class="hero-lockup">
+        <div class="hero-orb-wrap">
+          <div class="hero-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hero-head-text">
+          <h2 class="hero-title">Langkah 3 — Pilih &amp; jalankan</h2>
+          <span class="hero-subline">Kontrol pengiriman &amp; sinkronisasi cooldown</span>
+        </div>
+      </div>
+
+      <p class="hero-desc">Daftar metode ditampilkan secara <strong>real-time</strong> sesuai ketersediaan tiap nomor. Pilih salah satu untuk menjalankan pengiriman OTP otomatis.</p>
+
+      <div class="hero-dock">
+        <div class="dock-cell sb-run" id="dockRun"><small>Berjalan</small><b id="sumRunning">0</b></div>
+        <div class="dock-cell sb-done" id="dockDone"><small>Selesai</small><b id="sumDone">0</b></div>
+        <div class="dock-cell sb-stop" id="dockStop"><small>Dihentikan</small><b id="sumStopped">0</b></div>
+      </div>
+    </div>
+
+    <div id="cardsContainer"></div>
+
+    <div class="session-actions">
+      <button type="button" class="danger-ghost-btn" id="stopAllBtn" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/>
+        </svg>
+        Hentikan Semua Otomatisasi
+      </button>
+      <button type="button" class="ghost-btn" id="backToInputBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5L8 12l7 7"/>
+        </svg>
+        Mulai sesi baru
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-orb-wrap">
+        <div class="modal-orb">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>
+            <path d="M12 9v4M12 17h.01"/>
+          </svg>
+        </div>
+      </div>
+      <div class="modal-head-text">
+        <span class="modal-kicker">Konfirmasi Penghentian</span>
+        <h3 class="modal-title" id="confirmTitle">Hentikan Otomatisasi?</h3>
+      </div>
+    </div>
+
+    <div class="modal-target-box">
+      <div class="modal-target-row">
+        <div class="modal-target-id">
+          <span class="modal-target-iso" id="confirmTargetIso">ID</span>
+          <span class="modal-target-num" id="confirmTargetNum">+6281234567890</span>
+        </div>
+        <span class="modal-target-pill" id="confirmTargetBadge">SMS</span>
+      </div>
+      <p class="modal-desc" id="confirmDesc">Apakah Anda yakin akan memberhentikan proses ini?</p>
+    </div>
+
+    <div class="modal-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+        <path d="M8 11V7a4 4 0 018 0v4"/>
+      </svg>
+      <span>Proses yang sudah dihentikan tidak dapat dilanjutkan kembali.</span>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="modal-cancel" id="confirmCancelBtn">Batal</button>
+      <button type="button" class="modal-confirm" id="confirmProceedBtn">Ya, Hentikan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-glyph" id="toastGlyph"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const MAX_NUMBERS = 5;
+
+const METHOD_CATALOG = {
+  other_device: {
+    id: 'other_device',
+    name: 'Perangkat Lain',
+    readyHint: 'Notifikasi perangkat tertaut tersedia',
+    cdSec: [45, 110],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="12" height="16" rx="2.5"/><path d="M8 17h2"/><rect x="13" y="8" width="8" height="13" rx="2"/><path d="M16.5 18.5h1"/></svg>'
+  },
+  email: {
+    id: 'email',
+    name: 'Email',
+    readyHint: 'Kode OTP ke email terdaftar tersedia',
+    cdSec: [50, 120],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 005 0v-1a9 9 0 10-3.6 7.2"/></svg>'
+  },
+  sms: {
+    id: 'sms',
+    name: 'SMS',
+    readyHint: 'Pesan teks OTP tersedia untuk diminta',
+    cdSec: [60, 150],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L4 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>'
+  },
+  voice: {
+    id: 'voice',
+    name: 'Panggilan Suara',
+    readyHint: 'Panggilan suara otomatis tersedia',
+    cdSec: [90, 210],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2.2 2A17 17 0 013 6.2 2 2 0 015 4z"/><path d="M15.5 4.5a5 5 0 014 4M15.5 8a2 2 0 011.5 1.5"/></svg>'
+  },
+  missed_call: {
+    id: 'missed_call',
+    name: 'Panggilan Tak Terjawab',
+    readyHint: 'Verifikasi otomatis via misscall tersedia',
+    cdSec: [55, 130],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2A19.8 19.8 0 013.1 5.2 2 2 0 015.1 3h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L9 10.9a16 16 0 006.1 6.1l1.3-1.3a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/><path d="M14 4l4 4 4-4"/><path d="M18 8V3"/></svg>'
+  },
+  fallback: {
+    id: 'custom',
+    name: 'Verifikasi Alternatif',
+    readyHint: 'Tersedia untuk diminta',
+    cdSec: [60, 150],
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3.5v5.5c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10V6L12 2.5z"/><path d="M9.5 12h5M12 9.5v5"/></svg>'
+  }
+};
+
+const ALL_METHOD_KEYS = ['other_device', 'email', 'sms', 'voice', 'missed_call'];
+
+function getMethodMeta(m){
+  const base = METHOD_CATALOG[m.id] || METHOD_CATALOG.fallback;
+  return {
+    id: m.id,
+    name: m.name || base.name,
+    readyHint: m.hint || base.readyHint,
+    cdSec: base.cdSec,
+    icon: base.icon
+  };
+}
+
+const SVG_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_CHECK_SM = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_WARN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 7v6M12 17v.2"/></svg>';
+const SVG_LIMIT = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M7.5 16.5l9-9"/></svg>';
+const SVG_GLOBE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>';
+const SVG_COPY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+const SVG_LOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+
+const DIAL = Object.fromEntries("1:US 7:RU 20:EG 27:ZA 30:GR 31:NL 32:BE 33:FR 34:ES 36:HU 39:IT 40:RO 41:CH 43:AT 44:GB 45:DK 46:SE 47:NO 48:PL 49:DE 51:PE 52:MX 54:AR 55:BR 56:CL 57:CO 58:VE 60:MY 61:AU 62:ID 63:PH 64:NZ 65:SG 66:TH 81:JP 82:KR 84:VN 86:CN 90:TR 91:IN 92:PK 93:AF 94:LK 95:MM 98:IR 212:MA 213:DZ 216:TN 218:LY 225:CI 233:GH 234:NG 237:CM 254:KE 255:TZ 256:UG 351:PT 353:IE 358:FI 380:UA 420:CZ 670:TL 673:BN 852:HK 853:MO 855:KH 856:LA 880:BD 886:TW 961:LB 962:JO 964:IQ 965:KW 966:SA 967:YE 968:OM 971:AE 973:BH 974:QA 977:NP".split(' ').map(x=>x.split(':')));
+const regionNames = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['id'], {type:'region'}) : null;
+function dialCode(digits){ return [1,2,3].map(n=>digits.slice(0,n)).find(c=>DIAL[c]) || ''; }
+
+function normalizePhone(raw){
+  let cleaned = String(raw || '').trim().replace(/[^\d+]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('00')) cleaned = '+' + cleaned.slice(2);
+  let digits = cleaned.replace(/\D/g, '');
+  if (!digits || digits.length < 7 || digits.length > 15) return '';
+  if (digits.startsWith('08')) digits = '62' + digits.slice(1);
+  return '+' + digits;
+}
+
+function parsePhoneInput(text){
+  const chunks = String(text || '').split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean);
+  const valid = [];
+  const seen = new Set();
+  let invalidCount = 0;
+  let duplicateCount = 0;
+  for (const chunk of chunks){
+    const norm = normalizePhone(chunk);
+    if (!norm){
+      invalidCount++;
+      continue;
+    }
+    if (seen.has(norm)){
+      duplicateCount++;
+      continue;
+    }
+    seen.add(norm);
+    valid.push(norm);
+  }
+  return { valid, invalidCount, duplicateCount };
+}
+
+function detectCountry(raw){
+  let digits = String(raw||'').replace(/\D/g,'');
+  if (digits.startsWith('08')) digits = '62'+digits.slice(1);
+  const code = dialCode(digits);
+  if (!code) return { iso:'--', name:'Internasional' };
+  const iso = DIAL[code];
+  let name = iso;
+  try { name = (regionNames && regionNames.of(iso)) || iso; } catch(e){}
+  return { iso, name };
+}
+function regionBadgeContent(iso){
+  return /^[A-Z]{2}$/.test(iso) ? escapeHtml(iso) : SVG_GLOBE;
+}
+function fmtDur(sec){
+  sec = Math.max(0, Math.ceil(Number(sec)||0));
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const state = { entries: [], step: 1, pendingStop: null, sessionId: 0 };
+
+const el = {
+  numbersInput: document.getElementById('numbersInput'),
+  lineCounter: document.getElementById('lineCounter'),
+  inputHint: document.getElementById('inputHint'),
+  startBtn: document.getElementById('startBtn'),
+  stopAllBtn: document.getElementById('stopAllBtn'),
+  backToInputBtn: document.getElementById('backToInputBtn'),
+  cardsContainer: document.getElementById('cardsContainer'),
+  checkList: document.getElementById('checkList'),
+  checkRingArc: document.getElementById('checkRingArc'),
+  checkRingLabel: document.getElementById('checkRingLabel'),
+  checkTitle: document.getElementById('checkTitle'),
+  checkSub: document.getElementById('checkSub'),
+  heroStep3: document.getElementById('heroStep3'),
+  dockRun: document.getElementById('dockRun'),
+  dockDone: document.getElementById('dockDone'),
+  dockStop: document.getElementById('dockStop'),
+  sumRunning: document.getElementById('sumRunning'),
+  sumDone: document.getElementById('sumDone'),
+  sumStopped: document.getElementById('sumStopped'),
+  flowRailFill: document.getElementById('flowRailFill'),
+  confirmModal: document.getElementById('confirmModal'),
+  confirmTitle: document.getElementById('confirmTitle'),
+  confirmTargetIso: document.getElementById('confirmTargetIso'),
+  confirmTargetNum: document.getElementById('confirmTargetNum'),
+  confirmTargetBadge: document.getElementById('confirmTargetBadge'),
+  confirmDesc: document.getElementById('confirmDesc'),
+  confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+  confirmProceedBtn: document.getElementById('confirmProceedBtn'),
+  toast: document.getElementById('toast'),
+  toastGlyph: document.getElementById('toastGlyph'),
+  toastMsg: document.getElementById('toastMsg')
+};
+
+document.addEventListener('pointermove', e => {
+  const card = e.target.closest('.glass');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, {passive:true});
+
+document.addEventListener('pointerdown', e => {
+  const card = e.target.closest('.tactile');
+  if (!card || e.target.closest('button,textarea')) return;
+  card.classList.add('pressed');
+}, {passive:true});
+
+const releasePressed = () => {
+  document.querySelectorAll('.tactile.pressed').forEach(c => c.classList.remove('pressed'));
+};
+document.addEventListener('pointerup', releasePressed, {passive:true});
+document.addEventListener('pointercancel', releasePressed, {passive:true});
+
+let toastTimer = null;
+function showToast(msg, type){
+  const kind = type === 'ok' || type === 'warn' ? type : 'info';
+  const paths = { ok:'M5 12.5l4.5 4.5L19 7.5', warn:'M12 6v8M12 18v.1', info:'M12 11v7M12 6v.1' };
+  el.toastGlyph.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[kind]+'"/></svg>';
+  el.toastMsg.textContent = msg;
+  el.toast.dataset.type = kind;
+  el.toast.classList.remove('show','hide'); void el.toast.offsetWidth;
+  el.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.toast.classList.replace('show','hide'), 2400);
+}
+
+function openStopConfirm(target){
+  if (target === 'all'){
+    const runningEntries = state.entries.filter(e => e.status === 'running');
+    if (!runningEntries.length) return;
+    state.pendingStop = { mode: 'all' };
+    el.confirmTitle.textContent = 'Hentikan Semua Proses?';
+    el.confirmTargetIso.innerHTML = SVG_GLOBE;
+    el.confirmTargetNum.textContent = runningEntries.length + ' Nomor Aktif';
+    el.confirmTargetBadge.textContent = 'Semua Sesi';
+    el.confirmDesc.textContent = 'Apakah Anda yakin akan memberhentikan seluruh otomatisasi OTP yang sedang berjalan?';
+  } else {
+    const entry = state.entries.find(e => e.id === target);
+    if (!entry || entry.status !== 'running') return;
+    const activeM = entry.methods.find(m => m.id === entry.activeMethodId);
+    state.pendingStop = { mode: 'single', entryId: entry.id };
+    el.confirmTitle.textContent = 'Hentikan Otomatisasi?';
+    el.confirmTargetIso.innerHTML = regionBadgeContent(entry.iso);
+    el.confirmTargetNum.textContent = entry.number;
+    el.confirmTargetBadge.textContent = activeM ? getMethodMeta(activeM).name : 'Aktif';
+    el.confirmDesc.textContent = 'Apakah Anda yakin akan memberhentikan proses otomatis pada nomor ini?';
+  }
+  el.confirmModal.classList.add('open');
+  el.confirmCancelBtn.focus({ preventScroll: true });
+}
+
+function closeStopConfirm(){
+  state.pendingStop = null;
+  el.confirmModal.classList.remove('open');
+}
+
+function goToStep(n){
+  state.step = n;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel'+n).classList.add('active');
+  el.flowRailFill.style.width = ((n - 1) * 50) + '%';
+  document.querySelectorAll('.flow-step').forEach(s=>{
+    const idx = Number(s.dataset.step);
+    const orb = s.querySelector('[data-orb]');
+    s.classList.toggle('done', idx < n);
+    s.classList.toggle('active', idx === n);
+    if (idx < n) orb.innerHTML = SVG_CHECK;
+    else orb.textContent = idx;
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateLineCounter(){
+  const { valid, invalidCount } = parsePhoneInput(el.numbersInput.value);
+  el.lineCounter.textContent = Math.min(valid.length, MAX_NUMBERS) + '/' + MAX_NUMBERS + ' nomor';
+  if (valid.length > MAX_NUMBERS){
+    el.inputHint.textContent = 'Maksimal ' + MAX_NUMBERS + ' nomor — kelebihan diabaikan';
+    el.inputHint.classList.add('warn');
+  } else if (invalidCount > 0){
+    el.inputHint.textContent = invalidCount + ' baris format tidak valid';
+    el.inputHint.classList.add('warn');
+  } else {
+    el.inputHint.textContent = '1 nomor per baris';
+    el.inputHint.classList.remove('warn');
+  }
+}
+
+function updateSummary(){
+  const running = state.entries.filter(e=>e.status==='running').length;
+  const done = state.entries.filter(e=>e.status==='done').length;
+  const stopped = state.entries.filter(e=>e.status==='stopped').length;
+  el.sumRunning.textContent = running;
+  el.sumDone.textContent = done;
+  el.sumStopped.textContent = stopped;
+  el.dockRun.classList.toggle('has-val', running > 0);
+  el.dockDone.classList.toggle('has-val', done > 0);
+  el.dockStop.classList.toggle('has-val', stopped > 0);
+  el.stopAllBtn.style.display = running > 0 ? 'flex' : 'none';
+  if (el.heroStep3) el.heroStep3.classList.toggle('is-active', running > 0);
+}
+
+function normalizeMethod(raw){
+  const now = Date.now();
+  const id = String(raw.id || 'custom').trim();
+  const base = METHOD_CATALOG[id] || METHOD_CATALOG.fallback;
+  const cdEnd = Number(raw.cooldownEnd) || 0;
+  const status = raw.status || (cdEnd > now ? 'cooldown' : 'available');
+  const cdStart = Number(raw.cooldownStartAt) || Number(raw.lastSuccessAt) || (cdEnd > now ? now : 0);
+  return {
+    id,
+    name: raw.name || base.name,
+    hint: raw.hint || base.readyHint,
+    status,
+    cooldownStartAt: cdStart,
+    cooldownEnd: cdEnd,
+    lastSuccessAt: Number(raw.lastSuccessAt) || cdStart,
+    attempts: Number(raw.attempts) || 0,
+    cdUpdatedAt: Number(raw.cdUpdatedAt) || 0
+  };
+}
+
+function applyOtherCooldowns(entry, skipMethodId, cooldownMap){
+  if (!cooldownMap || typeof cooldownMap !== 'object') return;
+  const now = Date.now();
+  entry.methods.forEach(other => {
+    if (other.id === skipMethodId || other.status === 'exhausted') return;
+    if (!Object.prototype.hasOwnProperty.call(cooldownMap, other.id)) return;
+    const newSec = Number(cooldownMap[other.id]);
+    if (newSec > 0){
+      other.status = 'cooldown';
+      other.cooldownStartAt = now;
+      other.cooldownEnd = now + newSec * 1000;
+      other.cdUpdatedAt = now;
+    } else {
+      other.status = 'available';
+      other.cooldownStartAt = 0;
+      other.cooldownEnd = 0;
+      other.cdUpdatedAt = now;
+    }
+  });
+}
+
+function fetchMethodStatus(number, cb){
+  if (window.AndroidBridge && typeof window.AndroidBridge.checkMethods === 'function'){
+    try {
+      const rawOut = window.AndroidBridge.checkMethods(number);
+      if (rawOut && typeof rawOut.then === 'function'){
+        rawOut.then(res => {
+          const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+          cb(Array.isArray(parsed) ? parsed.map(normalizeMethod) : []);
+        }).catch(() => cb([]));
+        return;
+      }
+      const res = typeof rawOut === 'string' ? JSON.parse(rawOut) : rawOut;
+      if (Array.isArray(res)){
+        cb(res.map(normalizeMethod));
+        return;
+      }
+    } catch(e){}
+  }
+  const delay = rand(500, 1150);
+  setTimeout(() => {
+    const activeKeys = ALL_METHOD_KEYS.filter(key => {
+      if (key === 'sms' || key === 'voice') return Math.random() < 0.92;
+      if (key === 'missed_call') return Math.random() < 0.65;
+      if (key === 'other_device') return Math.random() < 0.55;
+      if (key === 'email') return Math.random() < 0.50;
+      return true;
+    });
+    const chosen = activeKeys.length ? activeKeys : ['sms', 'voice'];
+    const methods = chosen.map(key => {
+      const base = METHOD_CATALOG[key];
+      const inCooldown = Math.random() < 0.25;
+      const cdSec = rand(18, 65);
+      return normalizeMethod({
+        id: key,
+        name: base.name,
+        status: inCooldown ? 'cooldown' : 'available',
+        cooldownStartAt: inCooldown ? Date.now() : 0,
+        cooldownEnd: inCooldown ? Date.now() + cdSec * 1000 : 0,
+        attempts: 0
+      });
+    });
+    cb(methods);
+  }, delay);
+}
+
+function requestOtp(entry, methodId, attempts, cb){
+  if (window.AndroidBridge && typeof window.AndroidBridge.requestOtp === 'function'){
+    try {
+      const handleBridgeRes = res => {
+        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+        if (parsed && (parsed.status || typeof parsed.success === 'boolean')){
+          const st = parsed.status || (parsed.limited ? 'limit' : (parsed.success ? 'ok' : 'fail'));
+          cb({
+            status: st,
+            cooldownSec: Number(parsed.cooldownSec) || 60,
+            otherCooldowns: parsed.otherCooldowns || null,
+            message: parsed.message || ''
+          });
+          return true;
+        }
+        return false;
+      };
+      const rawOut = window.AndroidBridge.requestOtp(entry.number, methodId, attempts);
+      if (rawOut && typeof rawOut.then === 'function'){
+        rawOut.then(res => {
+          if (!handleBridgeRes(res)) cb({ status: 'fail', cooldownSec: 15 });
+        }).catch(() => cb({ status: 'fail', cooldownSec: 15 }));
+        return;
+      }
+      if (handleBridgeRes(rawOut)) return;
+    } catch(e){}
+  }
+  const delay = rand(700, 1400);
+  setTimeout(() => {
+    const base = METHOD_CATALOG[methodId] || METHOD_CATALOG.fallback;
+    const roll = Math.random();
+    const okChance = Math.max(0.22, 0.72 - attempts * 0.14);
+    const failChance = 0.18;
+    let status = 'ok';
+    if (roll < okChance) status = 'ok';
+    else if (roll < okChance + failChance) status = 'fail';
+    else status = 'limit';
+
+    const cooldownSec = status === 'ok'
+      ? rand(base.cdSec[0], base.cdSec[1]) + attempts * 15
+      : status === 'fail'
+        ? rand(10, 22)
+        : 0;
+
+    const otherCooldowns = {};
+    entry.methods.forEach(other => {
+      if (other.id === methodId || other.status === 'exhausted') return;
+      if (status === 'ok'){
+        const otherBase = METHOD_CATALOG[other.id] || METHOD_CATALOG.fallback;
+        otherCooldowns[other.id] = rand(
+          Math.max(25, Math.round(otherBase.cdSec[0] * 0.65)),
+          Math.round(otherBase.cdSec[1] * 0.85)
+        );
+      } else if (other.status === 'cooldown' && other.cooldownEnd > Date.now()){
+        otherCooldowns[other.id] = Math.max(5, Math.ceil((other.cooldownEnd - Date.now()) / 1000));
+      }
+    });
+
+    cb({ status, cooldownSec, otherCooldowns });
+  }, delay);
+}
+
+function createEntry(number){
+  const det = detectCountry(number);
+  return {
+    id: 'v_' + Date.now() + '_' + rand(1000,9999),
+    number, iso: det.iso, country: det.name,
+    status: 'checking',
+    methods: [],
+    activeMethodId: null,
+    log: [],
+    timer: null
+  };
+}
+
+function parseAndStart(){
+  const { valid, invalidCount, duplicateCount } = parsePhoneInput(el.numbersInput.value);
+  if (!valid.length){
+    showToast(invalidCount > 0 ? 'Format nomor telepon tidak valid' : 'Masukkan nomor dahulu', 'warn');
+    return;
+  }
+  const lines = valid.slice(0, MAX_NUMBERS);
+  el.numbersInput.value = lines.join('\n');
+  updateLineCounter();
+
+  if (valid.length > MAX_NUMBERS) showToast('Hanya 5 nomor pertama yang diproses', 'warn');
+  else if (duplicateCount > 0) showToast(duplicateCount + ' nomor duplikat digabungkan', 'info');
+
+  closeStopConfirm();
+  state.sessionId += 1;
+  state.entries.forEach(e => clearTimeout(e.timer));
+  state.entries = lines.map(createEntry);
+
+  goToStep(2);
+  renderCheckList();
+  runChecks(state.sessionId);
+}
+
+function renderCheckList(){
+  el.checkList.innerHTML = state.entries.map(entry => (
+    '<div class="chk-row" data-chk-id="'+entry.id+'">'+
+      '<div class="region-badge">'+regionBadgeContent(entry.iso)+'</div>'+
+      '<div class="chk-id"><b>'+escapeHtml(entry.number)+'</b><span>'+escapeHtml(entry.country)+'</span><div class="chk-pills" data-chk-pills></div></div>'+
+      '<span class="chk-state wait" data-chk-state>Antrean</span>'+
+    '</div>'
+  )).join('');
+  updateCheckRing(0);
+}
+
+function updateCheckRing(doneCount){
+  const total = state.entries.length;
+  const pct = total ? Math.round(doneCount/total*100) : 0;
+  el.checkRingArc.style.setProperty('--p', pct);
+  el.checkRingLabel.textContent = doneCount+'/'+total;
+  if (doneCount < total){
+    el.checkTitle.textContent = 'Mendeteksi metode verifikasi…';
+    el.checkSub.textContent = 'Memindai '+(doneCount+1)+' dari '+total+' nomor secara real-time';
+  } else {
+    el.checkTitle.textContent = 'Semua metode berhasil terdeteksi';
+    el.checkSub.textContent = 'Membuka panel kontrol…';
+  }
+}
+
+function runChecks(sid){
+  let doneCount = 0;
+  state.entries.forEach((entry, i) => {
+    const rowEl = el.checkList.querySelector('.chk-row[data-chk-id="'+entry.id+'"]');
+    const stateEl = rowEl && rowEl.querySelector('[data-chk-state]');
+    const pillsEl = rowEl && rowEl.querySelector('[data-chk-pills]');
+    setTimeout(() => {
+      if (state.sessionId !== sid) return;
+      if (stateEl && entry.status === 'checking'){
+        if (rowEl) rowEl.classList.add('is-scanning');
+        stateEl.className = 'chk-state doing';
+        stateEl.innerHTML = '<span class="spinner"></span>Memindai';
+      }
+    }, i*120);
+
+    fetchMethodStatus(entry.number, methods => {
+      if (state.sessionId !== sid) return;
+      entry.methods = methods;
+      entry.status = 'idle';
+      doneCount++;
+      if (rowEl) rowEl.classList.remove('is-scanning');
+      if (pillsEl){
+        pillsEl.innerHTML = methods.map(m => '<span class="chk-pill">'+escapeHtml(getMethodMeta(m).name)+'</span>').join('');
+      }
+      if (stateEl){
+        if (methods.length){
+          stateEl.className = 'chk-state ok';
+          stateEl.innerHTML = SVG_CHECK_SM + ' ' + methods.length + ' metode';
+        } else {
+          stateEl.className = 'chk-state empty';
+          stateEl.textContent = 'Kosong';
+        }
+      }
+      updateCheckRing(doneCount);
+      if (doneCount === state.entries.length){
+        setTimeout(() => {
+          if (state.sessionId !== sid) return;
+          goToStep(3);
+          renderAllCards();
+        }, 680);
+      }
+    });
+  });
+}
+
+function renderAllCards(){
+  el.cardsContainer.innerHTML = '';
+  state.entries.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'glass vcard';
+    card.dataset.entryId = entry.id;
+    el.cardsContainer.appendChild(card);
+    renderCard(entry);
+  });
+  updateSummary();
+}
+
+function stateBadge(entry){
+  const map = {
+    idle:    ['pick','Pilih metode'],
+    running: ['run','Otomatis aktif'],
+    stopped: ['stop','Dihentikan'],
+    done:    ['done','Semua limit']
+  };
+  const [cls,label] = map[entry.status] || ['done','—'];
+  return '<span class="vstate-badge '+cls+'"><i></i>'+label+'</span>';
+}
+
+function methodRowHtml(entry, m){
+  const meta = getMethodMeta(m);
+  const now = Date.now();
+  const isEntryStopped = entry.status === 'stopped';
+  const isEntryRunning = entry.status === 'running';
+  const isActiveTarget = entry.activeMethodId === m.id;
+  const isFreshUpdate = m.cdUpdatedAt && (now - m.cdUpdatedAt) < 4000;
+  let cls = 'mrow' + (isFreshUpdate ? ' cd-refreshed' : '') + (isEntryStopped ? ' m-locked' : '');
+  let right = '', bar = '', badge = '';
+
+  if (m.status === 'available'){
+    cls += ' m-available';
+    if (isEntryStopped){
+      right = isActiveTarget ? '<div class="mcta"><span class="stopped-pill">Dihentikan</span></div>' : '';
+      return rowShell(cls, meta, '', escapeHtml(meta.readyHint), right, '');
+    }
+    if (isEntryRunning && isActiveTarget){
+      right = '<div class="mcta"><span class="spinner"></span></div>';
+      return rowShell(cls, meta, '', 'Menyiapkan permintaan OTP…', right, '');
+    }
+    if (isFreshUpdate) badge = '<span class="cd-sync-pill">Siap</span>';
+    const btnLabel = isEntryRunning ? 'Alihkan' : 'Pilih &amp; Mulai';
+    const btnClass = isEntryRunning ? ' class="switch-btn"' : '';
+    right = '<div class="mcta"><button type="button"'+btnClass+' data-method="'+escapeHtml(m.id)+'">'+btnLabel+'</button></div>';
+    return rowShell(cls, meta, badge, escapeHtml(meta.readyHint), right, '');
+  }
+  if (m.status === 'cooldown'){
+    cls += ' m-cooldown';
+    const start = m.cooldownStartAt || now;
+    const total = Math.max(1, m.cooldownEnd - start);
+    const left = Math.max(0, m.cooldownEnd - now);
+    const pct = Math.min(100, Math.max(0, 100 * left / total)).toFixed(1);
+    if (isFreshUpdate && !isEntryStopped) badge = '<span class="cd-sync-pill">Sync</span>';
+    right = '<div class="mcta"><span class="cd-pill-live"><i></i><span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur(left/1000)+'</span></span></div>';
+    bar = '<div class="cd-bar"><div class="cd-bar-fill" data-cd-start="'+start+'" data-cd-end="'+m.cooldownEnd+'" style="--bp:'+pct+'%"></div></div>';
+    return rowShell(cls, meta, badge, 'Cooldown · sisa <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur(left/1000)+'</span>', right, bar);
+  }
+  if (m.status === 'requesting'){
+    cls += ' m-requesting';
+    right = '<div class="mcta"><span class="spinner"></span></div>';
+    return rowShell(cls, meta, '', 'Mengirim permintaan OTP…', right, '');
+  }
+  if (m.status === 'success'){
+    cls += ' m-success';
+    const start = m.lastSuccessAt || m.cooldownStartAt || now;
+    const total = Math.max(1, m.cooldownEnd - start);
+    const left = Math.max(0, m.cooldownEnd - now);
+    const pct = Math.min(100, Math.max(0, 100 * left / total)).toFixed(1);
+    right = '<div class="mcta"><span class="cd-pill-live" style="color:var(--blue-deep);background:rgba(0,122,255,.12);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,122,255,.25)"><span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur(left/1000)+'</span></span><div class="ring-mini"><svg viewBox="0 0 36 36"><circle class="bed" cx="18" cy="18" r="15"/><circle class="arc" data-ring-start="'+start+'" data-ring-end="'+m.cooldownEnd+'" cx="18" cy="18" r="15" pathLength="100" style="--rp:'+pct+'"/></svg></div></div>';
+    bar = '<div class="cd-bar"><div class="cd-bar-fill" data-cd-start="'+start+'" data-cd-end="'+m.cooldownEnd+'" style="--bp:'+pct+'%"></div></div>';
+    return rowShell(cls, meta, '', 'Terkirim · ulang otomatis <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur(left/1000)+'</span>', right, bar);
+  }
+  cls += ' m-exhausted';
+  right = '<div class="mcta"><span class="limit-badge">Limit</span></div>';
+  return rowShell(cls, meta, '', 'Metode verifikasi telah limit', right, '');
+}
+function rowShell(cls, meta, badgeHtml, subHtml, rightHtml, barHtml){
+  return '<div class="'+cls+'" data-method-row="'+escapeHtml(meta.id)+'">'+
+    '<div class="mico">'+meta.icon+'</div>'+
+    '<div class="minfo"><div class="mtitle-row"><b>'+escapeHtml(meta.name)+'</b>'+badgeHtml+'</div><small>'+subHtml+'</small></div>'+
+    rightHtml+
+    barHtml+
+  '</div>';
+}
+
+function autopanelHtml(entry){
+  if (!entry.activeMethodId || entry.status === 'done') return '';
+  const m = entry.methods.find(x=>x.id===entry.activeMethodId);
+  if (!m) return '';
+  const meta = getMethodMeta(m);
+  let statusLine = '';
+  if (entry.status === 'stopped') statusLine = '<div class="autopanel-status warn">'+SVG_WARN+' Proses dihentikan permanen · tidak dapat dilanjutkan</div>';
+  else if (m.status === 'requesting') statusLine = '<div class="autopanel-status wait"><span class="spinner"></span>Meminta OTP via '+escapeHtml(meta.name)+'…</div>';
+  else if (m.status === 'available') statusLine = '<div class="autopanel-status wait"><span class="spinner"></span>Menyiapkan permintaan OTP via '+escapeHtml(meta.name)+'…</div>';
+  else if (m.status === 'success') statusLine = '<div class="autopanel-status ok">'+SVG_CHECK_SM+' Berhasil · permintaan berikutnya dalam <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur((m.cooldownEnd-Date.now())/1000)+'</span></div>';
+  else if (m.status === 'cooldown') statusLine = '<div class="autopanel-status warn">'+SVG_WARN+' Menunggu cooldown '+escapeHtml(meta.name)+' · <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur((m.cooldownEnd-Date.now())/1000)+'</span></div>';
+  else if (m.status === 'exhausted') statusLine = '<div class="autopanel-status fail">'+SVG_LIMIT+' Metode '+escapeHtml(meta.name)+' telah limit</div>';
+
+  const logIcons = { ok: SVG_CHECK_SM, fail: SVG_WARN, limit: SVG_LIMIT };
+  const logLabels = { ok: 'Berhasil', fail: 'Gagal', limit: 'Limit' };
+
+  const logHtml = entry.log.slice(-8).reverse().map(l => {
+    const kind = l.type || (l.ok ? 'ok' : 'limit');
+    const pillText = l.statusLabel || logLabels[kind] || 'Gagal';
+    return '<div class="log-row">'+
+      '<i class="'+kind+'">'+(logIcons[kind] || SVG_WARN)+'</i>'+
+      '<div class="log-body">'+
+        '<div class="log-top"><b>'+escapeHtml(l.method)+'</b><span class="log-status-pill '+kind+'">'+escapeHtml(pillText)+'</span></div>'+
+        '<span class="log-sub">'+escapeHtml(l.msg)+'</span>'+
+      '</div>'+
+      '<span class="lt">'+escapeHtml(l.time)+'</span>'+
+    '</div>';
+  }).join('');
+
+  const rightControl = entry.status === 'running'
+    ? '<button type="button" class="autopanel-stop" data-stop="'+entry.id+'">Hentikan</button>'
+    : '<span class="autopanel-final">Sesi Berhenti</span>';
+
+  const footRight = entry.status === 'stopped'
+    ? '<span class="lock-foot">'+SVG_LOCK+' Terkunci</span>'
+    : '';
+
+  return '<div class="autopanel'+(entry.status==='stopped'?' is-stopped':'')+'">'+
+    '<div class="autopanel-head"><span class="lbl"><i class="'+(entry.status==='stopped'?'paused':'')+'"></i>Otomatisasi · '+escapeHtml(meta.name)+'</span>'+
+    rightControl +
+    '</div>'+statusLine+
+    '<div class="autopanel-foot"><span class="attempt-chip">Percobaan ke-'+m.attempts+'</span>'+footRight+'</div>'+
+    (entry.log.length ? '<div class="log"><div class="log-head"><span>Riwayat terbaru</span><span>'+entry.log.length+' log</span></div><div class="log-body-scroll">'+logHtml+'</div></div>' : '') +
+  '</div>';
+}
+
+function renderCard(entry){
+  const card = el.cardsContainer.querySelector('.vcard[data-entry-id="'+entry.id+'"]');
+  if (!card) return;
+  const allExhausted = entry.methods.length && entry.methods.every(m => m.status === 'exhausted');
+  if (allExhausted && entry.status !== 'done' && entry.status !== 'stopped'){
+    entry.status = 'done';
+    if (state.pendingStop && state.pendingStop.mode === 'single' && state.pendingStop.entryId === entry.id){
+      closeStopConfirm();
+    }
+  }
+
+  const availableCount = entry.methods.filter(m=>m.status==='available').length;
+  const stepTag = entry.status === 'idle'
+    ? '<span class="step-tag">'+availableCount+' dari '+entry.methods.length+' metode siap</span>'
+    : entry.status === 'running'
+      ? '<span class="step-tag">Berjalan otomatis</span>'
+      : entry.status === 'stopped'
+        ? '<span class="step-tag">Sesi dihentikan</span>'
+        : '<span class="step-tag">Semua metode telah limit</span>';
+
+  const methodsHtml = entry.methods.length
+    ? '<div class="methods-grid">' + entry.methods.map(m => methodRowHtml(entry, m)).join('') + '</div>'
+    : '<div class="empty-methods">Belum ada metode verifikasi yang tersedia untuk nomor ini.</div>';
+
+  const doneHtml = entry.status === 'done'
+    ? '<div class="done-banner"><i>'+SVG_LIMIT+'</i><span>Semua metode verifikasi nomor ini <b>telah limit</b> dan tidak bisa diminta lagi.</span></div>'
+    : '';
+
+  card.style.setProperty('--vk', entry.status==='done' ? '#e61942' : entry.status==='stopped' ? '#f58200' : '#007aff');
+  card.style.setProperty('--vk2', entry.status==='done' ? '#94a3b8' : entry.status==='stopped' ? '#fb7185' : '#5856d6');
+
+  card.innerHTML =
+    '<div class="vcard-head">'+
+      '<div class="region-badge">'+regionBadgeContent(entry.iso)+'</div>'+
+      '<div class="vid">'+
+        '<div class="vnum-row">'+
+          '<div class="vnum">'+escapeHtml(entry.number)+'</div>'+
+          '<button type="button" class="copy-num-btn" data-copy-num="'+escapeHtml(entry.number)+'" aria-label="Salin nomor">'+SVG_COPY+'</button>'+
+        '</div>'+
+        '<div class="vplace"><span>'+escapeHtml(entry.country)+'</span><span class="vplace-dot"></span><span>'+entry.methods.length+' kanal</span></div>'+
+      '</div>'+
+      stateBadge(entry)+
+    '</div>'+
+    '<div class="vcard-body">'+
+      '<div class="card-meta">'+
+        stepTag+
+        '<span class="rt-tag"><i></i>Real-Time</span>'+
+      '</div>'+
+      methodsHtml+
+      autopanelHtml(entry)+
+      doneHtml+
+    '</div>';
+
+  updateSummary();
+}
+
+function pickMethod(entry, methodId){
+  if (!entry || entry.status === 'stopped' || entry.status === 'done') return;
+  const m = entry.methods.find(x=>x.id===methodId);
+  if (!m || m.status !== 'available') return;
+  clearTimeout(entry.timer);
+  const now = Date.now();
+  entry.methods.forEach(other => {
+    if (other.id !== methodId && other.status === 'success'){
+      other.status = now >= other.cooldownEnd ? 'available' : 'cooldown';
+    }
+  });
+  entry.activeMethodId = methodId;
+  entry.status = 'running';
+  doRequest(entry, m);
+}
+
+function processOtpOutcome(entry, m, result){
+  if (entry.status === 'stopped') return;
+  const now = Date.now();
+  m.attempts += 1;
+  const meta = getMethodMeta(m);
+  const timeLabel = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  if (result.otherCooldowns){
+    applyOtherCooldowns(entry, m.id, result.otherCooldowns);
+  }
+
+  if (result.status === 'ok'){
+    const cdSec = Math.max(5, Number(result.cooldownSec) || 60);
+    m.status = 'success';
+    m.lastSuccessAt = now;
+    m.cooldownStartAt = now;
+    m.cooldownEnd = now + cdSec * 1000;
+    m.cdUpdatedAt = now;
+    entry.log.push({
+      type: 'ok',
+      statusLabel: 'Berhasil',
+      method: meta.name,
+      msg: result.message || ('OTP terkirim · cooldown ' + fmtDur(cdSec)),
+      time: timeLabel
+    });
+    renderCard(entry);
+    clearTimeout(entry.timer);
+    entry.timer = setTimeout(() => {
+      if (entry.status !== 'running') return;
+      doRequest(entry, m);
+    }, cdSec * 1000);
+    return;
+  }
+
+  if (result.status === 'fail'){
+    const retrySec = Math.max(5, Number(result.cooldownSec) || 15);
+    m.status = 'cooldown';
+    m.cooldownStartAt = now;
+    m.cooldownEnd = now + retrySec * 1000;
+    m.cdUpdatedAt = now;
+    entry.log.push({
+      type: 'fail',
+      statusLabel: 'Gagal',
+      method: meta.name,
+      msg: result.message || ('Gagal meminta OTP · coba ulang ' + fmtDur(retrySec)),
+      time: timeLabel
+    });
+    renderCard(entry);
+    clearTimeout(entry.timer);
+    entry.timer = setTimeout(() => {
+      if (entry.status !== 'running') return;
+      doRequest(entry, m);
+    }, retrySec * 1000);
+    return;
+  }
+
+  m.status = 'exhausted';
+  m.cooldownStartAt = 0;
+  m.cooldownEnd = 0;
+  entry.log.push({
+    type: 'limit',
+    statusLabel: 'Limit',
+    method: meta.name,
+    msg: result.message || 'Metode verifikasi telah limit',
+    time: timeLabel
+  });
+
+  const nextReady = entry.methods.find(x => x.status === 'available');
+  if (nextReady){
+    entry.activeMethodId = nextReady.id;
+    renderCard(entry);
+    doRequest(entry, nextReady);
+    return;
+  }
+
+  const nextCooling = entry.methods
+    .filter(x => x.status === 'cooldown' && x.cooldownEnd > now)
+    .sort((a, b) => a.cooldownEnd - b.cooldownEnd)[0];
+
+  if (nextCooling){
+    entry.activeMethodId = nextCooling.id;
+    renderCard(entry);
+    clearTimeout(entry.timer);
+    entry.timer = setTimeout(() => {
+      if (entry.status !== 'running') return;
+      nextCooling.status = 'available';
+      doRequest(entry, nextCooling);
+    }, Math.max(250, nextCooling.cooldownEnd - now));
+    return;
+  }
+
+  entry.status = 'done';
+  renderCard(entry);
+}
+
+function doRequest(entry, m){
+  if (entry.status !== 'running' || m.status === 'requesting') return;
+  m.status = 'requesting';
+  renderCard(entry);
+  const sid = state.sessionId;
+  requestOtp(entry, m.id, m.attempts, result => {
+    if (state.sessionId !== sid || entry.status === 'stopped') return;
+    processOtpOutcome(entry, m, result);
+  });
+}
+
+function stopEntry(entry, silent){
+  if (!entry || entry.status !== 'running') return;
+  clearTimeout(entry.timer);
+  entry.status = 'stopped';
+  const now = Date.now();
+  entry.methods.forEach(m => {
+    if (m.status === 'requesting') m.status = 'available';
+    else if (m.status === 'success') m.status = now >= m.cooldownEnd ? 'available' : 'cooldown';
+  });
+  renderCard(entry);
+  if (!silent) showToast('Otomatisasi ' + entry.number + ' dihentikan permanen', 'warn');
+}
+
+function stopAll(){
+  let stoppedCount = 0;
+  state.entries.forEach(entry => {
+    if (entry.status === 'running'){
+      stopEntry(entry, true);
+      stoppedCount++;
+    }
+  });
+  if (stoppedCount > 0){
+    showToast(stoppedCount + ' proses otomatisasi dihentikan permanen', 'warn');
+  }
+}
+
+window.MetaDetectOTP = {
+  setMethods(number, methods){
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm);
+    if (!entry || !Array.isArray(methods)) return false;
+    entry.methods = methods.map(normalizeMethod);
+    if (entry.status === 'checking') entry.status = 'idle';
+    if (state.step === 3) renderCard(entry);
+    return true;
+  },
+  updateMethod(number, methodId, patch){
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm);
+    if (!entry) return false;
+    const idx = entry.methods.findIndex(m => m.id === methodId);
+    const stamped = Object.assign({}, patch, { id: methodId, cdUpdatedAt: Date.now() });
+    if (idx >= 0){
+      entry.methods[idx] = normalizeMethod(Object.assign({}, entry.methods[idx], stamped));
+    } else {
+      entry.methods.push(normalizeMethod(stamped));
+    }
+    if (state.step === 3) renderCard(entry);
+    return true;
+  },
+  syncCooldowns(number, cooldownMap){
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm);
+    if (!entry) return false;
+    applyOtherCooldowns(entry, null, cooldownMap);
+    if (state.step === 3) renderCard(entry);
+    return true;
+  },
+  applyOtpResult(number, methodId, result){
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm);
+    if (!entry) return false;
+    const m = entry.methods.find(x => x.id === methodId);
+    if (!m) return false;
+    processOtpOutcome(entry, m, result || { status: 'fail' });
+    return true;
+  },
+  stopNumber(number){
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm);
+    if (!entry || entry.status !== 'running') return false;
+    stopEntry(entry);
+    return true;
+  },
+  stopAll(){
+    stopAll();
+    return true;
+  },
+  getState(){
+    return state.entries.map(e => ({
+      number: e.number,
+      country: e.country,
+      status: e.status,
+      activeMethodId: e.activeMethodId,
+      methods: e.methods.map(m => ({ id: m.id, name: m.name, status: m.status, cooldownEnd: m.cooldownEnd, attempts: m.attempts })),
+      log: e.log.slice()
+    }));
+  }
+};
+
+setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll('.cd-mini[data-cd-end]').forEach(node => {
+    const end = Number(node.getAttribute('data-cd-end'));
+    node.textContent = fmtDur((end - now)/1000);
+  });
+  document.querySelectorAll('.ring-mini .arc[data-ring-end]').forEach(arc => {
+    const start = Number(arc.getAttribute('data-ring-start'));
+    const end = Number(arc.getAttribute('data-ring-end'));
+    const total = Math.max(1, end - start);
+    const left = Math.max(0, end - now);
+    arc.style.setProperty('--rp', Math.min(100, Math.max(0, 100 * left / total)).toFixed(1));
+  });
+  document.querySelectorAll('.cd-bar-fill[data-cd-end]').forEach(bar => {
+    const start = Number(bar.getAttribute('data-cd-start'));
+    const end = Number(bar.getAttribute('data-cd-end'));
+    const total = Math.max(1, end - start);
+    const left = Math.max(0, end - now);
+    bar.style.setProperty('--bp', Math.min(100, Math.max(0, 100 * left / total)).toFixed(1) + '%');
+  });
+  const needsRerender = new Set();
+  state.entries.forEach(entry => {
+    entry.methods.forEach(m => {
+      if (m.status === 'cooldown' && m.cooldownEnd > 0 && now >= m.cooldownEnd){
+        m.status = 'available';
+        m.cooldownEnd = 0;
+        m.cdUpdatedAt = now;
+        needsRerender.add(entry.id);
+      }
+    });
+  });
+  needsRerender.forEach(id => {
+    const e = state.entries.find(x=>x.id===id);
+    if (e) renderCard(e);
+  });
+}, 250);
+
+el.numbersInput.addEventListener('input', updateLineCounter);
+el.numbersInput.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+    e.preventDefault();
+    parseAndStart();
+  }
+});
+document.getElementById('pasteBtn').addEventListener('click', async () => {
+  try {
+    const text = (await navigator.clipboard.readText()).trim();
+    if (!text){ showToast('Clipboard kosong', 'info'); return; }
+    el.numbersInput.value = text;
+    updateLineCounter();
+    showToast('Nomor ditempel', 'ok');
+  } catch(e){
+    el.numbersInput.focus();
+    showToast('Tempel manual di kotak input', 'info');
+  }
+});
+document.getElementById('clearBtn').addEventListener('click', () => {
+  el.numbersInput.value = '';
+  updateLineCounter();
+});
+el.startBtn.addEventListener('click', parseAndStart);
+el.stopAllBtn.addEventListener('click', () => openStopConfirm('all'));
+el.confirmCancelBtn.addEventListener('click', closeStopConfirm);
+el.confirmModal.addEventListener('click', e => {
+  if (e.target === el.confirmModal) closeStopConfirm();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && el.confirmModal.classList.contains('open')) closeStopConfirm();
+});
+el.confirmProceedBtn.addEventListener('click', () => {
+  const pending = state.pendingStop;
+  closeStopConfirm();
+  if (!pending) return;
+  if (pending.mode === 'all'){
+    stopAll();
+  } else if (pending.mode === 'single'){
+    const entry = state.entries.find(x => x.id === pending.entryId);
+    if (entry && entry.status === 'running') stopEntry(entry);
+  }
+});
+
+el.backToInputBtn.addEventListener('click', () => {
+  closeStopConfirm();
+  state.sessionId += 1;
+  state.entries.forEach(e=>clearTimeout(e.timer));
+  state.entries = [];
+  el.numbersInput.value = '';
+  updateLineCounter();
+  goToStep(1);
+});
+
+el.cardsContainer.addEventListener('click', async e => {
+  const copyBtn = e.target.closest('[data-copy-num]');
+  if (copyBtn){
+    const num = copyBtn.getAttribute('data-copy-num');
+    try {
+      await navigator.clipboard.writeText(num);
+      showToast('Nomor ' + num + ' disalin', 'ok');
+    } catch(err){
+      showToast(num, 'info');
+    }
+    return;
+  }
+  const stopBtn = e.target.closest('[data-stop]');
+  if (stopBtn){
+    openStopConfirm(stopBtn.getAttribute('data-stop'));
+    return;
+  }
+  const btn = e.target.closest('[data-method]');
+  if (btn){
+    const card = btn.closest('.vcard');
+    const entry = state.entries.find(x => x.id === card.dataset.entryId);
+    if (entry) pickMethod(entry, btn.getAttribute('data-method'));
+  }
+});
+
+updateLineCounter();
+})();
+@@MD_OTP_ENDSCRIPT@@
+</body>
+</html>
 </script>
 </body>
 </html>
