@@ -5839,13 +5839,37 @@ html body nav.nav-dock{background:#fdfdff!important}
     const frame = document.getElementById('verifyFrame');
     const source = document.getElementById('verifyPageSource');
     if (!frame || !source || frame.dataset.loaded === '1') return;
-    const html = source.textContent.replace(/@@MD_OTP_ENDSCRIPT@@/g, '<\/script>');
+    const pageHtml = source.textContent.replace(/@@MD_OTP_ENDSCRIPT@@/g, '<\/script>');
     frame.addEventListener('load', () => {
-      const modal = frame.contentDocument.getElementById('confirmModal');
-      new MutationObserver(() => document.body.classList.toggle('verify-modal',
-        modal.classList.contains('open'))).observe(modal, { attributes: true });
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        // Suntik bridge native ke iframe agar OTP tidak jatuh ke fallback kosong.
+        if (frame.contentWindow && window.AndroidBridge) {
+          frame.contentWindow.AndroidBridge = window.AndroidBridge;
+        }
+        // Forward native async OTP callbacks into iframe
+        window.onCheckMethodsResult = window.onCheckMethodsResult || function(number, methodsJson) {
+          try {
+            if (frame.contentWindow && frame.contentWindow.onCheckMethodsResult)
+              frame.contentWindow.onCheckMethodsResult(number, methodsJson);
+          } catch (e) {}
+        };
+        window.onRequestOtpResult = window.onRequestOtpResult || function(requestId, resultJson) {
+          try {
+            if (frame.contentWindow && frame.contentWindow.onRequestOtpResult)
+              frame.contentWindow.onRequestOtpResult(requestId, resultJson);
+          } catch (e) {}
+        };
+        const modal = doc.getElementById('confirmModal');
+        if (modal) {
+          new MutationObserver(() => document.body.classList.toggle('verify-modal',
+            modal.classList.contains('open'))).observe(modal, { attributes: true, attributeFilter: ['class'] });
+        }
+      } catch (err) {
+        console.warn('verifyFrame bridge inject failed', err);
+      }
     });
-    frame.srcdoc = html;
+    frame.srcdoc = pageHtml;
     frame.dataset.loaded = '1';
   }
 
@@ -6480,12 +6504,19 @@ html body nav.nav-dock{background:#fdfdff!important}
         }
         return;
       }
-      state.settings.bioLock = want;
-      saveSettings();
-      showToast(want ? 'Kunci biometrik aktif (simulasi web)' : 'Kunci biometrik dimatikan', 'info');
+      // Tanpa native bridge, fitur ini tidak diizinkan berpura-pura aktif.
+      e.target.checked = !!state.settings.bioLock;
+      showToast('Kunci biometrik hanya berfungsi di APK MetaDetect (sensor perangkat).', 'warn');
     });
     el.secEncrypt.addEventListener('change', e => {
-      state.settings.encryptHistory = e.target.checked;
+      const want = !!e.target.checked;
+      const hasNative = !!(window.AndroidBridge && typeof AndroidBridge.storeEncryptedHistory === 'function');
+      if (want && !hasNative) {
+        e.target.checked = !!state.settings.encryptHistory;
+        showToast('Enkripsi Keystore hanya tersedia di APK MetaDetect.', 'warn');
+        return;
+      }
+      state.settings.encryptHistory = want;
       saveSettings();
       if (!state.settings.encryptHistory && window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
         try { AndroidBridge.clearEncryptedHistory(); } catch (err) {}
@@ -6493,7 +6524,7 @@ html body nav.nav-dock{background:#fdfdff!important}
       saveHistory();
       if (state.activeTab === 'history') renderHistoryView();
       showToast(state.settings.encryptHistory
-        ? 'Enkripsi riwayat aktif — data diamankan di HP ini'
+        ? 'Enkripsi riwayat aktif — disimpan lewat Android Keystore'
         : 'Enkripsi riwayat dimatikan', 'info');
     });
     el.secAlert.addEventListener('change', e => {
@@ -6508,9 +6539,8 @@ html body nav.nav-dock{background:#fdfdff!important}
         }
         return;
       }
-      state.settings.loginAlert = want;
-      saveSettings();
-      showToast(want ? 'Peringatan login aktif (simulasi web)' : 'Peringatan login dimatikan', 'info');
+      e.target.checked = !!state.settings.loginAlert;
+      showToast('Peringatan login membutuhkan izin notifikasi di APK MetaDetect.', 'warn');
     });
     el.toggleParticles.addEventListener('change', e => {
       state.settings.particles = e.target.checked;
@@ -6686,6 +6716,14 @@ html body nav.nav-dock{background:#fdfdff!important}
       state.counts = { ready: 0, cooldown: 0, other: 0 };
       state.selectedHistoryId = null;
       try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (/^metadetect/i.test(k) || k === STORAGE_KEY_HISTORY) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      if (window.AndroidBridge && typeof AndroidBridge.clearEncryptedHistory === 'function') {
+        try { AndroidBridge.clearEncryptedHistory(); } catch (err) {}
+      }
       updateAllViews();
       showToast('Semua data lokal dihapus', 'ok');
     });
@@ -8662,7 +8700,7 @@ button:disabled{opacity:.42;pointer-events:none}
         </div>
       </div>
 
-      <p class="hero-desc">Tempel hingga <strong>5 nomor</strong>. Sistem mendeteksi secara real-time seluruh metode verifikasi yang tersedia untuk setiap nomor:</p>
+      <p class="hero-desc">Tempel hingga <strong>5 nomor</strong>. Sistem memuat status real-time 5 metode verifikasi (Perangkat Lain, Email, SMS, Panggilan Suara, Panggilan Tak Terjawab) untuk setiap nomor:</p>
 
       <div class="channel-strip" aria-label="Metode yang didukung">
         <span class="ch-chip">
@@ -8784,7 +8822,7 @@ button:disabled{opacity:.42;pointer-events:none}
         </div>
       </div>
 
-      <p class="hero-desc">Daftar metode ditampilkan secara <strong>real-time</strong> sesuai ketersediaan tiap nomor. Pilih salah satu untuk menjalankan pengiriman OTP otomatis.</p>
+      <p class="hero-desc">Lima metode ditampilkan lengkap dari server secara <strong>real-time</strong>: Perangkat Lain, Email, SMS, Panggilan Suara, Panggilan Tak Terjawab. <strong>Pilih metode</strong> → bot request OTP. <strong>Berhasil</strong> → request ulang otomatis setelah cooldown. <strong>Gagal</strong> → pilih metode lain yang masih tersedia. Selesai saat semua metode limit.</p>
 
       <div class="hero-dock">
         <div class="dock-cell sb-run" id="dockRun"><small>Berjalan</small><b id="sumRunning">0</b></div>
@@ -9154,6 +9192,30 @@ function normalizeMethod(raw){
   };
 }
 
+/** Selalu tampilkan 5 kanal lengkap, status digabung dari server real-time. */
+const METHOD_ORDER = ['other_device', 'email', 'sms', 'voice', 'missed_call'];
+
+function mergeFullMethodCatalog(serverMethods){
+  const byId = Object.create(null);
+  (serverMethods || []).forEach(raw => {
+    const m = normalizeMethod(raw);
+    if (m && m.id) byId[m.id] = m;
+  });
+  return METHOD_ORDER.map(id => {
+    if (byId[id]) return byId[id];
+    const base = METHOD_CATALOG[id] || METHOD_CATALOG.fallback;
+    return normalizeMethod({
+      id,
+      name: base.name,
+      status: 'available',
+      attempts: 0,
+      cooldownStartAt: 0,
+      cooldownEnd: 0
+    });
+  });
+}
+
+
 function applyOtherCooldowns(entry, skipMethodId, cooldownMap){
   if (!cooldownMap || typeof cooldownMap !== 'object') return;
   const now = Date.now();
@@ -9175,111 +9237,148 @@ function applyOtherCooldowns(entry, skipMethodId, cooldownMap){
   });
 }
 
+
+/* Async bridge registries — native tidak memblokir UI thread */
+var __pendingMethodChecks = Object.create(null);
+var __pendingOtpRequests = Object.create(null);
+
+function __normalizePhoneKey(n){
+  return String(n || '').replace(/\D/g, '');
+}
+
+window.onCheckMethodsResult = function(number, methodsJson){
+  try {
+    const key = __normalizePhoneKey(number);
+    const cb = __pendingMethodChecks[key] || __pendingMethodChecks[String(number || '')];
+    delete __pendingMethodChecks[key];
+    delete __pendingMethodChecks[String(number || '')];
+    let parsed = methodsJson;
+    if (typeof parsed === 'string') {
+      try { parsed = JSON.parse(parsed); } catch (e) { parsed = []; }
+    }
+    const list = Array.isArray(parsed) ? parsed.map(normalizeMethod) : [];
+    if (typeof cb === 'function') cb(list);
+  } catch (e) {
+    console.warn('onCheckMethodsResult', e);
+  }
+};
+
+window.onRequestOtpResult = function(requestId, resultJson){
+  try {
+    const cb = __pendingOtpRequests[requestId];
+    delete __pendingOtpRequests[requestId];
+    let parsed = resultJson;
+    if (typeof parsed === 'string') {
+      try { parsed = JSON.parse(parsed); } catch (e) { parsed = null; }
+    }
+    if (typeof cb !== 'function') return;
+    if (parsed && (parsed.status || typeof parsed.success === 'boolean')) {
+      const st = parsed.status || (parsed.success ? 'ok' : 'fail');
+      cb({
+        status: st,
+        cooldownSec: Number(parsed.cooldownSec) || 60,
+        otherCooldowns: parsed.otherCooldowns || null,
+        message: parsed.message || ''
+      });
+    } else {
+      cb({ status: 'fail', cooldownSec: 12, message: 'Respons OTP tidak valid' });
+    }
+  } catch (e) {
+    console.warn('onRequestOtpResult', e);
+  }
+};
+
 function fetchMethodStatus(number, cb){
   if (window.AndroidBridge && typeof window.AndroidBridge.checkMethods === 'function'){
     try {
+      const key = __normalizePhoneKey(number);
+      __pendingMethodChecks[key] = cb;
+      __pendingMethodChecks[String(number || '')] = cb;
+      // Timeout safety — jangan biarkan UI stuck
+      const tid = setTimeout(function(){
+        if (__pendingMethodChecks[key] === cb) {
+          delete __pendingMethodChecks[key];
+          delete __pendingMethodChecks[String(number || '')];
+          if (typeof showToast === 'function') showToast('Timeout memuat kanal OTP', 'warn');
+          cb([]);
+        }
+      }, 25000);
+      const prev = cb;
+      __pendingMethodChecks[key] = function(list){
+        clearTimeout(tid);
+        prev(list);
+      };
+      __pendingMethodChecks[String(number || '')] = __pendingMethodChecks[key];
+
       const rawOut = window.AndroidBridge.checkMethods(number);
-      if (rawOut && typeof rawOut.then === 'function'){
-        rawOut.then(res => {
-          const parsed = typeof res === 'string' ? JSON.parse(res) : res;
-          cb(Array.isArray(parsed) ? parsed.map(normalizeMethod) : []);
-        }).catch(() => cb([]));
-        return;
-      }
-      const res = typeof rawOut === 'string' ? JSON.parse(rawOut) : rawOut;
-      if (Array.isArray(res)){
-        cb(res.map(normalizeMethod));
-        return;
-      }
-    } catch(e){}
+      // Jika native masih sync-array (versi lama), proses langsung
+      try {
+        const res = typeof rawOut === 'string' ? JSON.parse(rawOut) : rawOut;
+        if (Array.isArray(res)) {
+          clearTimeout(tid);
+          delete __pendingMethodChecks[key];
+          delete __pendingMethodChecks[String(number || '')];
+          cb(res.map(normalizeMethod));
+          return;
+        }
+        // pending: true → tunggu onCheckMethodsResult
+        if (res && res.pending) return;
+      } catch (e) {}
+      return;
+    } catch(e){
+      console.warn('fetchMethodStatus bridge', e);
+    }
   }
-  const delay = rand(500, 1150);
   setTimeout(() => {
-    const activeKeys = ALL_METHOD_KEYS.filter(key => {
-      if (key === 'sms' || key === 'voice') return Math.random() < 0.92;
-      if (key === 'missed_call') return Math.random() < 0.65;
-      if (key === 'other_device') return Math.random() < 0.55;
-      if (key === 'email') return Math.random() < 0.50;
-      return true;
-    });
-    const chosen = activeKeys.length ? activeKeys : ['sms', 'voice'];
-    const methods = chosen.map(key => {
-      const base = METHOD_CATALOG[key];
-      const inCooldown = Math.random() < 0.25;
-      const cdSec = rand(18, 65);
-      return normalizeMethod({
-        id: key,
-        name: base.name,
-        status: inCooldown ? 'cooldown' : 'available',
-        cooldownStartAt: inCooldown ? Date.now() : 0,
-        cooldownEnd: inCooldown ? Date.now() + cdSec * 1000 : 0,
-        attempts: 0
-      });
-    });
-    cb(methods);
-  }, delay);
+    if (typeof showToast === 'function') {
+      showToast('Status kanal OTP membutuhkan engine Android (APK).', 'warn');
+    }
+    cb([]);
+  }, 80);
 }
 
 function requestOtp(entry, methodId, attempts, cb){
   if (window.AndroidBridge && typeof window.AndroidBridge.requestOtp === 'function'){
     try {
-      const handleBridgeRes = res => {
-        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
-        if (parsed && (parsed.status || typeof parsed.success === 'boolean')){
-          const st = parsed.status || (parsed.limited ? 'limit' : (parsed.success ? 'ok' : 'fail'));
-          cb({
-            status: st,
-            cooldownSec: Number(parsed.cooldownSec) || 60,
-            otherCooldowns: parsed.otherCooldowns || null,
-            message: parsed.message || ''
-          });
-          return true;
-        }
-        return false;
-      };
       const rawOut = window.AndroidBridge.requestOtp(entry.number, methodId, attempts);
-      if (rawOut && typeof rawOut.then === 'function'){
-        rawOut.then(res => {
-          if (!handleBridgeRes(res)) cb({ status: 'fail', cooldownSec: 15 });
-        }).catch(() => cb({ status: 'fail', cooldownSec: 15 }));
+      const res = typeof rawOut === 'string' ? JSON.parse(rawOut) : rawOut;
+      if (res && res.pending && res.requestId) {
+        const rid = res.requestId;
+        const tid = setTimeout(function(){
+          if (__pendingOtpRequests[rid]) {
+            delete __pendingOtpRequests[rid];
+            cb({ status: 'fail', cooldownSec: 12, message: 'Timeout meminta OTP' });
+          }
+        }, 30000);
+        __pendingOtpRequests[rid] = function(result){
+          clearTimeout(tid);
+          cb(result);
+        };
         return;
       }
-      if (handleBridgeRes(rawOut)) return;
-    } catch(e){}
-  }
-  const delay = rand(700, 1400);
-  setTimeout(() => {
-    const base = METHOD_CATALOG[methodId] || METHOD_CATALOG.fallback;
-    const roll = Math.random();
-    const okChance = Math.max(0.22, 0.72 - attempts * 0.14);
-    const failChance = 0.18;
-    let status = 'ok';
-    if (roll < okChance) status = 'ok';
-    else if (roll < okChance + failChance) status = 'fail';
-    else status = 'limit';
-
-    const cooldownSec = status === 'ok'
-      ? rand(base.cdSec[0], base.cdSec[1]) + attempts * 15
-      : status === 'fail'
-        ? rand(10, 22)
-        : 0;
-
-    const otherCooldowns = {};
-    entry.methods.forEach(other => {
-      if (other.id === methodId || other.status === 'exhausted') return;
-      if (status === 'ok'){
-        const otherBase = METHOD_CATALOG[other.id] || METHOD_CATALOG.fallback;
-        otherCooldowns[other.id] = rand(
-          Math.max(25, Math.round(otherBase.cdSec[0] * 0.65)),
-          Math.round(otherBase.cdSec[1] * 0.85)
-        );
-      } else if (other.status === 'cooldown' && other.cooldownEnd > Date.now()){
-        otherCooldowns[other.id] = Math.max(5, Math.ceil((other.cooldownEnd - Date.now()) / 1000));
+      // Compat sync response
+      if (res && (res.status || typeof res.success === 'boolean')) {
+        const st = res.status || (res.success ? 'ok' : 'fail');
+        cb({
+          status: st,
+          cooldownSec: Number(res.cooldownSec) || 60,
+          otherCooldowns: res.otherCooldowns || null,
+          message: res.message || ''
+        });
+        return;
       }
+    } catch(e){
+      console.warn('requestOtp bridge', e);
+    }
+  }
+  setTimeout(() => {
+    cb({
+      status: 'fail',
+      cooldownSec: 8,
+      otherCooldowns: null,
+      message: 'Engine OTP native belum tersedia. Buka lewat APK MetaDetect.'
     });
-
-    cb({ status, cooldownSec, otherCooldowns });
-  }, delay);
+  }, 80);
 }
 
 function createEntry(number){
@@ -9338,7 +9437,7 @@ function updateCheckRing(doneCount){
     el.checkTitle.textContent = 'Mendeteksi metode verifikasi…';
     el.checkSub.textContent = 'Memindai '+(doneCount+1)+' dari '+total+' nomor secara real-time';
   } else {
-    el.checkTitle.textContent = 'Semua metode berhasil terdeteksi';
+    el.checkTitle.textContent = 'Pemindaian kanal selesai';
     el.checkSub.textContent = 'Membuka panel kontrol…';
   }
 }
@@ -9360,7 +9459,7 @@ function runChecks(sid){
 
     fetchMethodStatus(entry.number, methods => {
       if (state.sessionId !== sid) return;
-      entry.methods = methods;
+      entry.methods = mergeFullMethodCatalog(methods);
       entry.status = 'idle';
       doneCount++;
       if (rowEl) rowEl.classList.remove('is-scanning');
@@ -9373,7 +9472,7 @@ function runChecks(sid){
           stateEl.innerHTML = SVG_CHECK_SM + ' ' + methods.length + ' metode';
         } else {
           stateEl.className = 'chk-state empty';
-          stateEl.textContent = 'Kosong';
+          stateEl.textContent = 'Engine belum siap';
         }
       }
       updateCheckRing(doneCount);
@@ -9402,7 +9501,7 @@ function renderAllCards(){
 
 function stateBadge(entry){
   const map = {
-    idle:    ['pick','Pilih metode'],
+    idle:    ['pick','Pilih metode tersedia'],
     running: ['run','Otomatis aktif'],
     stopped: ['stop','Dihentikan'],
     done:    ['done','Semua limit']
@@ -9544,7 +9643,7 @@ function renderCard(entry){
 
   const methodsHtml = entry.methods.length
     ? '<div class="methods-grid">' + entry.methods.map(m => methodRowHtml(entry, m)).join('') + '</div>'
-    : '<div class="empty-methods">Belum ada metode verifikasi yang tersedia untuk nomor ini.</div>';
+    : '<div class="empty-methods">Menunggu status kanal dari server… Jika kosong, engine belum siap atau nomor diblokir total.</div>';
 
   const doneHtml = entry.status === 'done'
     ? '<div class="done-banner"><i>'+SVG_LIMIT+'</i><span>Semua metode verifikasi nomor ini <b>telah limit</b> dan tidak bisa diminta lagi.</span></div>'
@@ -9601,10 +9700,12 @@ function processOtpOutcome(entry, m, result){
   const meta = getMethodMeta(m);
   const timeLabel = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
+  // Sync cooldown kanal lain dari server (real-time)
   if (result.otherCooldowns){
     applyOtherCooldowns(entry, m.id, result.otherCooldowns);
   }
 
+  // ── BERHASIL: cooldown → request ulang otomatis metode yang sama ──
   if (result.status === 'ok'){
     const cdSec = Math.max(5, Number(result.cooldownSec) || 60);
     m.status = 'success';
@@ -9612,81 +9713,95 @@ function processOtpOutcome(entry, m, result){
     m.cooldownStartAt = now;
     m.cooldownEnd = now + cdSec * 1000;
     m.cdUpdatedAt = now;
+    entry.status = 'running';
+    entry.activeMethodId = m.id;
     entry.log.push({
       type: 'ok',
       statusLabel: 'Berhasil',
       method: meta.name,
-      msg: result.message || ('OTP terkirim · cooldown ' + fmtDur(cdSec)),
+      msg: result.message || ('OTP terkirim · request ulang otomatis setelah ' + fmtDur(cdSec)),
       time: timeLabel
     });
     renderCard(entry);
     clearTimeout(entry.timer);
     entry.timer = setTimeout(() => {
       if (entry.status !== 'running') return;
+      if (m.status === 'exhausted') return;
+      m.status = 'available';
       doRequest(entry, m);
     }, cdSec * 1000);
     return;
   }
 
+  // ── GAGAL: kembali ke mode pilih metode yang masih tersedia ──
   if (result.status === 'fail'){
-    const retrySec = Math.max(5, Number(result.cooldownSec) || 15);
-    m.status = 'cooldown';
-    m.cooldownStartAt = now;
-    m.cooldownEnd = now + retrySec * 1000;
-    m.cdUpdatedAt = now;
+    const retrySec = Math.max(0, Number(result.cooldownSec) || 0);
+    if (retrySec > 0){
+      m.status = 'cooldown';
+      m.cooldownStartAt = now;
+      m.cooldownEnd = now + retrySec * 1000;
+      m.cdUpdatedAt = now;
+    } else {
+      m.status = 'available';
+      m.cooldownStartAt = 0;
+      m.cooldownEnd = 0;
+      m.cdUpdatedAt = now;
+    }
+    entry.activeMethodId = null;
+    entry.status = 'idle';
+    clearTimeout(entry.timer);
+    entry.timer = null;
     entry.log.push({
       type: 'fail',
       statusLabel: 'Gagal',
       method: meta.name,
-      msg: result.message || ('Gagal meminta OTP · coba ulang ' + fmtDur(retrySec)),
+      msg: (result.message || 'Gagal meminta OTP') + ' · pilih metode yang tersedia',
       time: timeLabel
     });
     renderCard(entry);
-    clearTimeout(entry.timer);
-    entry.timer = setTimeout(() => {
-      if (entry.status !== 'running') return;
-      doRequest(entry, m);
-    }, retrySec * 1000);
+    if (typeof showToast === 'function') {
+      showToast('Gagal di ' + meta.name + '. Pilih metode lain yang tersedia.', 'warn');
+    }
     return;
   }
 
+  // ── LIMIT: metode ini habis; user pilih kanal lain atau selesai ──
   m.status = 'exhausted';
   m.cooldownStartAt = 0;
   m.cooldownEnd = 0;
+  m.cdUpdatedAt = now;
+  entry.activeMethodId = null;
+  clearTimeout(entry.timer);
+  entry.timer = null;
   entry.log.push({
     type: 'limit',
     statusLabel: 'Limit',
     method: meta.name,
-    msg: result.message || 'Metode verifikasi telah limit',
+    msg: result.message || ('Limit · ' + meta.name + ' tidak bisa diminta lagi'),
     time: timeLabel
   });
 
-  const nextReady = entry.methods.find(x => x.status === 'available');
-  if (nextReady){
-    entry.activeMethodId = nextReady.id;
+  const hasAvailable = entry.methods.some(x => x.status === 'available');
+  const hasCooling = entry.methods.some(x =>
+    (x.status === 'cooldown' || x.status === 'success') && x.cooldownEnd > now
+  );
+
+  if (hasAvailable || hasCooling){
+    // Masih ada kanal lain — user memilih manual
+    entry.status = 'idle';
     renderCard(entry);
-    doRequest(entry, nextReady);
+    if (typeof showToast === 'function') {
+      showToast(meta.name + ' limit. Pilih metode verifikasi yang masih tersedia.', 'info');
+    }
     return;
   }
 
-  const nextCooling = entry.methods
-    .filter(x => x.status === 'cooldown' && x.cooldownEnd > now)
-    .sort((a, b) => a.cooldownEnd - b.cooldownEnd)[0];
-
-  if (nextCooling){
-    entry.activeMethodId = nextCooling.id;
-    renderCard(entry);
-    clearTimeout(entry.timer);
-    entry.timer = setTimeout(() => {
-      if (entry.status !== 'running') return;
-      nextCooling.status = 'available';
-      doRequest(entry, nextCooling);
-    }, Math.max(250, nextCooling.cooldownEnd - now));
-    return;
-  }
-
+  // Semua metode habis
   entry.status = 'done';
   renderCard(entry);
+  if (typeof showToast === 'function') {
+    showToast('Semua metode verifikasi sudah limit untuk nomor ini.', 'warn');
+  }
 }
 
 function doRequest(entry, m){
