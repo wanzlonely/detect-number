@@ -1902,6 +1902,11 @@ class MainActivity : AppCompatActivity() {
         else -> methodId.ifBlank { "sms" }
     }
 
+    /**
+     * Fallback saat engine gagal/belum siap.
+     * Jangan mengembalikan status "available" palsu — itu membuat UI OTP terlihat siap padahal tidak.
+     * allCooldownSec > 0 → cooldown nyata; selain itu → unavailable.
+     */
     private fun defaultMethodsArray(allCooldownSec: Int = 0): JSONArray {
         val now = System.currentTimeMillis()
         val catalog = listOf(
@@ -1913,7 +1918,7 @@ class MainActivity : AppCompatActivity() {
         )
         val arr = JSONArray()
         for ((id, name) in catalog) {
-            val status = if (allCooldownSec > 0) "cooldown" else "available"
+            val status = if (allCooldownSec > 0) "cooldown" else "unavailable"
             arr.put(
                 JSONObject()
                     .put("id", id)
@@ -1922,6 +1927,7 @@ class MainActivity : AppCompatActivity() {
                     .put("attempts", 0)
                     .put("cooldownStartAt", if (allCooldownSec > 0) now else 0)
                     .put("cooldownEnd", if (allCooldownSec > 0) now + allCooldownSec * 1000L else 0)
+                    .put("hint", if (allCooldownSec > 0) "Cooldown dari engine" else "Engine belum siap / status kanal tidak tersedia")
             )
         }
         return arr
