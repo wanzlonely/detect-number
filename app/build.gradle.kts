@@ -56,9 +56,18 @@ android {
             if (ciSigningEnabled) {
                 signingConfig = signingConfigs.getByName("ciDebug")
             }
+            isMinifyEnabled = false
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            if (ciSigningEnabled) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
         }
     }
 
