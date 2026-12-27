@@ -520,8 +520,15 @@ class MainActivity : AppCompatActivity() {
         uiWebView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            // Local asset UI only — block broader filesystem / content-provider access from JS.
             settings.allowFileAccess = true
-            settings.allowContentAccess = true
+            settings.allowContentAccess = false
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                settings.safeBrowsingEnabled = true
+            }
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             clearCache(true)
             clearHistory()
@@ -1097,6 +1104,9 @@ class MainActivity : AppCompatActivity() {
             settings.domStorageEnabled = false
             settings.allowFileAccess = true
             settings.allowContentAccess = false
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.blockNetworkLoads = true
             addJavascriptInterface(JsBridge(), "AndroidBridge")
             webViewClient = object : WebViewClient() {
