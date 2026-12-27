@@ -22,6 +22,7 @@ var WADetector = (() => {
   __export(bridge_entry_exports, {
     buildDualPayloads: () => buildDualPayloads,
     buildMethodPayload: () => buildMethodPayload,
+    buildRegisterPayload: () => buildRegisterPayload,
     parseDualResponse: () => parseDualResponse,
     configureDetector: () => configureDetector,
     getEngineInfo: () => getEngineInfo,
@@ -3198,6 +3199,44 @@ var WADetector = (() => {
       body: "ENC=" + enc,
       method_param: String(method || "sms"),
       phoneInfo: Object.assign({}, parsed, { accuracyFlags, lengthCheck: lenCheck }),
+      session: session,
+      token: waToken,
+      meta: { engineVersion: ENGINE_VERSION, version, device, iosVersion: iosVer, platform, business: isBusiness }
+    };
+  }
+
+  async function buildRegisterPayload(session, code, options) {
+    const opts = (options && typeof options === "object") ? options : {};
+    if (!session || typeof session !== "object" || !session.cc || !session.in) {
+      return { success: false, error: "Sesi registrasi kosong — request OTP dulu", error_code: "NO_SESSION" };
+    }
+    const codeStr = String(code || "").replace(/\D/g, "");
+    if (codeStr.length < 6) {
+      return { success: false, error: "Kode OTP harus 6 digit", error_code: "BAD_CODE" };
+    }
+    const version = opts.version || (__runtimeCfg && __runtimeCfg.version) || DEFAULT_WA_BUSINESS_VERSION;
+    const platform = opts.platform || "smb_ios";
+    const isBusiness = opts.business !== undefined ? !!opts.business : (__runtimeCfg ? __runtimeCfg.business : true);
+    const device = opts.device || (__runtimeCfg && __runtimeCfg.device) || "iPhone_15_Pro";
+    const iosVer = opts.iosVersion || (__runtimeCfg && __runtimeCfg.iosVersion) || "18.1";
+    const userAgent = buildUserAgent(version, platform, device, iosVer);
+    const waToken = opts.token || computeWAMobileToken(version, session.in, isBusiness);
+    const extraPairs = [
+      ["code", codeStr],
+      ["entered", "1"],
+      ["method", String(opts.method || "sms")],
+      ["simnum", "0"]
+    ];
+    const plaintext = serializeSessionQuery(session, waToken, extraPairs);
+    const enc = await encryptWAQuery(plaintext);
+    return {
+      success: true,
+      userAgent,
+      url: "https://v.whatsapp.net/v2/register",
+      method: "POST",
+      body: "ENC=" + enc,
+      code: codeStr,
+      phoneInfo: { cc: session.cc, in: session.in, lg: session.lg, iso: session.lc },
       meta: { engineVersion: ENGINE_VERSION, version, device, iosVersion: iosVer, platform, business: isBusiness }
     };
   }
@@ -3206,6 +3245,7 @@ var WADetector = (() => {
     window.WADetector = {
       buildDualPayloads,
       buildMethodPayload,
+      buildRegisterPayload,
       parseDualResponse,
       configureDetector,
       getEngineInfo,
