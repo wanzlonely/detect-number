@@ -1,4 +1,4 @@
-const { getBearer, revokeSession, rateLimit, json, method } = require("./'_lib");
+const { getBearer, revokeSession, rateLimit, json, method } = require("./_lib");
 
 module.exports = async function handler(req, res) {
   if (!method(req, res, "POST")) return;
