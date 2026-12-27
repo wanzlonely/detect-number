@@ -4246,42 +4246,6 @@ html body .filter-pills .filter-pill.active[data-filter]{background:#fff!importa
 html body #hdViewportStatusText,html body #hdViewportStatusText *{-webkit-mask:none!important;mask:none!important;animation:none!important;color:#0b0d12!important;-webkit-text-fill-color:#0b0d12!important}
 html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body #lineCounter::after,html body #resultsTotalLabel::after{display:none!important}
 </style>
-  <style>
-html body #view-scan .section-head{margin:28px 4px 14px!important;align-items:center;justify-content:space-between;gap:10px}
-html body #view-scan .results-head-right{display:flex;align-items:center;gap:8px}
-html body #view-scan #toggleDensityBtn{min-height:32px;padding:0 14px!important;border-radius:999px!important;background:#fff!important;font:650 12px/1 -apple-system,system-ui,sans-serif!important;color:#0b0d12!important}
-html body #view-scan #workspaceBox{padding:14px!important;border-radius:28px!important;background:#fff!important;backdrop-filter:none!important}
-html body #view-scan #numbers{box-sizing:border-box;width:100%;min-height:180px;padding:16px!important;border:0!important;border-radius:18px!important;background:#f4f6fb!important;resize:none;font-size:14.5px!important;line-height:1.85!important}
-html body #view-scan .input-footer{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:12px 0 0!important;padding:0!important;border:0!important}
-html body #view-scan .input-hint{text-align:center;font:600 12px/1.3 -apple-system,system-ui,sans-serif!important}
-html body #view-scan .pill-actions{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important;width:100%}
-html body #view-scan .action-pill{min-width:0!important;min-height:58px;padding:8px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0!important;border-radius:16px!important;background:#f4f6fb!important;box-shadow:none!important;font-size:11.5px!important;font-weight:600}
-html body #view-scan .cta-row{margin-top:14px!important}
-html body #view-scan #startScanBtn{min-height:56px;border-radius:20px!important;font-size:15.5px!important}
-html body #view-scan .results-toolbar{display:flex;flex-direction:column;gap:10px}
-html body #view-scan .results-toolbar>*{margin:0!important}
-html body #view-scan #resultSearchInput{box-sizing:border-box;width:100%;height:48px;padding:0 18px!important;border:0!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 .5px #1e28501f}
-html body #view-scan #filterPills{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px!important;padding:4px!important;margin:0!important;overflow:visible!important;border-radius:16px;background:#7676801f;-webkit-mask:none!important;mask:none!important}
-html body #view-scan #filterPills .filter-pill{min-width:0!important;width:100%;height:38px;min-height:38px;margin:0!important;padding:0 2px!important;display:flex;align-items:center;justify-content:center;gap:4px;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;font-size:11.5px!important;white-space:nowrap}
-html body #view-scan #filterPills .filter-pill.active[data-filter]{background:#fff!important;box-shadow:0 3px 8px #0000001f!important}
-html body #view-scan .quick-export-row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
-html body #view-scan .quick-export-row button{min-width:0!important;min-height:60px;padding:8px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 18px -14px #1e285080!important;font-size:11.5px!important;font-weight:600}
-html body #view-scan .results-viewport-shell{margin-top:14px!important;border-radius:26px!important;background:#fff!important;border:0!important;overflow:hidden}
-html body #view-scan .results-viewport-bar{padding:14px 18px!important}
-html body #view-scan .empty-state{padding:34px 24px!important;font-size:13px;line-height:1.7}
-</style>
-  <style>html body #view-scan h3.cap{--c1:#007aff!important;--c2:#5856d6!important}</style>
-  <style>
-html body #view-history .hy-head{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"t x" "s s";align-items:center;gap:10px 8px}
-html body #view-history .hy-head>div:first-child{display:contents!important}
-html body #view-history .hy-head h3{grid-area:t;justify-self:start}
-html body #view-history #clearHistoryBtn{grid-area:x}
-html body #view-history #hySub{grid-area:s;justify-self:start}
-html body #view-profile #loginPassword::placeholder,html body #view-profile #loginUsername::placeholder{font-size:13.5px}
-html body #view-history-detail .ov-tile,html body #view-history-detail .oh-card .ov-tile{display:flex!important;align-items:center;gap:8px}
-html body #view-history-detail .ov-tile small{display:block;font-size:10.5px!important;line-height:1.3;white-space:nowrap;letter-spacing:-.1px}
-html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
-</style>
   <nav class="nav-dock" aria-label="Navigasi Utama">
     <div class="nav-pill-bg" id="navPillBg"></div>
     <button type="button" class="nav-btn active" data-tab="scan" data-index="0">
@@ -4820,13 +4784,14 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
     cooldown: 'Cooldown saat sesi dicatat',
     available: 'Tersedia, tidak diminta',
     requesting: 'Sedang diproses saat sesi dicatat',
-    exhausted: 'Metode verifikasi telah limit'
+    exhausted: 'Metode verifikasi ini sudah limit',
+    unavailable: 'Metode verifikasi ini sudah limit'
   };
 
   function otpState(item) {
     const methods = item.methods || [];
     let s = item.state;
-    if (methods.length && methods.every(m => m.status === 'exhausted')) s = 'done';
+    if (methods.length && methods.every(m => m.status === 'exhausted' || m.status === 'unavailable')) s = 'done';
     const live = item.sid && item.sid === window.mdOtpLive;
     const map = { idle: ['pick', 'Pilih metode tersedia'], running: ['run', 'Otomatis aktif'], stopped: ['stop', 'Dihentikan'], done: ['done', 'Semua limit'] };
     if (!map[s] || (!live && (s === 'running' || s === 'idle'))) return ['ended', 'Sesi berakhir', false];
@@ -4834,7 +4799,7 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
   }
 
   function otpMethodRowHtml(m, live) {
-    let status = ['cooldown','available','exhausted','success','requesting'].includes(m.status) ? m.status : 'available';
+    let status = ['cooldown','available','exhausted','success','requesting','unavailable'].includes(m.status) ? (m.status === 'unavailable' ? 'exhausted' : m.status) : 'available';
     const left = Math.max(0, Math.ceil(((m.cooldownEnd || 0) - Date.now()) / 1000));
     const clock = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     const cd = '<span class="oh-cd" data-end="' + m.cooldownEnd + '">' + clock + '</span>';
@@ -4846,7 +4811,7 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
       else { sub = 'Cooldown saat sesi dicatat'; pill = 'Jeda'; }
     }
     if (status === 'success') { sub = left ? (live ? 'Terkirim · ulang otomatis ' : 'Terkirim · cooldown ') + cd : 'Terkirim'; pill = left ? cd : 'Terkirim'; }
-    if (status === 'exhausted') { sub = 'Metode verifikasi telah limit'; pill = 'Limit'; }
+    if (status === 'exhausted') { sub = 'Metode verifikasi ini sudah limit'; pill = 'Limit'; }
     return '<div class="oh-mrow m-' + status + '"><div class="mico">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</div>' +
       '<div class="minfo"><b>' + escapeHtml(m.name) + '</b><small>' + sub + (m.attempts ? ' (' + m.attempts + 'x dicoba)' : '') + '</small></div>' +
       '<span class="oh-pill">' + pill + '</span></div>';
@@ -4859,7 +4824,7 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
     const [cls, label, live] = otpState(item);
     const key = item.sid + item.number;
     const lim = isOtpLimit(item), methods = item.methods || [];
-    const used = methods.filter(m => m.status === 'exhausted').length;
+    const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
     node.className = 'oh-card ox ' + (lim ? 'ov-no' : 'ov-ok');
     const log = (item.log || []).slice().reverse();
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
@@ -5315,7 +5280,7 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
     const total = items.length;
     const good = items.filter(i => otp ? !isOtpLimit(i) : i.status === 'READY').length;
     const methods = items.reduce((a, i) => a.concat(i.methods || []), []);
-    const used = methods.filter(m => m.status === 'exhausted').length;
+    const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
     const count = s => items.filter(i => i.status === s).length;
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
     const tiles = otp
@@ -5449,7 +5414,7 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
 
   const OV_OK = HI.key;
   const OV_LOCK = HI.stop;
-  const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(m => m.status === 'exhausted');
+  const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(m => m.status === 'exhausted' || m.status === 'unavailable');
 
   function otpTiles(items) {
     const no = items.filter(isOtpLimit).length;
@@ -5464,11 +5429,11 @@ html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
       otpTiles(items) +
       items.slice(0, 3).map((it, i) => {
         const lim = isOtpLimit(it), methods = it.methods || [];
-        const used = methods.filter(m => m.status === 'exhausted').length;
+        const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
         return '<button type="button" class="ov-row ' + (lim ? 'ov-no' : 'ov-ok') + '" style="animation-delay:' + (i * .09) + 's">' +
           '<span class="ov-line"><span class="ov-ico">' + (lim ? OV_LOCK : OV_OK) + '</span><span class="ov-num">' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
           '<span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span></span>' +
-          '<span class="ov-meth">' + methods.map(m => '<span class="' + (m.status === 'exhausted' ? 'x' : '') + '" title="' + escapeHtml(m.name) + '">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</span>').join('') +
+          '<span class="ov-meth">' + methods.map(m => '<span class="' + ((m.status === 'exhausted' || m.status === 'unavailable') ? 'x' : '') + '" title="' + escapeHtml(m.name) + '">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</span>').join('') +
           '<em>' + used + '/' + methods.length + ' limit</em></span></button>';
       }).join('') +
       '<button type="button" class="hy-open">' + (items.length > 3 ? 'Lihat semua ' + items.length + ' nomor' : 'Lihat detail sesi') + '</button>';
@@ -9653,9 +9618,10 @@ function normalizeMethod(raw){
   if (!allowed.has(status)) {
     status = cdEnd > now ? 'cooldown' : 'available';
   }
-  // Jangan naikkan unavailable/unknown jadi available hanya karena cooldownEnd kosong.
-  if ((status === 'unavailable' || status === 'unknown') && cdEnd > now) {
-    status = 'cooldown';
+  // unavailable / unknown dari engine = metode tidak bisa dipakai → anggap limit (exhausted)
+  // supaya Verifikasi dan Riwayat statusnya konsisten.
+  if (status === 'unavailable' || status === 'unknown') {
+    status = cdEnd > now ? 'cooldown' : 'exhausted';
   }
   const cdStart = Number(raw.cooldownStartAt) || Number(raw.lastSuccessAt) || (cdEnd > now ? now : 0);
   return {
@@ -9694,7 +9660,7 @@ function mergeFullMethodCatalog(serverMethods){
       cooldownStartAt: 0,
       cooldownEnd: 0,
       hint: hasReal
-        ? 'Kanal tidak dilaporkan engine untuk nomor ini'
+        ? 'Metode verifikasi ini sudah limit'
         : 'Menunggu status nyata dari engine Android'
     });
   });
@@ -10108,13 +10074,13 @@ function methodRowHtml(entry, m){
   }
   if (m.status === 'unavailable' || m.status === 'unknown'){
     cls += ' m-exhausted m-unavailable';
-    const hint = escapeHtml(m.hint || 'Kanal belum dikonfirmasi engine');
-    right = '<div class="mcta"><span class="limit-badge">N/A</span></div>';
+    const hint = escapeHtml(m.hint || 'Metode verifikasi ini sudah limit');
+    right = '<div class="mcta"><span class="limit-badge">Limit</span></div>';
     return rowShell(cls, meta, '', hint, right, '');
   }
   cls += ' m-exhausted';
   right = '<div class="mcta"><span class="limit-badge">Limit</span></div>';
-  return rowShell(cls, meta, '', 'Metode verifikasi telah limit', right, '');
+  return rowShell(cls, meta, '', 'Metode verifikasi ini sudah limit', right, '');
 }
 function rowShell(cls, meta, badgeHtml, subHtml, rightHtml, barHtml){
   return '<div class="'+cls+'" data-method-row="'+escapeHtml(meta.id)+'">'+
@@ -10180,7 +10146,7 @@ function autopanelHtml(entry){
 function renderCard(entry){
   const card = el.cardsContainer.querySelector('.vcard[data-entry-id="'+entry.id+'"]');
   if (!card) return;
-  const allExhausted = entry.methods.length && entry.methods.every(m => m.status === 'exhausted');
+  const allExhausted = entry.methods.length && entry.methods.every(m => m.status === 'exhausted' || m.status === 'unavailable');
   if (allExhausted && entry.status !== 'done' && entry.status !== 'stopped'){
     entry.status = 'done';
     if (state.pendingStop && state.pendingStop.mode === 'single' && state.pendingStop.entryId === entry.id){
@@ -10189,7 +10155,7 @@ function renderCard(entry){
   }
 
   const availableCount = entry.methods.filter(m=>m.status==='available').length;
-  const realCount = entry.methods.filter(m => m.status === 'available' || m.status === 'cooldown' || m.status === 'success' || m.status === 'requesting' || m.status === 'exhausted').length;
+  const realCount = entry.methods.filter(m => m.status === 'available' || m.status === 'cooldown' || m.status === 'success' || m.status === 'requesting' || m.status === 'exhausted' || m.status === 'unavailable').length;
   const stepTag = entry.status === 'idle'
     ? (availableCount > 0
         ? '<span class="step-tag">'+availableCount+' kanal nyata siap</span>'
@@ -10303,7 +10269,53 @@ function processOtpOutcome(entry, m, result){
     return;
   }
 
-  // ── GAGAL: kembali ke mode pilih metode yang masih tersedia ──
+  // ── Helper: lanjut otomatis ke metode berikutnya yang masih available ──
+  function autoContinueNextMethod(entry, afterId, toastMsg, toastType){
+    const order = ['other_device','email','sms','voice','missed_call'];
+    const idx = order.indexOf(afterId);
+    const ordered = order.slice(idx + 1).concat(order.slice(0, Math.max(0, idx + 1)));
+    const next = ordered
+      .map(id => entry.methods.find(x => x.id === id))
+      .find(x => x && x.status === 'available');
+    if (next){
+      entry.status = 'running';
+      entry.activeMethodId = next.id;
+      renderCard(entry);
+      if (typeof showToast === 'function') showToast(toastMsg, toastType || 'info');
+      // jeda singkat agar UI & rate-limit stabil
+      clearTimeout(entry.timer);
+      entry.timer = setTimeout(() => {
+        if (entry.status !== 'running') return;
+        if (next.status !== 'available') return;
+        doRequest(entry, next);
+      }, 600);
+      return true;
+    }
+    // cek cooldown yang akan buka lagi
+    const cooling = entry.methods.find(x =>
+      (x.status === 'cooldown' || x.status === 'success') && x.cooldownEnd > Date.now()
+    );
+    if (cooling){
+      entry.status = 'running';
+      entry.activeMethodId = cooling.id;
+      renderCard(entry);
+      if (typeof showToast === 'function') showToast(toastMsg + ' · menunggu cooldown ' + (cooling.name || ''), 'info');
+      const wait = Math.max(800, cooling.cooldownEnd - Date.now());
+      clearTimeout(entry.timer);
+      entry.timer = setTimeout(() => {
+        if (entry.status !== 'running') return;
+        if (cooling.status === 'cooldown' || cooling.status === 'success') {
+          cooling.status = 'available';
+          cooling.cooldownEnd = 0;
+        }
+        if (cooling.status === 'available') doRequest(entry, cooling);
+      }, wait);
+      return true;
+    }
+    return false;
+  }
+
+  // ── GAGAL: cooldown singkat lalu auto-lanjut ke metode berikutnya ──
   if (result.status === 'fail'){
     const retrySec = Math.max(0, Number(result.cooldownSec) || 0);
     if (retrySec > 0){
@@ -10312,36 +10324,36 @@ function processOtpOutcome(entry, m, result){
       m.cooldownEnd = now + retrySec * 1000;
       m.cdUpdatedAt = now;
     } else {
-      m.status = 'available';
+      // anggap metode ini sementara gagal → treat sebagai exhausted agar tidak diulang terus
+      m.status = 'exhausted';
       m.cooldownStartAt = 0;
       m.cooldownEnd = 0;
       m.cdUpdatedAt = now;
     }
     entry.activeMethodId = null;
-    entry.status = 'idle';
     clearTimeout(entry.timer);
     entry.timer = null;
     entry.log.push({
       type: 'fail',
       statusLabel: 'Gagal',
       method: meta.name,
-      msg: (result.message || 'Gagal meminta OTP') + ' · pilih metode yang tersedia',
+      msg: (result.message || 'Gagal meminta OTP') + ' · lanjut metode berikutnya',
       time: timeLabel
     });
+    const detail = String(result.message || '').trim();
+    const toastMsg = detail ? (meta.name + ': ' + detail) : (meta.name + ': gagal');
+    if (autoContinueNextMethod(entry, m.id, toastMsg + ' → lanjut metode berikutnya', 'warn')) {
+      return;
+    }
+    entry.status = 'done';
     renderCard(entry);
     if (typeof showToast === 'function') {
-      const detail = String(result.message || '').trim();
-      showToast(
-        detail
-          ? (meta.name + ': ' + detail)
-          : (meta.name + ': gagal — pilih metode lain'),
-        'warn'
-      );
+      showToast('Semua metode verifikasi sudah tidak bisa untuk nomor ini.', 'warn');
     }
     return;
   }
 
-  // ── LIMIT: metode ini habis; user pilih kanal lain atau selesai ──
+  // ── LIMIT: metode ini habis; auto-lanjut ke kanal lain ──
   m.status = 'exhausted';
   m.cooldownStartAt = 0;
   m.cooldownEnd = 0;
@@ -10357,18 +10369,7 @@ function processOtpOutcome(entry, m, result){
     time: timeLabel
   });
 
-  const hasAvailable = entry.methods.some(x => x.status === 'available');
-  const hasCooling = entry.methods.some(x =>
-    (x.status === 'cooldown' || x.status === 'success') && x.cooldownEnd > now
-  );
-
-  if (hasAvailable || hasCooling){
-    // Masih ada kanal lain — user memilih manual
-    entry.status = 'idle';
-    renderCard(entry);
-    if (typeof showToast === 'function') {
-      showToast(meta.name + ' limit — pilih kanal lain', 'info');
-    }
+  if (autoContinueNextMethod(entry, m.id, meta.name + ' limit → lanjut metode berikutnya', 'info')) {
     return;
   }
 
