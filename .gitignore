@@ -46,9 +46,18 @@ captures/
 .idea/libraries
 .idea/caches
 
-# Keystore files
+# Keystore files — NEVER commit
 *.jks
 *.keystore
+*.p12
+*.pem
+*.key
+KEYSTORE_PASSWORD.txt
+KEY_PASSWORD.txt
+metadetect-ci-signing/
+*.env
+.env.*
+!.env.example
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
@@ -84,3 +93,7 @@ lint/tmp/
 # OS
 .DS_Store
 Thumbs.db
+
+# Node
+node_modules/
+.vercel/
