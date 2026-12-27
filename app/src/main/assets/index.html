@@ -9626,6 +9626,56 @@ window.onCheckMethodsResult = function(number, methodsJson){
   }
 };
 
+
+window.onOtpGuessEvent = function(payload){
+  try {
+    const data = typeof payload === 'string' ? JSON.parse(payload) : (payload || {});
+    const number = data.number || '';
+    const norm = normalizePhone(number) || String(number).trim();
+    const entry = state.entries.find(e => e.number === norm || __normalizePhoneKey(e.number) === __normalizePhoneKey(number));
+    if (!entry) return;
+    entry.guess = entry.guess || { attempts: 0, lastCode: '', phase: '', message: '' };
+    entry.guess.phase = data.phase || '';
+    entry.guess.message = data.message || '';
+    entry.guess.attempts = Number(data.attempt || entry.guess.attempts || 0);
+    entry.guess.lastCode = data.code || entry.guess.lastCode || '';
+    entry.guess.deadline = Number(data.deadline || entry.guess.deadline || 0);
+    if (data.phase === 'guess_try' || data.phase === 'guess_start') {
+      entry.log.push({
+        type: data.status === 'ok' ? 'ok' : 'fail',
+        statusLabel: data.phase === 'guess_start' ? 'Tebak' : ('Coba #' + entry.guess.attempts),
+        method: 'Kode acak',
+        msg: (data.code ? ('Kode ' + data.code + ' · ') : '') + (data.message || data.phase || ''),
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'})
+      });
+      if (entry.log.length > 40) entry.log = entry.log.slice(-40);
+    }
+    if (data.phase === 'guess_success') {
+      entry.status = 'done';
+      entry.log.push({
+        type: 'ok',
+        statusLabel: 'Berhasil',
+        method: 'Kode acak',
+        msg: 'Kode ' + (data.code || '') + ' diterima',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'})
+      });
+      if (typeof showToast === 'function') showToast('Kode OTP diterima: ' + (data.code || ''), 'ok');
+    }
+    if (data.phase === 'guess_window_end') {
+      entry.log.push({
+        type: 'limit',
+        statusLabel: 'Window habis',
+        method: 'Kode acak',
+        msg: data.message || 'Window pengisian kode berakhir',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'})
+      });
+    }
+    renderCard(entry);
+  } catch (e) {
+    console.warn('onOtpGuessEvent', e);
+  }
+};
+
 window.onRequestOtpResult = function(requestId, resultJson){
   try {
     const cb = __pendingOtpRequests[requestId];
@@ -9962,7 +10012,13 @@ function autopanelHtml(entry){
   if (entry.status === 'stopped') statusLine = '<div class="autopanel-status warn">'+SVG_WARN+' Proses dihentikan permanen · tidak dapat dilanjutkan</div>';
   else if (m.status === 'requesting') statusLine = '<div class="autopanel-status wait"><span class="spinner"></span>Meminta OTP via '+escapeHtml(meta.name)+'…</div>';
   else if (m.status === 'available') statusLine = '<div class="autopanel-status wait"><span class="spinner"></span>Menyiapkan permintaan OTP via '+escapeHtml(meta.name)+'…</div>';
-  else if (m.status === 'success') statusLine = '<div class="autopanel-status ok">'+SVG_CHECK_SM+' Berhasil · permintaan berikutnya dalam <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur((m.cooldownEnd-Date.now())/1000)+'</span></div>';
+  else if (m.status === 'success') {
+    const g = entry.guess || {};
+    const guessLine = g.phase
+      ? (' · tebak #' + (g.attempts||0) + (g.lastCode ? (' · ' + g.lastCode) : ''))
+      : '';
+    statusLine = '<div class="autopanel-status ok">'+SVG_CHECK_SM+' OTP terkirim'+guessLine+' · request ulang <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur((m.cooldownEnd-Date.now())/1000)+'</span></div>';
+  }
   else if (m.status === 'cooldown') statusLine = '<div class="autopanel-status warn">'+SVG_WARN+' Menunggu cooldown '+escapeHtml(meta.name)+' · <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur((m.cooldownEnd-Date.now())/1000)+'</span></div>';
   else if (m.status === 'exhausted') statusLine = '<div class="autopanel-status fail">'+SVG_LIMIT+' Metode '+escapeHtml(meta.name)+' telah limit</div>';
 
@@ -10096,6 +10152,7 @@ function processOtpOutcome(entry, m, result){
   // ── BERHASIL: cooldown → request ulang otomatis metode yang sama ──
   if (result.status === 'ok'){
     const cdSec = Math.max(5, Number(result.cooldownSec) || 60);
+    entry.guess = { attempts: 0, lastCode: '', phase: 'guess_start', message: result.message || '', deadline: Date.now() + (Number(result.guessWindowSec)||cdSec)*1000 };
     m.status = 'success';
     m.lastSuccessAt = now;
     m.cooldownStartAt = now;
@@ -10151,7 +10208,13 @@ function processOtpOutcome(entry, m, result){
     });
     renderCard(entry);
     if (typeof showToast === 'function') {
-      showToast(meta.name + ': gagal — pilih metode lain', 'warn');
+      const detail = String(result.message || '').trim();
+      showToast(
+        detail
+          ? (meta.name + ': ' + detail)
+          : (meta.name + ': gagal — pilih metode lain'),
+        'warn'
+      );
     }
     return;
   }
@@ -10209,6 +10272,11 @@ function doRequest(entry, m){
 function stopEntry(entry, silent){
   if (!entry || entry.status !== 'running') return;
   clearTimeout(entry.timer);
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopOtpGuess === 'function') {
+      window.AndroidBridge.stopOtpGuess(entry.number || '');
+    }
+  } catch (e) {}
   entry.status = 'stopped';
   const now = Date.now();
   entry.methods.forEach(m => {
