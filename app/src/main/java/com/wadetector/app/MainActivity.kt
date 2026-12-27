@@ -90,6 +90,7 @@ import kotlinx.coroutines.CancellationException
 import okhttp3.ConnectionSpec
 import okhttp3.CookieJar
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.CertificatePinner
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -172,7 +173,7 @@ class MainActivity : AppCompatActivity() {
     private var countOther = 0
 
     private val httpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder()
             .cookieJar(CookieJar.NO_COOKIES)
             .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -180,7 +181,38 @@ class MainActivity : AppCompatActivity() {
             .writeTimeout(15, TimeUnit.SECONDS)
             .followRedirects(false)
             .followSslRedirects(false)
-            .build()
+
+        // Pin only the auth backend host (WhatsApp hosts are unaffected).
+        // Public CA root pins: leaf certs may rotate on Vercel without breaking the app,
+        // while arbitrary MITM CAs are still rejected.
+        val authHost = try {
+            val base = BuildConfig.AUTH_API_BASE_URL.trim()
+            if (base.isNotEmpty()) java.net.URI(base).host else null
+        } catch (_: Exception) {
+            null
+        }
+        if (!authHost.isNullOrBlank()) {
+            builder.certificatePinner(
+                CertificatePinner.Builder()
+                    .add(
+                        authHost,
+                        // ISRG Root X1 (Let's Encrypt) — verified SPKI
+                        "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=",
+                        // ISRG Root X2
+                        "sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=",
+                        // GTS Root R1 (Google Trust Services)
+                        "sha256/hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Gc=",
+                        // GTS Root R2
+                        "sha256/Vfd95BwDeSQo+NUYxVEEIlvkOlWY2SalKK1lPhzOx78=",
+                        // GTS Root R3
+                        "sha256/QXnt2YHvdHR3tJYmQIr0Paosp6t/nggsEGD4QJZ3Q0g=",
+                        // GTS Root R4
+                        "sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c="
+                    )
+                    .build()
+            )
+        }
+        builder.build()
     }
 
     // ── palette ──────────────────────────────────────────────
