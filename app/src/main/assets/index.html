@@ -9526,7 +9526,15 @@ function normalizeMethod(raw){
   const id = String(raw.id || 'custom').trim();
   const base = METHOD_CATALOG[id] || METHOD_CATALOG.fallback;
   const cdEnd = Number(raw.cooldownEnd) || 0;
-  const status = raw.status || (cdEnd > now ? 'cooldown' : 'available');
+  const allowed = new Set(['available','cooldown','requesting','success','exhausted','unavailable','unknown']);
+  let status = String(raw.status || '').trim().toLowerCase();
+  if (!allowed.has(status)) {
+    status = cdEnd > now ? 'cooldown' : 'available';
+  }
+  // Jangan naikkan unavailable/unknown jadi available hanya karena cooldownEnd kosong.
+  if ((status === 'unavailable' || status === 'unknown') && cdEnd > now) {
+    status = 'cooldown';
+  }
   const cdStart = Number(raw.cooldownStartAt) || Number(raw.lastSuccessAt) || (cdEnd > now ? now : 0);
   return {
     id,
@@ -9541,25 +9549,31 @@ function normalizeMethod(raw){
   };
 }
 
-/** Selalu tampilkan 5 kanal lengkap, status digabung dari server real-time. */
+/** Tampilkan 5 kanal lengkap; status HANYA dari server/engine (tanpa pajangan available palsu). */
 const METHOD_ORDER = ['other_device', 'email', 'sms', 'voice', 'missed_call'];
 
 function mergeFullMethodCatalog(serverMethods){
+  const list = Array.isArray(serverMethods) ? serverMethods : [];
   const byId = Object.create(null);
-  (serverMethods || []).forEach(raw => {
+  list.forEach(raw => {
     const m = normalizeMethod(raw);
     if (m && m.id) byId[m.id] = m;
   });
+  const hasReal = list.length > 0;
   return METHOD_ORDER.map(id => {
     if (byId[id]) return byId[id];
     const base = METHOD_CATALOG[id] || METHOD_CATALOG.fallback;
+    // Tanpa data engine: tampilkan kanal sebagai unavailable, bukan available (pajangan).
     return normalizeMethod({
       id,
       name: base.name,
-      status: 'available',
+      status: hasReal ? 'unavailable' : 'unavailable',
       attempts: 0,
       cooldownStartAt: 0,
-      cooldownEnd: 0
+      cooldownEnd: 0,
+      hint: hasReal
+        ? 'Kanal tidak dilaporkan engine untuk nomor ini'
+        : 'Menunggu status nyata dari engine Android'
     });
   });
 }
@@ -9813,12 +9827,21 @@ function runChecks(sid){
       doneCount++;
       if (rowEl) rowEl.classList.remove('is-scanning');
       if (pillsEl){
-        pillsEl.innerHTML = methods.map(m => '<span class="chk-pill">'+escapeHtml(getMethodMeta(m).name)+'</span>').join('');
+        // Hanya tampilkan kanal yang benar-benar dilaporkan engine (bukan pajangan)
+        const real = (methods || []).map(normalizeMethod).filter(m => m.status === 'available' || m.status === 'cooldown');
+        pillsEl.innerHTML = real.length
+          ? real.map(m => '<span class="chk-pill">'+escapeHtml(getMethodMeta(m).name)+'</span>').join('')
+          : '<span class="chk-pill" style="opacity:.55">Belum ada kanal nyata</span>';
       }
       if (stateEl){
-        if (methods.length){
+        const realAvailable = (methods || []).filter(m => m && m.status === 'available').length;
+        const realCooldown = (methods || []).filter(m => m && m.status === 'cooldown').length;
+        if (realAvailable || realCooldown){
           stateEl.className = 'chk-state ok';
-          stateEl.innerHTML = SVG_CHECK_SM + ' ' + methods.length + ' metode';
+          stateEl.innerHTML = SVG_CHECK_SM + ' ' + (realAvailable + realCooldown) + ' kanal nyata';
+        } else if (methods && methods.length){
+          stateEl.className = 'chk-state empty';
+          stateEl.textContent = 'Tidak ada kanal aktif';
         } else {
           stateEl.className = 'chk-state empty';
           stateEl.textContent = 'Engine belum siap';
@@ -9911,6 +9934,12 @@ function methodRowHtml(entry, m){
     bar = '<div class="cd-bar"><div class="cd-bar-fill" data-cd-start="'+start+'" data-cd-end="'+m.cooldownEnd+'" style="--bp:'+pct+'%"></div></div>';
     return rowShell(cls, meta, '', 'Terkirim · ulang otomatis <span class="cd-mini" data-cd-end="'+m.cooldownEnd+'">'+fmtDur(left/1000)+'</span>', right, bar);
   }
+  if (m.status === 'unavailable' || m.status === 'unknown'){
+    cls += ' m-exhausted m-unavailable';
+    const hint = escapeHtml(m.hint || 'Kanal belum dikonfirmasi engine');
+    right = '<div class="mcta"><span class="limit-badge">N/A</span></div>';
+    return rowShell(cls, meta, '', hint, right, '');
+  }
   cls += ' m-exhausted';
   right = '<div class="mcta"><span class="limit-badge">Limit</span></div>';
   return rowShell(cls, meta, '', 'Metode verifikasi telah limit', right, '');
@@ -9982,8 +10011,13 @@ function renderCard(entry){
   }
 
   const availableCount = entry.methods.filter(m=>m.status==='available').length;
+  const realCount = entry.methods.filter(m => m.status === 'available' || m.status === 'cooldown' || m.status === 'success' || m.status === 'requesting' || m.status === 'exhausted').length;
   const stepTag = entry.status === 'idle'
-    ? '<span class="step-tag">'+availableCount+' dari '+entry.methods.length+' metode siap</span>'
+    ? (availableCount > 0
+        ? '<span class="step-tag">'+availableCount+' kanal nyata siap</span>'
+        : realCount > 0
+          ? '<span class="step-tag">Kanal dalam cooldown / limit</span>'
+          : '<span class="step-tag">Menunggu status engine nyata</span>')
     : entry.status === 'running'
       ? '<span class="step-tag">Berjalan otomatis</span>'
       : entry.status === 'stopped'
@@ -9992,7 +10026,7 @@ function renderCard(entry){
 
   const methodsHtml = entry.methods.length
     ? '<div class="methods-grid">' + entry.methods.map(m => methodRowHtml(entry, m)).join('') + '</div>'
-    : '<div class="empty-methods">Menunggu status kanal dari server… Jika kosong, engine belum siap atau nomor diblokir total.</div>';
+    : '<div class="empty-methods">Belum ada status kanal dari engine. Pastikan APK MetaDetect terhubung dan engine siap.</div>';
 
   const doneHtml = entry.status === 'done'
     ? '<div class="done-banner"><i>'+SVG_LIMIT+'</i><span>Semua metode verifikasi nomor ini <b>telah limit</b> dan tidak bisa diminta lagi.</span></div>'
@@ -10029,7 +10063,12 @@ function renderCard(entry){
 function pickMethod(entry, methodId){
   if (!entry || entry.status === 'stopped' || entry.status === 'done') return;
   const m = entry.methods.find(x=>x.id===methodId);
-  if (!m || m.status !== 'available') return;
+  if (!m || m.status !== 'available') {
+    if (m && (m.status === 'unavailable' || m.status === 'unknown')) {
+      if (typeof showToast === 'function') showToast('Kanal ini belum dikonfirmasi engine nyata.', 'warn');
+    }
+    return;
+  }
   clearTimeout(entry.timer);
   const now = Date.now();
   entry.methods.forEach(other => {
