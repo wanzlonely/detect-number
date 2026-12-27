@@ -4,6 +4,14 @@ const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
+/** Optional comma-separated origins. Empty = no browser CORS (native app only). */
+function allowedOrigins() {
+  return String(process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function requiredEnv() {
   if (!redisUrl || !redisToken) {
     throw new Error("Account storage is not configured");
@@ -35,6 +43,24 @@ function clientIp(req) {
   const forwarded = req.headers && req.headers["x-forwarded-for"];
   return String(realIp || (Array.isArray(forwarded) ? forwarded[0] : forwarded) || "unknown")
     .split(",")[0].trim().slice(0, 100);
+}
+
+function applySecurityHeaders(res, req) {
+  res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-site");
+
+  const origins = allowedOrigins();
+  const origin = String((req && req.headers && req.headers.origin) || "");
+  if (origins.length && origin && origins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Vary", "Origin");
+  }
 }
 
 async function rateLimit(req, bucket, limit, windowSeconds) {
@@ -150,7 +176,14 @@ async function verifySession(req) {
   if (!accountId) return null;
   const raw = await redis(["GET", "account:" + accountId]);
   if (!raw) return null;
-  return { token, account: JSON.parse(raw) };
+  let account;
+  try {
+    account = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!account || !account.id) return null;
+  return { token, account };
 }
 
 async function revokeSession(token) {
@@ -170,15 +203,25 @@ function safeAccount(account) {
   };
 }
 
-function json(res, status, body) {
-  res.setHeader("Cache-Control", "no-store, max-age=0");
-  res.setHeader("Pragma", "no-cache");
+function json(res, status, body, req) {
+  applySecurityHeaders(res, req);
   return res.status(status).json(body);
 }
 
 function method(req, res, expected) {
+  if (req.method === "OPTIONS") {
+    applySecurityHeaders(res, req);
+    const origins = allowedOrigins();
+    if (origins.length) {
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+      res.setHeader("Access-Control-Max-Age", "600");
+    }
+    res.status(204).end();
+    return false;
+  }
   if (req.method !== expected) {
-    json(res, 405, { error: "Method not allowed" });
+    json(res, 405, { error: "Method not allowed" }, req);
     return false;
   }
   return true;
@@ -198,5 +241,6 @@ module.exports = {
   revokeSession,
   safeAccount,
   json,
-  method
+  method,
+  applySecurityHeaders
 };
