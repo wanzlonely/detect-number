@@ -5,33 +5,46 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <path
-        android:pathData="M14,0L34,0A14,14 0,0 1,48 14L48,34A14,14 0,0 1,34 48L14,48A14,14 0,0 1,0 34L0,14A14,14 0,0 1,14 0z">
+
+    <!-- Deep blue rounded glass tile -->
+    <path android:pathData="M13,1.2H35A11.8,11.8 0,0 1,46.8 13V35A11.8,11.8 0,0 1,35 46.8H13A11.8,11.8 0,0 1,1.2 35V13A11.8,11.8 0,0 1,13 1.2Z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="0"
-                android:startY="0"
-                android:endX="48"
-                android:endY="48"
-                android:type="linear">
-                <item android:offset="0" android:color="#38D6FF"/>
-                <item android:offset="0.5" android:color="#1673FF"/>
-                <item android:offset="1" android:color="#7A3CFF"/>
+            <gradient android:startX="4" android:startY="2" android:endX="44" android:endY="47" android:type="linear">
+                <item android:offset="0" android:color="#087DFA"/>
+                <item android:offset="0.52" android:color="#073CB7"/>
+                <item android:offset="1" android:color="#3210A5"/>
             </gradient>
         </aapt:attr>
     </path>
-    <!-- chat bubble outline -->
-    <path
-        android:pathData="M24,9C15.2,9 8.5,15.1 8.5,23c0,3 1,5.7 2.7,8L9,39l8.6,-2.4c2,0.9 4.1,1.4 6.4,1.4 8.8,0 15.5,-6.7 15.5,-15S32.8,9 24,9z"
-        android:fillColor="#28FFFFFF"
-        android:strokeWidth="2.2"
-        android:strokeColor="#FFFFFF"
+
+    <!-- Cyan glass reflection -->
+    <path android:pathData="M13,2H28C17,10 13,18 5,29V13A11,11 0,0 1,13 2Z"
+        android:fillColor="#55FFFFFF"/>
+    <path android:pathData="M3,31C11,20 19,13 29,7L42,3C34,15 27,23 18,31C12,37 8,42 5,43Z"
+        android:fillColor="#12B8FFFF"/>
+
+    <!-- Violet lower-right reflected light -->
+    <path android:pathData="M28,45C36,38 41,31 46,23V35A11,11 0,0 1,35 46H28Z"
+        android:fillColor="#667A35FF"/>
+
+    <!-- Glass chat bubble -->
+    <path android:pathData="M24,9.4C15.6,9.4 9.2,15.2 9.2,22.6c0,3.1 1.1,5.8 3,8L10.3,37.6l7.6,-2.2c1.9,0.9 4,1.3 6.1,1.3 8.4,0 14.8,-6.2 14.8,-14.3S32.4,9.4 24,9.4Z"
+        android:fillColor="#2AFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeColor="#D9FFFFFF"
         android:strokeLineJoin="round"/>
-    <!-- waveform -->
-    <path
-        android:pathData="M15,27l4.5,-8 4.5,6 4.5,-6 4.5,8"
+
+    <!-- Soft inner glass highlight -->
+    <path android:pathData="M14,15.5C17,12.7 21,11.5 25,11.8"
         android:fillColor="#00000000"
-        android:strokeWidth="2.8"
+        android:strokeWidth="1.1"
+        android:strokeColor="#80FFFFFF"
+        android:strokeLineCap="round"/>
+
+    <!-- Signal waveform -->
+    <path android:pathData="M15.5,25.2l3.2,-5.2 3.2,4.4 3.2,-4.4 3.2,4.4 3.2,-3.2"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.4"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"/>
