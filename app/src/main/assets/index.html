@@ -4246,6 +4246,42 @@ html body .filter-pills .filter-pill.active[data-filter]{background:#fff!importa
 html body #hdViewportStatusText,html body #hdViewportStatusText *{-webkit-mask:none!important;mask:none!important;animation:none!important;color:#0b0d12!important;-webkit-text-fill-color:#0b0d12!important}
 html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body #lineCounter::after,html body #resultsTotalLabel::after{display:none!important}
 </style>
+  <style>
+html body #view-scan .section-head{margin:28px 4px 14px!important;align-items:center;justify-content:space-between;gap:10px}
+html body #view-scan .results-head-right{display:flex;align-items:center;gap:8px}
+html body #view-scan #toggleDensityBtn{min-height:32px;padding:0 14px!important;border-radius:999px!important;background:#fff!important;font:650 12px/1 -apple-system,system-ui,sans-serif!important;color:#0b0d12!important}
+html body #view-scan #workspaceBox{padding:14px!important;border-radius:28px!important;background:#fff!important;backdrop-filter:none!important}
+html body #view-scan #numbers{box-sizing:border-box;width:100%;min-height:180px;padding:16px!important;border:0!important;border-radius:18px!important;background:#f4f6fb!important;resize:none;font-size:14.5px!important;line-height:1.85!important}
+html body #view-scan .input-footer{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:12px 0 0!important;padding:0!important;border:0!important}
+html body #view-scan .input-hint{text-align:center;font:600 12px/1.3 -apple-system,system-ui,sans-serif!important}
+html body #view-scan .pill-actions{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important;width:100%}
+html body #view-scan .action-pill{min-width:0!important;min-height:58px;padding:8px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0!important;border-radius:16px!important;background:#f4f6fb!important;box-shadow:none!important;font-size:11.5px!important;font-weight:600}
+html body #view-scan .cta-row{margin-top:14px!important}
+html body #view-scan #startScanBtn{min-height:56px;border-radius:20px!important;font-size:15.5px!important}
+html body #view-scan .results-toolbar{display:flex;flex-direction:column;gap:10px}
+html body #view-scan .results-toolbar>*{margin:0!important}
+html body #view-scan #resultSearchInput{box-sizing:border-box;width:100%;height:48px;padding:0 18px!important;border:0!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 .5px #1e28501f}
+html body #view-scan #filterPills{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px!important;padding:4px!important;margin:0!important;overflow:visible!important;border-radius:16px;background:#7676801f;-webkit-mask:none!important;mask:none!important}
+html body #view-scan #filterPills .filter-pill{min-width:0!important;width:100%;height:38px;min-height:38px;margin:0!important;padding:0 2px!important;display:flex;align-items:center;justify-content:center;gap:4px;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;font-size:11.5px!important;white-space:nowrap}
+html body #view-scan #filterPills .filter-pill.active[data-filter]{background:#fff!important;box-shadow:0 3px 8px #0000001f!important}
+html body #view-scan .quick-export-row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
+html body #view-scan .quick-export-row button{min-width:0!important;min-height:60px;padding:8px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 18px -14px #1e285080!important;font-size:11.5px!important;font-weight:600}
+html body #view-scan .results-viewport-shell{margin-top:14px!important;border-radius:26px!important;background:#fff!important;border:0!important;overflow:hidden}
+html body #view-scan .results-viewport-bar{padding:14px 18px!important}
+html body #view-scan .empty-state{padding:34px 24px!important;font-size:13px;line-height:1.7}
+</style>
+  <style>html body #view-scan h3.cap{--c1:#007aff!important;--c2:#5856d6!important}</style>
+  <style>
+html body #view-history .hy-head{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"t x" "s s";align-items:center;gap:10px 8px}
+html body #view-history .hy-head>div:first-child{display:contents!important}
+html body #view-history .hy-head h3{grid-area:t;justify-self:start}
+html body #view-history #clearHistoryBtn{grid-area:x}
+html body #view-history #hySub{grid-area:s;justify-self:start}
+html body #view-profile #loginPassword::placeholder,html body #view-profile #loginUsername::placeholder{font-size:13.5px}
+html body #view-history-detail .ov-tile,html body #view-history-detail .oh-card .ov-tile{display:flex!important;align-items:center;gap:8px}
+html body #view-history-detail .ov-tile small{display:block;font-size:10.5px!important;line-height:1.3;white-space:nowrap;letter-spacing:-.1px}
+html body #view-history-detail .ov-tile b{display:block;line-height:1.2}
+</style>
   <nav class="nav-dock" aria-label="Navigasi Utama">
     <div class="nav-pill-bg" id="navPillBg"></div>
     <button type="button" class="nav-btn active" data-tab="scan" data-index="0">
