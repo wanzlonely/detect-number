@@ -102,6 +102,30 @@ window.runDiagnosticsParse = function(id, phoneInfoStr, existResponseStr, codeRe
     if (window.AndroidBridge) AndroidBridge.onError(id, "Diagnostics parse error: " + e.message);
   }
 };
+
+/** Build encrypted /v2/register payload with a candidate OTP code. */
+window.runRegisterBuild = function(id, sessionStr, code, optionsStr) {
+  if (!window.WADetector || !window.WADetector.buildRegisterPayload) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, "Engine buildRegisterPayload belum siap");
+    return;
+  }
+  var session = sessionStr;
+  try { if (typeof sessionStr === "string") session = JSON.parse(sessionStr); } catch (e) { session = null; }
+  var opts = {};
+  if (optionsStr) {
+    try { opts = typeof optionsStr === "string" ? JSON.parse(optionsStr) : (optionsStr || {}); }
+    catch (e2) { opts = {}; }
+  }
+  var p;
+  try {
+    p = window.WADetector.buildRegisterPayload(session, code, opts);
+  } catch (e) {
+    if (window.AndroidBridge) AndroidBridge.onError(id, String(e && e.message ? e.message : e));
+    return;
+  }
+  _resolvePromise(p, id, function(i, s) { AndroidBridge.onDualPayloadReady(i, s); });
+};
+
 </script>
 </body>
 </html>
