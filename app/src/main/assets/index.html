@@ -3502,7 +3502,54 @@ html body #view-history .ov-title small{margin-top:5px}
 #hdInsight .ov-tile{animation:pcUp .6s var(--spring) both}
 .hi-note{margin:12px 0 0;padding:11px 14px;border-radius:18px;font-size:12.5px;font-weight:650;line-height:1.5;color:#05070d;background:#007aff12}
 @keyframes hiGrow{from{scale:0 1}}
-@media (prefers-reduced-motion:reduce){.hi-bar i,#hdInsight *,#view-history-detail #hdViewportStatusText::after{animation:none!important}}
+@keyframes hiFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes hiPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,#00a372 35%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+.ov-subline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:12px;font-weight:650;color:#3a4050}
+.ov-subline .ok{color:#007a4d}.ov-subline .no{color:#c01838}.ov-subline .sep{opacity:.35}
+#hdInsight .hi-card{
+  margin-top:14px;padding:16px 16px 14px;border-radius:24px;
+  background:linear-gradient(165deg,#ffffffee,#f4f7ffcc 55%,#ffffffd8);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 1px #fff,0 12px 28px -18px #28408066;
+  animation:hiFadeUp .55s var(--spring,cubic-bezier(.2,.8,.2,1)) both;
+}
+#hdInsight .hi-head{display:flex;align-items:center;gap:14px;margin:0}
+#hdInsight .hi-ring{
+  --p:0;width:58px;height:58px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(circle at center,#fff 58%,transparent 59%),
+    conic-gradient(#00a372 calc(var(--p)*1%),#e5e9f2 0);
+  box-shadow:inset 0 0 0 1px #ffffffaa,0 4px 14px -6px #00a37255;
+  animation:hiPulse 2.4s ease-in-out infinite;
+}
+#hdInsight .hi-ring span{font-size:13px;font-weight:800;color:#0b0b10;letter-spacing:-.02em}
+#hdInsight .hi-head-text b{display:block;font-size:18px;line-height:1.15;color:#05070d}
+#hdInsight .hi-head-text small{display:block;margin-top:2px;font-size:12.5px;font-weight:650;color:#4a5164}
+#hdInsight .hi-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#hdInsight .hi-chip{
+  display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;
+  font-size:11.5px;font-weight:720;letter-spacing:-.01em;
+  background:#eef1f8;color:#2a3144;
+  box-shadow:inset 0 1px 0 #fff,0 0 0 .5px #c8d0e0;
+}
+#hdInsight .hi-chip.ok{background:#e6f8f0;color:#007a4d;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px #9ad9be}
+#hdInsight .hi-chip.no{background:#fdecef;color:#c01838;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px #f0b4be}
+#hdInsight .hi-chip.mix{background:#fff6e8;color:#a35b00;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px #f0d2a0}
+#hdInsight .hi-chip.soft{background:#f3f5fb;color:#3d4558}
+#hdInsight .hi-bar{height:10px;margin:14px 0 4px;border-radius:99px;overflow:hidden;background:#e6194222}
+#hdInsight .hi-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#32d6c5,#00a372);animation:hiGrow .9s var(--spring,cubic-bezier(.2,.8,.2,1)) both;transform-origin:left}
+#hdInsight .ov-tiles{margin-top:12px;gap:8px}
+#hdInsight .ov-tile{padding:12px;border-radius:18px;animation:hiFadeUp .5s var(--spring,cubic-bezier(.2,.8,.2,1)) both}
+#hdInsight .ov-tile:nth-child(1){animation-delay:.04s}
+#hdInsight .ov-tile:nth-child(2){animation-delay:.08s}
+#hdInsight .ov-tile:nth-child(3){animation-delay:.12s}
+#hdInsight .ov-tile:nth-child(4){animation-delay:.16s}
+#hdInsight .ov-tile-ico{display:grid;place-items:center;width:28px;height:28px}
+#hdInsight .ov-tile-body b{font-size:20px}
+@media (prefers-reduced-motion:reduce){
+  .hi-bar i,#hdInsight *,#view-history-detail #hdViewportStatusText::after{animation:none!important}
+}
 </style>
 </head>
 <body data-theme="prism">
@@ -4791,7 +4838,7 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
   function otpState(item) {
     const methods = item.methods || [];
     let s = item.state;
-    if (methods.length && methods.every(m => m.status === 'exhausted' || m.status === 'unavailable')) s = 'done';
+    if (methods.length && methods.every(isMethodLimited)) s = 'done';
     const live = item.sid && item.sid === window.mdOtpLive;
     const map = { idle: ['pick', 'Pilih metode tersedia'], running: ['run', 'Otomatis aktif'], stopped: ['stop', 'Dihentikan'], done: ['done', 'Semua limit'] };
     if (!map[s] || (!live && (s === 'running' || s === 'idle'))) return ['ended', 'Sesi berakhir', false];
@@ -4824,7 +4871,7 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
     const [cls, label, live] = otpState(item);
     const key = item.sid + item.number;
     const lim = isOtpLimit(item), methods = item.methods || [];
-    const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
+    const used = methods.filter(isMethodLimited).length;
     node.className = 'oh-card ox ' + (lim ? 'ov-no' : 'ov-ok');
     const log = (item.log || []).slice().reverse();
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
@@ -4832,10 +4879,10 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
       '<div class="ov-top"><div class="ov-orb"><span class="ox-flag">' + flagOf(item.iso) + '</span></div>' +
         '<div class="ov-title"><b>' + escapeHtml(formatPhoneForUI(item.number)) + '</b><small>' + (item.country ? escapeHtml(item.country) + ', ' : '') + methods.length + ' kanal</small></div></div>' +
       '<div class="ox-status"><span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span>' + (lim ? '' : '<small>' + label + '</small>') + '</div>' +
-      '<div class="ov-tiles">' + tile('ov-ok', OV_OK, methods.length - used, 'Metode belum limit') + tile('ov-no', OV_LOCK, used, 'Metode limit') + '</div>' +
+      '<div class="ov-tiles">' + tile('ov-ok', OV_OK, methods.length - used, 'Metode siap') + tile('ov-no', OV_LOCK, used, 'Metode limit') + '</div>' +
       '<div class="oh-methods">' + (item.methods || []).map(m => otpMethodRowHtml(m, live)).join('') + '</div>' +
       (log.length ? '<details class="oh-log"><summary>Riwayat terbaru (' + log.length + ' log)</summary>' + log.map(l =>
-        '<div><p><b>' + escapeHtml(l.method || '') + ', ' + ({ ok: 'Berhasil', fail: 'Gagal', limit: 'Limit' }[l.type] || 'Gagal') + '</b>' + escapeHtml(l.msg || '') + '</p><time>' + escapeHtml(l.time || '') + '</time></div>').join('') + '</details>' : '');
+        '<div><p><b>' + escapeHtml(l.method || '') + ', ' + ({ ok: 'Berhasil', fail: 'Gagal', limit: 'Limit', timeout: 'Timeout' }[l.type] || 'Gagal') + '</b>' + escapeHtml(l.msg || '') + '</p><time>' + escapeHtml(l.time || '') + '</time></div>').join('') + '</details>' : '');
     if (multi) node.querySelector('.oh-head').onclick = () => {
       if (node.classList.toggle('fold')) otpOpen.delete(key); else otpOpen.add(key);
     };
@@ -5280,20 +5327,46 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
     const total = items.length;
     const good = items.filter(i => otp ? !isOtpLimit(i) : i.status === 'READY').length;
     const methods = items.reduce((a, i) => a.concat(i.methods || []), []);
-    const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
+    const used = methods.filter(isMethodLimited).length;
+    const mReady = Math.max(0, methods.length - used);
+    const mCool = methods.filter(m => m.status === 'cooldown' || m.status === 'success').length;
+    const mSent = methods.filter(m => m.status === 'success').length;
+    const attempts = methods.reduce((a, m) => a + (Number(m.attempts) || 0), 0);
     const count = s => items.filter(i => i.status === s).length;
-    const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
+    const pct = total ? Math.round(good / total * 100) : 0;
+    const tile = (c, icon, n, label) =>
+      '<div class="ov-tile ' + c + '"><div class="ov-tile-ico">' + icon + '</div><div class="ov-tile-body"><b>' + n + '</b><small>' + label + '</small></div></div>';
     const tiles = otp
-      ? tile('ov-ok', HI.ready, methods.length - used, 'Metode belum limit') + tile('ov-no', OV_LOCK, used, 'Metode limit') +
-        tile('ov-ok', HI.sent, methods.filter(m => m.status === 'success').length, 'Kode terkirim') +
-        tile('ov-wait', HI.loop, methods.reduce((a, m) => a + (Number(m.attempts) || 0), 0), 'Total percobaan')
+      ? tile('ov-ok', HI.ready, mReady, 'Metode siap') + tile('ov-no', OV_LOCK, used, 'Metode limit') +
+        tile('ov-ok', HI.sent, mSent, 'Kode terkirim') + tile('ov-wait', HI.loop, attempts, 'Total percobaan')
       : tile('ov-ok', HI.ready, good, 'Siap dipakai') + tile('ov-wait', HI.cooldown, count('COOLDOWN'), 'Cooldown') +
         tile('ov-no', HI.other, count('OTHER'), 'Perlu dicek') + tile('ov-ok', HI.grid, total, 'Total nomor');
+
+    const statusChip = otp
+      ? (good === total
+          ? '<span class="hi-chip ok">Semua nomor masih bisa diverifikasi</span>'
+          : (good === 0
+              ? '<span class="hi-chip no">Semua nomor sudah limit</span>'
+              : '<span class="hi-chip mix">' + good + ' nomor aktif · ' + (total - good) + ' nomor limit</span>'))
+      : '<span class="hi-chip ok">' + good + ' nomor siap dipakai</span>';
+
+    const methodChip = otp
+      ? '<span class="hi-chip soft">' + mReady + ' metode siap · ' + used + ' limit' + (mCool ? ' · ' + mCool + ' cooldown' : '') + '</span>'
+      : '';
+
     box.innerHTML =
-      '<div class="hi-head"><div class="ov-orb">' + HI.gauge + '</div><div><b>' + good + ' dari ' + total + ' nomor</b><small>' + (otp ? 'masih bisa diverifikasi' : 'siap dipakai') + '</small></div></div>' +
-      '<div class="hi-bar"><i style="width:' + (total ? good / total * 100 : 0) + '%"></i></div>' +
-      '<div class="ov-tiles">' + tiles + '</div>' +
-      '<p class="hi-note">' + (otp ? 'Belum limit: nomor masih punya minimal 1 metode verifikasi. Sudah limit: semua metodenya habis.' : 'Garis hijau menunjukkan bagian nomor yang siap dipakai dari seluruh nomor di sesi ini.') + '</p>';
+      '<div class="hi-card">' +
+        '<div class="hi-head">' +
+          '<div class="hi-ring" style="--p:' + pct + '"><span>' + pct + '%</span></div>' +
+          '<div class="hi-head-text">' +
+            '<b>' + good + ' dari ' + total + ' nomor</b>' +
+            '<small>' + (otp ? 'masih bisa diverifikasi' : 'siap dipakai') + '</small>' +
+            '<div class="hi-chips">' + statusChip + methodChip + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hi-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="ov-tiles">' + tiles + '</div>' +
+      '</div>';
   }
 
   function renderHistoryDetailView() {
@@ -5414,12 +5487,21 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
 
   const OV_OK = HI.key;
   const OV_LOCK = HI.stop;
-  const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(m => m.status === 'exhausted' || m.status === 'unavailable');
+  const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(isMethodLimited);
 
   function otpTiles(items) {
     const no = items.filter(isOtpLimit).length;
+    const allMethods = items.reduce((a, i) => a.concat(i.methods || []), []);
+    const mLimit = allMethods.filter(isMethodLimited).length;
+    const mReady = Math.max(0, allMethods.length - mLimit);
     const tile = (cls, icon, n, label) => '<div class="ov-tile ' + cls + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
-    return '<div class="ov-tiles">' + tile('ov-ok', OV_OK, items.length - no, 'Belum limit') + tile('ov-no', OV_LOCK, no, 'Sudah limit') + '</div>';
+    // Utama: hitungan metode (sesuai badge 2/5 limit di kartu nomor)
+    // Sekunder: nomor yang sudah habis semua metodenya
+    return '<div class="ov-tiles">' +
+      tile('ov-ok', OV_OK, mReady, 'Metode siap') +
+      tile('ov-no', OV_LOCK, mLimit, 'Metode limit') +
+      '</div>' +
+      '<div class="ov-subline"><span class="ok">' + (items.length - no) + ' nomor belum limit</span><span class="sep">·</span><span class="no">' + no + ' nomor sudah limit</span></div>';
   }
 
   function otpSessionHtml(session, items) {
@@ -5429,11 +5511,11 @@ html body #hdViewportStatusText::after,html body #hdTotalLabel::after,html body 
       otpTiles(items) +
       items.slice(0, 3).map((it, i) => {
         const lim = isOtpLimit(it), methods = it.methods || [];
-        const used = methods.filter(m => m.status === 'exhausted' || m.status === 'unavailable').length;
+        const used = methods.filter(isMethodLimited).length;
         return '<button type="button" class="ov-row ' + (lim ? 'ov-no' : 'ov-ok') + '" style="animation-delay:' + (i * .09) + 's">' +
           '<span class="ov-line"><span class="ov-ico">' + (lim ? OV_LOCK : OV_OK) + '</span><span class="ov-num">' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
           '<span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span></span>' +
-          '<span class="ov-meth">' + methods.map(m => '<span class="' + ((m.status === 'exhausted' || m.status === 'unavailable') ? 'x' : '') + '" title="' + escapeHtml(m.name) + '">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</span>').join('') +
+          '<span class="ov-meth">' + methods.map(m => '<span class="' + (isMethodLimited(m) ? 'x' : '') + '" title="' + escapeHtml(m.name) + '">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</span>').join('') +
           '<em>' + used + '/' + methods.length + ' limit</em></span></button>';
       }).join('') +
       '<button type="button" class="hy-open">' + (items.length > 3 ? 'Lihat semua ' + items.length + ' nomor' : 'Lihat detail sesi') + '</button>';
@@ -8691,6 +8773,8 @@ button:disabled{opacity:.42;pointer-events:none}
 .log-row i.ok{background:linear-gradient(155deg,#34e89e,var(--mint))}
 .log-row i.fail{background:linear-gradient(155deg,#ffbe3d,var(--amber))}
 .log-row i.limit{background:linear-gradient(155deg,#ff4d6d,var(--rose))}
+.log-row i.timeout{background:linear-gradient(155deg,#ff9500,#ff6b00)}
+.log-status-pill.timeout{color:#b85a00;background:rgba(255,149,0,.16)}
 .log-body{flex:1;min-width:0}
 .log-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .log-top b{color:var(--ink);font-weight:740;line-height:1.25}
@@ -9640,6 +9724,40 @@ function normalizeMethod(raw){
 /** Tampilkan 5 kanal lengkap; status HANYA dari server/engine (tanpa pajangan available palsu). */
 const METHOD_ORDER = ['other_device', 'email', 'sms', 'voice', 'missed_call'];
 
+/** Urutan tetap untuk semua alur verifikasi (5 metode). */
+function getMethodOrder(){ return METHOD_ORDER.slice(); }
+
+function isMethodLimited(m){
+  if (!m) return true;
+  return m.status === 'exhausted' || m.status === 'unavailable' || m.status === 'unknown';
+}
+
+function isMethodReadyNow(m){
+  return !!(m && m.status === 'available');
+}
+
+/** Metode berikutnya setelah afterId — berlaku sama untuk email/sms/voice/missed_call/other_device. */
+function findNextMethod(entry, afterId){
+  const order = getMethodOrder();
+  const idx = order.indexOf(afterId);
+  const rotated = idx < 0 ? order.slice() : order.slice(idx + 1).concat(order.slice(0, idx + 1));
+  for (const id of rotated){
+    const m = entry.methods.find(x => x.id === id);
+    if (isMethodReadyNow(m)) return { method: m, waitMs: 550 };
+  }
+  let best = null, bestWait = Infinity;
+  for (const id of rotated){
+    const m = entry.methods.find(x => x.id === id);
+    if (!m) continue;
+    if (m.status !== 'cooldown' && m.status !== 'success') continue;
+    const wait = Math.max(0, (Number(m.cooldownEnd) || 0) - Date.now());
+    if (wait < bestWait){ best = m; bestWait = wait; }
+  }
+  if (best) return { method: best, waitMs: Math.max(700, bestWait) };
+  return null;
+}
+
+
 function mergeFullMethodCatalog(serverMethods){
   const list = Array.isArray(serverMethods) ? serverMethods : [];
   const byId = Object.create(null);
@@ -10111,7 +10229,7 @@ function autopanelHtml(entry){
   else if (m.status === 'exhausted') statusLine = '<div class="autopanel-status fail">'+SVG_LIMIT+' Metode '+escapeHtml(meta.name)+' telah limit</div>';
 
   const logIcons = { ok: SVG_CHECK_SM, fail: SVG_WARN, limit: SVG_LIMIT };
-  const logLabels = { ok: 'Berhasil', fail: 'Gagal', limit: 'Limit' };
+  const logLabels = { ok: 'Berhasil', fail: 'Gagal', limit: 'Limit', timeout: 'Timeout' };
 
   const logHtml = entry.log.slice(-8).reverse().map(l => {
     const kind = l.type || (l.ok ? 'ok' : 'limit');
@@ -10146,7 +10264,7 @@ function autopanelHtml(entry){
 function renderCard(entry){
   const card = el.cardsContainer.querySelector('.vcard[data-entry-id="'+entry.id+'"]');
   if (!card) return;
-  const allExhausted = entry.methods.length && entry.methods.every(m => m.status === 'exhausted' || m.status === 'unavailable');
+  const allExhausted = entry.methods.length && entry.methods.every(isMethodLimited);
   if (allExhausted && entry.status !== 'done' && entry.status !== 'stopped'){
     entry.status = 'done';
     if (state.pendingStop && state.pendingStop.mode === 'single' && state.pendingStop.entryId === entry.id){
@@ -10155,7 +10273,7 @@ function renderCard(entry){
   }
 
   const availableCount = entry.methods.filter(m=>m.status==='available').length;
-  const realCount = entry.methods.filter(m => m.status === 'available' || m.status === 'cooldown' || m.status === 'success' || m.status === 'requesting' || m.status === 'exhausted' || m.status === 'unavailable').length;
+  const realCount = entry.methods.filter(m => m.status === 'available' || m.status === 'cooldown' || m.status === 'success' || m.status === 'requesting' || isMethodLimited(m)).length;
   const stepTag = entry.status === 'idle'
     ? (availableCount > 0
         ? '<span class="step-tag">'+availableCount+' kanal nyata siap</span>'
@@ -10209,7 +10327,7 @@ function pickMethod(entry, methodId){
   const m = entry.methods.find(x=>x.id===methodId);
   if (!m || m.status !== 'available') {
     if (m && (m.status === 'unavailable' || m.status === 'unknown')) {
-      if (typeof showToast === 'function') showToast('Kanal ini belum dikonfirmasi engine nyata.', 'warn');
+      if (typeof showToast === 'function') showToast((m.name || 'Metode') + ': metode verifikasi ini sudah limit.', 'warn');
     }
     return;
   }
@@ -10271,60 +10389,57 @@ function processOtpOutcome(entry, m, result){
 
   // ── Helper: lanjut otomatis ke metode berikutnya yang masih available ──
   function autoContinueNextMethod(entry, afterId, toastMsg, toastType){
-    const order = ['other_device','email','sms','voice','missed_call'];
-    const idx = order.indexOf(afterId);
-    const ordered = order.slice(idx + 1).concat(order.slice(0, Math.max(0, idx + 1)));
-    const next = ordered
-      .map(id => entry.methods.find(x => x.id === id))
-      .find(x => x && x.status === 'available');
-    if (next){
-      entry.status = 'running';
-      entry.activeMethodId = next.id;
-      renderCard(entry);
-      if (typeof showToast === 'function') showToast(toastMsg, toastType || 'info');
-      // jeda singkat agar UI & rate-limit stabil
-      clearTimeout(entry.timer);
-      entry.timer = setTimeout(() => {
-        if (entry.status !== 'running') return;
-        if (next.status !== 'available') return;
-        doRequest(entry, next);
-      }, 600);
-      return true;
+    // Semua metode (other_device, email, sms, voice, missed_call) diperlakukan sama.
+    const found = findNextMethod(entry, afterId);
+    if (!found) return false;
+    const next = found.method;
+    const waitMs = found.waitMs;
+    entry.status = 'running';
+    entry.activeMethodId = next.id;
+    renderCard(entry);
+    if (typeof showToast === 'function') {
+      const waitHint = waitMs > 1200 ? (' · tunggu ' + Math.ceil(waitMs/1000) + 's') : '';
+      showToast((toastMsg || (next.name + ' berikutnya')) + waitHint, toastType || 'info');
     }
-    // cek cooldown yang akan buka lagi
-    const cooling = entry.methods.find(x =>
-      (x.status === 'cooldown' || x.status === 'success') && x.cooldownEnd > Date.now()
-    );
-    if (cooling){
-      entry.status = 'running';
-      entry.activeMethodId = cooling.id;
-      renderCard(entry);
-      if (typeof showToast === 'function') showToast(toastMsg + ' · menunggu cooldown ' + (cooling.name || ''), 'info');
-      const wait = Math.max(800, cooling.cooldownEnd - Date.now());
-      clearTimeout(entry.timer);
-      entry.timer = setTimeout(() => {
-        if (entry.status !== 'running') return;
-        if (cooling.status === 'cooldown' || cooling.status === 'success') {
-          cooling.status = 'available';
-          cooling.cooldownEnd = 0;
+    clearTimeout(entry.timer);
+    entry.timer = setTimeout(() => {
+      if (entry.status !== 'running') return;
+      if (next.status === 'cooldown' || next.status === 'success') {
+        if (Date.now() >= (next.cooldownEnd || 0)) {
+          next.status = 'available';
+          next.cooldownEnd = 0;
         }
-        if (cooling.status === 'available') doRequest(entry, cooling);
-      }, wait);
-      return true;
-    }
-    return false;
+      }
+      if (next.status !== 'available') {
+        // masih dingin — cari metode lain yang siap
+        if (!autoContinueNextMethod(entry, next.id, toastMsg, toastType)) {
+          entry.status = 'idle';
+          entry.activeMethodId = null;
+          renderCard(entry);
+        }
+        return;
+      }
+      doRequest(entry, next);
+    }, waitMs);
+    return true;
   }
 
   // ── GAGAL: cooldown singkat lalu auto-lanjut ke metode berikutnya ──
   if (result.status === 'fail'){
     const retrySec = Math.max(0, Number(result.cooldownSec) || 0);
-    if (retrySec > 0){
+    const rawMsg = String(result.message || result.rawReason || result.rawStatus || '').trim();
+    const low = rawMsg.toLowerCase();
+    const isTimeout = low.includes('timeout') || low.includes('time out') || low.includes('timed out');
+    const isTemp = low.includes('temporarily') || low.includes('unavailable') || low.includes('try again');
+    // timeout / temp unavailable = jeda singkat, BUKAN limit permanen
+    const softFail = isTimeout || isTemp || retrySec > 0;
+    if (softFail){
+      const sec = retrySec > 0 ? retrySec : (isTimeout ? 8 : 6);
       m.status = 'cooldown';
       m.cooldownStartAt = now;
-      m.cooldownEnd = now + retrySec * 1000;
+      m.cooldownEnd = now + sec * 1000;
       m.cdUpdatedAt = now;
     } else {
-      // anggap metode ini sementara gagal → treat sebagai exhausted agar tidak diulang terus
       m.status = 'exhausted';
       m.cooldownStartAt = 0;
       m.cooldownEnd = 0;
@@ -10333,15 +10448,20 @@ function processOtpOutcome(entry, m, result){
     entry.activeMethodId = null;
     clearTimeout(entry.timer);
     entry.timer = null;
+    let statusLabel = 'Gagal';
+    let logMsg = rawMsg || 'Gagal meminta OTP';
+    if (isTimeout) { statusLabel = 'Timeout'; logMsg = 'Timeout · cooldown singkat, lanjut metode berikutnya'; }
+    else if (isTemp) { statusLabel = 'Sementara'; logMsg = 'Sementara tidak tersedia · cooldown singkat, lanjut metode berikutnya'; }
+    else if (softFail) { logMsg = logMsg + ' · cooldown ' + (retrySec || 6) + 's, lanjut metode berikutnya'; }
+    else { logMsg = logMsg + ' · metode ini di-limit, lanjut berikutnya'; }
     entry.log.push({
-      type: 'fail',
-      statusLabel: 'Gagal',
+      type: isTimeout ? 'timeout' : 'fail',
+      statusLabel: statusLabel,
       method: meta.name,
-      msg: (result.message || 'Gagal meminta OTP') + ' · lanjut metode berikutnya',
+      msg: logMsg,
       time: timeLabel
     });
-    const detail = String(result.message || '').trim();
-    const toastMsg = detail ? (meta.name + ': ' + detail) : (meta.name + ': gagal');
+    const toastMsg = meta.name + ': ' + statusLabel.toLowerCase();
     if (autoContinueNextMethod(entry, m.id, toastMsg + ' → lanjut metode berikutnya', 'warn')) {
       return;
     }
