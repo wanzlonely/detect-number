@@ -2428,7 +2428,7 @@ class MainActivity : AppCompatActivity() {
                     .put("attempts", 0)
                     .put("cooldownStartAt", if (sec > 0) now else 0)
                     .put("cooldownEnd", if (sec > 0) now + sec * 1000L else 0)
-                    .put("hint", if (!ok) "Metode verifikasi ini sudah limit" else "" else "")
+                    .put("hint", if (!ok) "Metode verifikasi ini sudah limit" else "")
             )
         }
         return arr
