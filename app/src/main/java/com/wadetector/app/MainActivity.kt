@@ -2592,47 +2592,44 @@ class MainActivity : AppCompatActivity() {
             out.put("registered", registered)
                 .put("hasWhatsApp", registered)
                 .put("isRegistered", registered)
-                .put("bio", "") // API registrasi WA tidak mengembalikan about/bio
-                .put("about", "")
-                .put("business", false)
-                .put("isBusiness", false)
+                .put("bio", JSONObject.NULL) // Endpoint registrasi tidak menyediakan bio.
+                .put("about", JSONObject.NULL)
+                .put("business", JSONObject.NULL)
+                .put("isBusiness", JSONObject.NULL)
                 .put("tier", "")
-                .put("agentAi", false)
-                .put("year", 0)
+                .put("agentAi", JSONObject.NULL)
+                .put("year", JSONObject.NULL)
                 .put("state", accountState)
                 .put("description", description)
                 .put("maskedEmail", maskedEmail)
                 .put("device", deviceName)
                 .put("country", phoneInfo.optString("iso", iso))
         } catch (e: Exception) {
-            Log.e("MetaDetectInspect", "inspectOne failed for $phone", e)
+            Log.e("MetaDetectInspect", "inspectOne failed", e)
             out.put("registered", JSONObject.NULL).put("error", e.message ?: "Gagal memeriksa")
         }
     }
 
-    private suspend fun inspectNumbersInternal(numbersJson: String): String {
-        if (!senderConnected) {
-            throw IllegalStateException(
-                "Sender belum terhubung. Hubungkan perangkat tertaut dulu (langkah 1 di halaman Inspect)."
-            )
+    private suspend fun inspectNumbersInternal(
+        numbersJson: String,
+        selfOwnedConfirmed: Boolean
+    ): String {
+        if (!selfOwnedConfirmed) {
+            throw SecurityException("Konfirmasi bahwa nomor ini milikmu diperlukan.")
         }
         val input = try {
             JSONArray(numbersJson)
         } catch (_: Exception) {
-            JSONArray().put(numbersJson)
+            throw IllegalArgumentException("Daftar nomor Inspect tidak valid.")
         }
-        val out = JSONArray()
-        val n = input.length().coerceAtMost(50) // batas aman per batch
-        for (i in 0 until n) {
-            val raw = when (val v = input.opt(i)) {
-                is JSONObject -> v.optString("number", v.optString("phone", ""))
-                else -> input.optString(i, "")
-            }
-            if (raw.isBlank()) continue
-            out.put(inspectOneNumber(raw))
-            if (i < n - 1) delay(180L + java.util.concurrent.ThreadLocalRandom.current().nextLong(0, 220))
+        if (input.length() != 1) {
+            throw IllegalArgumentException("Inspect langsung hanya menerima satu nomor milikmu per permintaan.")
         }
-        return out.toString()
+        val raw = input.optString(0, "").trim()
+        if (!raw.matches(Regex("\\+[1-9][0-9]{7,14}"))) {
+            throw IllegalArgumentException("Format nomor tidak valid. Gunakan format internasional, misalnya +62812xxxxxxxx.")
+        }
+        return JSONArray().put(inspectOneNumber(raw)).toString()
     }
 
     private suspend fun checkMethodsInternal(number: String): String {
@@ -3025,11 +3022,11 @@ class MainActivity : AppCompatActivity() {
 
 
 @JavascriptInterface
-        fun inspectNumbers(requestId: String, numbersJson: String): String {
+        fun inspectNumbers(requestId: String, numbersJson: String, selfOwnedConfirmed: Boolean): String {
             val rid = requestId.trim().ifBlank { java.util.UUID.randomUUID().toString() }
             scope.launch {
                 try {
-                    val json = withTimeout(115_000L) { inspectNumbersInternal(numbersJson) }
+                    val json = withTimeout(115_000L) { inspectNumbersInternal(numbersJson, selfOwnedConfirmed) }
                     dispatchInspectResult(rid, json)
                 } catch (e: Exception) {
                     Log.e("MetaDetectInspect", "inspectNumbers failed", e)
