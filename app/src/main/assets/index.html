@@ -11048,8 +11048,9 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var bizRaw=pickField(obj,['business','isBusiness','metaBusiness','businessAccount','akunBisnis','business_meta']);
     var bizKnown=(bizRaw!==undefined&&bizRaw!==null)||!!tier;
     var biz=booleanValue(bizRaw);
-    if(biz===null)biz=!!tier;
     var ai=booleanValue(pickField(obj,['agentAi','agent_ai','aiAgent','isAiAgent','businessAgentAi']));
+    if(biz===null)biz=!!tier||ai===true;
+    if(ai===true)bizKnown=true;
     var yearRaw=pickField(obj,['year','registrationYear','createdYear','accountYear','tahun_daftar','tahun']);
     var year=Number(String(yearRaw==null?'':yearRaw).match(/20\d{2}/)||0)||0;
     var suspicious=booleanValue(pickField(obj,['suspicious','flag','isSuspicious','suspiciousFlag','flagged']));
@@ -11276,7 +11277,11 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function closeSheet(){$('detailSheet').classList.remove('open');$('detailBackdrop').classList.remove('open')}
   function openSheet(r,time){
     var s=state(r), d=info(r), icons={Nomor:['phone','blue'],Akun:['users','violet'],Bio:['bio','teal']};
-    var flow=r.reg===null?[]:[['Punya WhatsApp',r.reg?'Ya':'Tidak',r.reg?'ok':'no'],['Bio terlihat',!r.reg?'Dilewati':r.bio?'Ya':'Tidak',!r.reg?'skip':r.bio?'ok':'no'],['Akun bisnis',!r.reg?'Dilewati':r.biz?'Ya':'Tidak',!r.reg?'skip':r.biz?'ok':'no']];
+    var flow=r.reg===null?[]:[
+      ['Punya WhatsApp',r.reg?'Ya':'Tidak',r.reg?'ok':'no'],
+      ['Bio',!r.reg?'Dilewati':r.bioKnown===false?'Tidak ada di sumber':r.bio?'Terlihat':'Kosong',!r.reg||r.bioKnown===false?'skip':r.bio?'ok':'no'],
+      ['Akun bisnis',!r.reg?'Dilewati':r.bizKnown===false?'Tidak ada di sumber':r.biz?'Ya':'Tidak',!r.reg||r.bizKnown===false?'skip':r.biz?'ok':'no']
+    ];
     $('detailBody').innerHTML='<div class="ix-sheet"><div class="ix-top '+s[2]+'">'+ic(s[3],s[2])+'<span class="ix-pill '+s[2]+'"><em></em>'+s[1]+'</span><b>'+pretty(r.num)+'</b><small>Diperiksa '+time+' </small></div>'
       +'<div class="ix-path">'+flow.map(function(f){return '<div class="'+f[2]+'"><i>'+(f[2]==='ok'?'✓':f[2]==='no'?'✕':'–')+'</i><small>'+f[0]+'</small><b>'+f[1]+'</b></div>'}).join('')+'</div>'
       +(r.bio?'<blockquote>'+esc(r.bio)+'</blockquote>':'')
@@ -11353,9 +11358,10 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   window.onNativeInspectError=function(id,msg){if(pending&&pending.id===String(id))fail(msg||'Pemeriksaan gagal')};
   $('ispRun').addEventListener('click',function(){
     var list=found.list.slice(), B=window.AndroidBridge;
-    if(!list.length||timer)return;
+    if(timer)return;
     var dataset=parseDataset($('ispInput').value);
     if(dataset)return showDataset(dataset);
+    if(!list.length)return;
     if(!B||typeof B.inspectNumbers!=='function') return fail('Pemeriksaan profil langsung belum terhubung. Impor laporan INSPECT (TXT/JSON/CSV) dari sumber yang berwenang; daftar nomor saja tidak cukup untuk menghasilkan bio, tahun akun, atau kategori Business.');
     pending={id:String(Date.now()),list:list};
     $('ixProgTitle').textContent='Sedang memeriksa '+list.length+' nomor';
