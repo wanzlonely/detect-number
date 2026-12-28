@@ -5861,6 +5861,8 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
           fmt(value && value.yes) + ' / ' + fmt(value && value.no) + ' / ' + fmt(value && value.unknown) + '</b></div>').join('') +
         '<div class="inspect-year-row"><span>Tier · Exclusive / Standard / Low</span><b>' +
           fmt(breakdown.tiers && breakdown.tiers.exclusive) + ' / ' + fmt(breakdown.tiers && breakdown.tiers.standard) + ' / ' + fmt(breakdown.tiers && breakdown.tiers.low) + '</b></div>' +
+        '<div class="inspect-year-row"><span>Tier lain / tidak tersedia</span><b>' +
+          fmt(breakdown.tiers && breakdown.tiers.other) + ' / ' + fmt(breakdown.tiers && breakdown.tiers.unknown) + '</b></div>' +
         '<div class="inspect-year-row"><span>Tahun diketahui / tidak tersedia</span><b>' +
           fmt(breakdown.year && breakdown.year.known) + ' / ' + fmt(breakdown.year && breakdown.year.unknown) + '</b></div></details>' : '') +
       (yearRows ? '<details class="inspect-years"><summary>Distribusi tahun dalam sumber</summary>' + yearRows + '</details>' : '') +
@@ -11518,7 +11520,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
         else if(section.indexOf('low')===0)tier='Low';
       }
       var agentSection=section==='agent ai',businessListed=!agentSection||!!tier;
-      var item={num:normalizePhone(row[1]),reg:true,bio:'',bioKnown:false,biz:businessListed,bizKnown:businessListed,tier:tier,ai:agentSection,year:Number(row[4]||0),month:row[3]||'',suspicious:null,newAccount:null};
+      var item={num:normalizePhone(row[1]),reg:true,bio:'',bioKnown:false,biz:businessListed,bizKnown:businessListed,tier:tier,ai:agentSection?true:null,year:Number(row[4]||0),month:row[3]||'',suspicious:null,newAccount:null};
       mergeRecord(map,item);
     });
     var records=Object.keys(map).map(function(k){return map[k]});
@@ -11816,6 +11818,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       +kv('Suspicious · flag / clear / unknown',breakdown.suspicious.yes+' / '+breakdown.suspicious.no+' / '+breakdown.suspicious.unknown)
       +kv('Akun baru · ya / tidak / unknown',breakdown.newAccount.yes+' / '+breakdown.newAccount.no+' / '+breakdown.newAccount.unknown)
       +kv('Tier · Exclusive / Standard / Low',breakdown.tiers.exclusive+' / '+breakdown.tiers.standard+' / '+breakdown.tiers.low)
+      +kv('Tier lain / tidak tersedia',breakdown.tiers.other+' / '+breakdown.tiers.unknown)
       +kv('Tahun diketahui / tidak tersedia',breakdown.year.known+' / '+breakdown.year.unknown)
       +'</details>';
     return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
