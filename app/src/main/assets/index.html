@@ -4102,40 +4102,63 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
       </button>
     </section>
     <section class="view" id="view-inspect" aria-label="Inspect">
-  <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Impor data</li><li><i>2</i>Dianalisis</li><li><i>3</i>Lihat hasil</li></ol>
+  <ol class="ix-steps" id="ixSteps">
+    <li class="on" data-ix-step="0"><i>1</i>Pengirim</li>
+    <li data-ix-step="1"><i>2</i>Nomor</li>
+    <li data-ix-step="2"><i>3</i>Proses</li>
+    <li data-ix-step="3"><i>4</i>Hasil</li>
+  </ol>
 
-  <div class="ix-card">
-    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Masukan nomor / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
-    <textarea id="ispInput" spellcheck="false" aria-label="Tempel daftar nomor atau laporan INSPECT" aria-describedby="ixInputGuide" placeholder="TEMPEL DAFTAR NOMOR DI SINI
+  <!-- LANGKAH 1: Sender (perangkat tertaut) — wajib untuk profil lengkap -->
+  <div class="ix-card" id="ixSenderCard">
+    <div class="ix-title">
+      <span class="ix-cap"><i class="ix-ic green" data-ic="wa"></i><span>Nomor pengirim</span></span>
+      <span class="ix-sim" id="ixSenderBadge">Belum terhubung</span>
+    </div>
+    <div id="ixSenderBody">
+      <p class="ix-sender-lead"><b>Opsional.</b> Hubungkan WhatsApp pengirim untuk cek status dan bio secara langsung. Tanpa ini, nomor tetap dirapikan dan laporan tetap bisa dibuka.</p>
+      <details class="ix-how"><summary>Cara menghubungkan</summary>
+      <ol class="ix-guide-steps" id="ixSenderGuide">
+        <li><b>Siapkan HP sender</b> — buka WhatsApp di nomor yang akan dipakai pengirim (bukan nomor target).</li>
+        <li><b>Mulai tautkan</b> — ketuk tombol di bawah, MetaDetect menampilkan QR / kode pairing.</li>
+        <li><b>Di HP sender</b> — WhatsApp → <i>Perangkat tertaut</i> → <i>Tautkan perangkat</i> → pindai QR (atau masukkan kode).</li>
+        <li><b>Tunggu status hijau</b> — setelah “Terhubung”, baru boleh impor nomor dan analisis live.</li>
+      </ol></details>
+      <div class="ix-sender-actions">
+        <button type="button" class="ix-run" id="ispPairStart">Hubungkan WhatsApp</button>
+        <button type="button" class="ix-link" id="ispPairStop" hidden>Putuskan sender</button>
+      </div>
+      <div id="ixPairPanel" hidden>
+        <div class="ix-pair-box">
+          <div id="ixPairQr" class="ix-pair-qr">Menyiapkan QR…</div>
+          <div class="ix-pair-meta">
+            <b id="ixPairTitle">Menunggu pemindaian</b>
+            <small id="ixPairHint">Di HP sender: WhatsApp → Perangkat tertaut → Tautkan perangkat</small>
+            <p id="ixPairCode" class="ix-pair-code" hidden></p>
+          </div>
+        </div>
+      </div>
+      <div id="ixSenderConnected" hidden>
+        <div class="ix-sender-ok">
+          <b id="ixSenderPhone">—</b>
+          <small id="ixSenderMeta">Sesi aktif · siap inspect profil</small>
+        </div>
+      </div>
+    </div>
+  </div>
 
-Satu nomor per baris. Format yang didukung:
-+6281234567890
-6281234567890
-081234567890
-00212666980422
-
-ATAU TEMPEL LAPORAN PROFIL LENGKAP
-TXT bot: tempel seluruh isi laporan, termasuk bagian STATISTIK RINGKASAN, distribusi tahun, dan daftar nomor.
-CSV: number,registered,bio,business,tier,agentAi,year
-JSON: { &quot;records&quot;: [{ &quot;number&quot;: &quot;+6281234567890&quot;, &quot;registered&quot;: true, &quot;bio&quot;: &quot;Contoh bio&quot; }] }
-
-Catatan: daftar nomor saja hanya dapat dianalisis format dan duplikatnya. Bio, status akun, tahun registrasi, Meta Business, serta Agent AI hanya ditampilkan bila benar-benar tersedia di laporan sumber."></textarea>
-    <div class="ix-input-guide" id="ixInputGuide">
-      <b>Panduan input</b>
-      <p>Tempel banyak nomor sekaligus. Nomor Indonesia yang diawali <strong>0</strong> akan dinormalisasi ke kode <strong>+62</strong>; nomor dengan kode negara internasional dipertahankan.</p>
-      <details><summary>Lihat format laporan yang didukung</summary>
-        <p><strong>TXT bot:</strong> laporan lengkap yang memiliki ringkasan statistik, distribusi tahun, dan bagian daftar nomor.</p>
-        <p><strong>CSV:</strong> gunakan kolom <code>number</code> atau <code>phone</code>. Kolom tambahan yang dapat dibaca antara lain <code>registered</code>, <code>bio</code>, <code>business</code>, <code>tier</code>, <code>agentAi</code>, <code>year</code>, <code>month</code>, dan <code>suspicious</code>.</p>
-        <p><strong>JSON:</strong> data nomor dapat diletakkan pada properti <code>records</code>, <code>results</code>, <code>items</code>, <code>data</code>, atau <code>numbers</code>.</p>
-      </details>
+  <div class="ix-card" id="ixImportCard">
+    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Nomor atau laporan</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
+    <textarea id="ispInput" spellcheck="false" aria-label="Tempel daftar nomor atau laporan INSPECT" aria-describedby="ixInputGuide" placeholder="Tempel nomor atau isi laporan di sini&#10;0812-3456-7890&#10;+62 857 1111 2222"></textarea>
+    <div class="ix-input-guide" id="ixInputGuide"><details><summary>Format apa saja yang bisa dibaca?</summary><p><strong>Daftar nomor:</strong> satu per baris atau dipisah koma. Awalan 0 diubah ke +62.</p><p><strong>Laporan:</strong> TXT bot (statistik dan daftar nomor), CSV (kolom <code>number</code>, <code>registered</code>, <code>bio</code>, <code>business</code>, <code>tier</code>), atau JSON (<code>records</code>).</p></details>
     </div>
     <input type="file" id="ispFile" accept=".txt,.csv,.vcf,.json,.log,text/*" hidden>
-    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Impor laporan / data</b><small id="ispFileName">Pilih TXT, CSV, JSON, atau VCF · maksimal 5 MB</small></span></button>
+    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Ambil dari file</b><small id="ispFileName">TXT, CSV, JSON, VCF · maks. 5 MB</small></span></button>
     <div class="ix-chips" id="ispFound" aria-live="polite"></div>
   </div>
 
   <button type="button" class="ix-run" id="ispRun" disabled>Analisis data</button>
-  <p class="ix-note" id="ixRunNote">Laporan profil akan dianalisis sesuai data yang tersedia. Bila yang dimasukkan hanya daftar nomor, INSPECT akan membuat audit format, normalisasi, dan duplikat—bukan mengarang bio atau status profil.</p>
+  <p class="ix-note" id="ixRunNote">Status dan bio tidak pernah ditebak.</p>
 
   <div class="ix-card" id="ixProgress" hidden aria-live="polite">
     <div class="ix-title"><b id="ixProgTitle"></b><button type="button" class="ix-link" id="ixCancel">Batalkan</button></div>
@@ -4146,11 +4169,7 @@ Catatan: daftar nomor saja hanya dapat dianalisis format dan duplikatnya. Bio, s
 
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
-    <ol class="ix-flow">
-      <li><b>Masukkan nomor atau laporan</b><small>Tempel nomor satu per baris, atau impor laporan TXT, JSON, maupun CSV yang memuat atribut profil.</small></li>
-      <li><b>INSPECT membaca data yang tersedia</b><small>Daftar nomor mentah dianalisis untuk format dan duplikat. Statistik bio, registrasi, Business Meta, Agent AI, dan tahun hanya dihitung dari kolom laporan yang memang tersedia.</small></li>
-      <li><b>Tinjau dan ekspor hasil</b><small>Ketuk nomor untuk detail sumber, cari nomor tertentu, lalu salin atau unduh ringkasan hasil analisis.</small></li>
-    </ol>
+    <ol class="ix-flow"><li><b>Masukkan nomor</b><small>Tempel atau ambil dari file.</small></li><li><b>Jalankan</b><small>Tanpa pengirim: nomor dirapikan. Dengan pengirim: status dan bio dicek.</small></li><li><b>Lihat hasil</b><small>Ketuk nomor untuk detail, lalu salin atau unduh.</small></li></ol>
   </div>
 </section>
 
@@ -10945,6 +10964,23 @@ html body .nav-pill-bg{width:calc((100% - 14px)/5)!important}
 .ix-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .ix-acts>*{display:grid;justify-items:center;gap:5px;padding:12px 4px;border:0;border-radius:20px;background:#007aff14;color:#006be0;font:700 12px var(--font-sans);text-decoration:none;cursor:pointer}.ix-acts svg{width:22px;height:22px}.ix-acts .f{fill:#007aff33}
 .ix-sheet .ix-run{flex:none}
+
+.ix-sender-lead{margin:0 0 12px;font-size:13px;line-height:1.55;color:#3a4156;font-weight:600}
+.ix-guide-steps{margin:0 0 14px;padding:0 0 0 18px;display:grid;gap:8px}
+.ix-guide-steps li{font-size:12.5px;line-height:1.5;color:#30333f;font-weight:600}
+.ix-guide-steps b{color:#0b0b10}
+.ix-guide-steps i{font-style:normal;color:#007aff;font-weight:750}
+.ix-sender-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.ix-pair-box{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:12px;border-radius:18px;background:#f3f7fe;border:1px solid #fff;box-shadow:0 0 0 .5px #1e285014}
+.ix-pair-qr{width:120px;height:120px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;color:#667085;overflow:hidden}
+.ix-pair-qr img{width:100%;height:100%;object-fit:contain}
+.ix-pair-meta b{display:block;font-size:14px;margin-bottom:4px}
+.ix-pair-meta small{display:block;font-size:12px;line-height:1.45;color:#4b5568;font-weight:600}
+.ix-pair-code{margin:8px 0 0;font:750 18px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#007aff}
+.ix-sender-ok{padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#e8fff3,#d9f7e8);border:1px solid #b6ebc8}
+.ix-sender-ok b{display:block;font-size:16px;color:#075824}
+.ix-sender-ok small{display:block;margin-top:4px;font-size:12px;font-weight:650;color:#1b6b3a}
+.ix-sim.on{background:#d9f7e8;color:#075824}
 @media (prefers-reduced-motion:reduce){#view-inspect *,.ix-sheet,.ix-sheet *{animation:none!important;transition:none!important}}
 
 .ix-sum{display:flex;align-items:center;gap:12px;margin:4px 2px 12px}.ix-sum>b{font-size:44px;line-height:1;letter-spacing:-.03em;background:linear-gradient(150deg,#007aff,#6a4cff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -10969,7 +11005,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
 </style>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)}, found={list:[],dup:0,bad:0}, runs=[], timer=null, sourceDataset=null;
+  var $=function(i){return document.getElementById(i)}, found={list:[],dup:0,bad:0}, runs=[], timer=null, sourceDataset=null, sender={connected:false,phone:'',state:'idle'};
   function extract(text){
     var out=[],seen={},dup=0,bad=0;
     function norm(raw){
@@ -10985,7 +11021,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     function add(raw){var n=norm(raw);if(!n){if(raw.replace(/\D/g,'').length>=7)bad++;return}if(seen[n])dup++;else{seen[n]=1;out.push(n)}}
     text.split(/[\r\n,;|]+/).forEach(function(line){
       line=line.replace(/^\s*\d{1,4}[.)]\s+/,'').replace(/\b(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})\b/g,' x ').replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g,' x ');
-      line=line.replace(/[A-Za-z_]+\d{1,4}/g,' x ');
+      line=line.replace(/\b[A-Za-z_]+\d{1,4}\b/g,' x ');
       (line.match(/\+?\(?\d[\d \t().\-]*\d/g)||[]).forEach(function(c){
         c=c.replace(/^\d{1,3}[ \t.)\-]+(?=\+|0|62)/,'');
         if(c.replace(/\D/g,'').length<=15) return add(c);
@@ -11043,7 +11079,15 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     return {Nomor:out,Akun:acc,Bio:bio};
   }
   function chip(t,c){return '<span class="ix-chip '+(c||'')+'">'+t+'</span>'}
-  function step(n){Array.prototype.forEach.call($('ixSteps').children,function(li,i){li.className=i===n?'on':''})}
+  var phase=0;
+  function step(n){phase=n;paintSteps()}
+  function paintSteps(){
+    var linked=!!(sender&&sender.connected), cur=phase===2?3:phase===1?2:(linked||found.list.length?1:0);
+    Array.prototype.forEach.call($('ixSteps').children,function(li,i){
+      li.classList.toggle('on',i===cur);
+      li.classList.toggle('done',i<cur&&(i>0||linked));
+    });
+  }
   function normalizePhone(raw){
     var value=String(raw==null?'':raw).trim(), plus=value.charAt(0)==='+', digits=value.replace(/\D/g,'');
     if(!digits)return '';
@@ -11234,7 +11278,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       var s=sourceDataset.summary||{};
       $('ispFound').innerHTML=chip('Data profil ditemukan · '+found.list.length+' nomor dalam daftar','g')+(s.registered!=null?chip(Number(s.registered).toLocaleString('id-ID')+' terdaftar','g'):'')+(s.business!=null?chip(Number(s.business).toLocaleString('id-ID')+' Business Meta','o'):'');
       $('ispRun').disabled=!!timer;
-      $('ispRun').textContent=timer?'Sedang memeriksa…':'Analisis laporan';
+      runLabel();
       $('ispClear').hidden=!$('ispInput').value;
       if(!timer)step(0);
       return;
@@ -11243,9 +11287,14 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var n=found.list.length;
     $('ispFound').innerHTML=(n?chip(n+' nomor siap diperiksa','g'):'')+(found.dup?chip(found.dup+' nomor ganda dihapus','o'):'')+(found.bad?chip(found.bad+' tidak lengkap','r'):'');
     $('ispRun').disabled=!n||!!timer;
-    $('ispRun').textContent=timer?'Sedang memeriksa…':n?'Analisis '+n+' nomor':'Analisis data';
+    runLabel();
     $('ispClear').hidden=!$('ispInput').value;
     if(!timer) step(0);
+  }
+  function live(){var B=window.AndroidBridge;return !!(sender.connected&&B&&typeof B.inspectNumbers==='function')}
+  function runLabel(){
+    var n=found.list.length;
+    $('ispRun').textContent=timer?'Sedang memeriksa…':sourceDataset?'Tampilkan laporan':!n?'Masukkan nomor dulu':live()?'Cek '+n+' nomor':'Rapikan '+n+' nomor';
   }
   function count(a,f){return a.filter(f).length}
   function inputEntryCount(text){
@@ -11326,7 +11375,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var a=run.res||[],m=run.audit||{},ops=Object.keys(m.operators||{}).sort().map(function(k){return kv(k,Number(m.operators[k]).toLocaleString('id-ID'))}).join('');
     var rows=a.slice(0,Math.min(a.length,12)).map(row).join('');
     var search=a.length>12?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor dalam hasil analisis" aria-label="Cari nomor dalam hasil analisis"><div class="ix-found"></div>':'';
-    return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil analisis daftar','blue')+'<span class="ix-sim">Offline · data lokal</span></div>'
+    return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil analisis daftar','blue')+'<span class="ix-sim">Tanpa cek WhatsApp</span></div>'
       +'<div class="ix-sum"><b>'+Number(m.unique||0).toLocaleString('id-ID')+'</b><span>nomor valid dan unik<small>'+esc(run.time)+' · input telah dinormalisasi</small></span></div>'
       +'<div class="ix-audit-grid">'
         +'<div class="ix-audit-cell"><small>Entri input</small><b>'+Number(m.raw||0).toLocaleString('id-ID')+'</b><span>baris / potongan input terbaca</span></div>'
@@ -11334,7 +11383,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
         +'<div class="ix-audit-cell"><small>Format tidak valid</small><b>'+Number(m.invalid||0).toLocaleString('id-ID')+'</b><span>kandidat nomor yang tidak lolos validasi</span></div>'
         +'<div class="ix-audit-cell"><small>Kode Indonesia +62</small><b>'+Number(m.indonesia||0).toLocaleString('id-ID')+'</b><span>'+Number(m.international||0).toLocaleString('id-ID')+' nomor memakai kode negara lain</span></div>'
       +'</div>'
-      +'<div class="ix-audit-note"><b>Informasi profil belum tersedia</b>Input ini hanya berisi nomor. INSPECT tidak akan menebak status WhatsApp, bio, foto profil, tahun pendaftaran, kategori Meta Business, Agent AI, atau suspicious. Impor laporan profil yang memuat data tersebut untuk analisis profil.</div>'
+      +'<div class="ix-audit-note"><b>Status dan bio belum dicek</b>Hubungkan nomor pengirim atau impor laporan untuk melihat data profil.</div>'
       +'<details class="ix-more"><summary>'+ic('phone','blue')+'<span>Rincian awalan nomor Indonesia</span><span class="ix-pill blue">'+Number(m.indonesia||0).toLocaleString('id-ID')+'</span></summary>'
         +(ops||kv('Rincian awalan','Tidak tersedia'))+'<p class="ix-note">Nama operator hanya perkiraan berdasarkan awalan nomor; bukan verifikasi operator atau pemilik nomor.</p></details>'
       +(a.length?'<h5 class="ix-h5">Nomor yang berhasil dinormalisasi ('+a.length+')</h5>'+search+'<div class="ix-audit-list">'+rows+'</div>'+(a.length>12?'<p class="ix-note">Menampilkan 12 nomor pertama. Gunakan pencarian di atas untuk membuka nomor lainnya.</p>':''):'<p class="ix-note">Tidak ada nomor valid yang ditemukan. Periksa kembali format input.</p>')
@@ -11398,7 +11447,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function finish(){clearTimeout(timer);timer=null;pending=null;$('ixProgress').hidden=true;scan()}
   $('ispInput').addEventListener('input',scan);
   $('ispUpload').addEventListener('click',function(){$('ispFile').click()});
-  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='Pilih TXT, CSV, JSON, atau VCF · maksimal 5 MB';sourceDataset=null;scan()});
+  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='TXT, CSV, JSON, VCF · maks. 5 MB';sourceDataset=null;scan()});
   $('ispFile').addEventListener('change',function(){
     var f=this.files[0];if(!f)return;this.value='';
     var fail=function(m){$('ispFound').innerHTML=chip(m,'r')};
@@ -11451,13 +11500,103 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     show(pending.list,data,true);
   };
   window.onNativeInspectError=function(id,msg){if(pending&&pending.id===String(id))fail(msg||'Pemeriksaan gagal')};
+  /* —— Sender (perangkat tertaut) —— */
+  sender={connected:false,phone:'',state:'idle'};
+  function applySenderUi(){
+    var badge=$('ixSenderBadge'), pairPanel=$('ixPairPanel'), connected=$('ixSenderConnected');
+    var startBtn=$('ispPairStart'), stopBtn=$('ispPairStop');
+    if(sender.connected){
+      if(badge){badge.textContent='Terhubung';badge.classList.add('on')}
+      if(pairPanel)pairPanel.hidden=true;
+      if(connected)connected.hidden=false;
+      if($('ixSenderPhone'))$('ixSenderPhone').textContent=sender.phone||'Sender aktif';
+      if($('ixSenderMeta'))$('ixSenderMeta').textContent='Sesi perangkat tertaut aktif · siap inspect profil lengkap';
+      if(startBtn)startBtn.hidden=true;
+      if(stopBtn)stopBtn.hidden=false;
+      
+      paintSteps();
+    }else{
+      if(badge){badge.textContent='Belum terhubung';badge.classList.remove('on')}
+      if(connected)connected.hidden=true;
+      if(startBtn)startBtn.hidden=false;
+      if(stopBtn)stopBtn.hidden=true;
+      
+      paintSteps();
+    }
+    if(!timer)runLabel();
+  }
+  function refreshSenderStatus(){
+    var B=window.AndroidBridge;
+    if(!B||typeof B.getSenderStatus!=='function'){
+      sender={connected:false,phone:'',state:'unavailable'};
+      applySenderUi();
+      return;
+    }
+    try{
+      var raw=B.getSenderStatus();
+      var st=typeof raw==='string'?JSON.parse(raw):raw;
+      sender.connected=!!(st&&st.connected);
+      sender.phone=(st&&st.phone)||'';
+      sender.state=(st&&st.state)||'idle';
+      applySenderUi();
+    }catch(e){sender={connected:false,phone:'',state:'error'};applySenderUi()}
+  }
+  window.onSenderStatus=function(json){
+    try{
+      var st=typeof json==='string'?JSON.parse(json):json;
+      sender.connected=!!(st&&st.connected);
+      sender.phone=(st&&st.phone)||'';
+      sender.state=(st&&st.state)||'idle';
+      if(st&&(st.qr||st.pairingCode)){
+        var box=$('ixPairQr'), code=$('ixPairCode');
+        if(box){
+          box.hidden=!st.qr;box.textContent='';
+          if(String(st.qr).indexOf('data:image')===0){var im=new Image();im.alt='QR pairing';im.src=st.qr;box.appendChild(im)}
+          else if(st.qr)box.textContent=String(st.qr);
+        }
+        if(code){code.hidden=!st.pairingCode;code.textContent=st.pairingCode||''}
+        if($('ixPairPanel'))$('ixPairPanel').hidden=false;
+        if($('ixPairTitle'))$('ixPairTitle').textContent=st.connected?'Terhubung':st.pairingCode&&!st.qr?'Masukkan kode ini di WhatsApp':'Menunggu pemindaian';
+      }
+      applySenderUi();
+    }catch(e){console.warn('onSenderStatus',e)}
+  };
+  if($('ispPairStart'))$('ispPairStart').addEventListener('click',function(){
+    var B=window.AndroidBridge;
+    if(!B||typeof B.startSenderPairing!=='function'){
+      if(typeof showToast==='function') showToast('Modul perangkat tertaut belum tersedia di APK ini. Update MainActivity + engine sender.', 'warn');
+      else alert('Modul perangkat tertaut belum tersedia di APK ini.');
+      return;
+    }
+    if($('ixPairPanel'))$('ixPairPanel').hidden=false;
+    if($('ixPairQr'))$('ixPairQr').textContent='Menyiapkan QR…';
+    if($('ixPairTitle'))$('ixPairTitle').textContent='Menyiapkan tautan…';
+    try{
+      var raw=B.startSenderPairing();
+      var st=typeof raw==='string'?JSON.parse(raw):raw;
+      window.onSenderStatus(st||{});
+    }catch(e){
+      if(typeof showToast==='function') showToast('Gagal memulai pairing: '+(e&&e.message?e.message:e), 'warn');
+    }
+  });
+  if($('ispPairStop'))$('ispPairStop').addEventListener('click',function(){
+    var B=window.AndroidBridge;
+    try{ if(B&&typeof B.disconnectSender==='function') B.disconnectSender(); }catch(e){}
+    sender={connected:false,phone:'',state:'idle'};
+    if($('ixPairPanel'))$('ixPairPanel').hidden=true;
+    applySenderUi();
+  });
+  refreshSenderStatus();
+  setInterval(refreshSenderStatus, 8000);
+
   $('ispRun').addEventListener('click',function(){
     var list=found.list.slice(), B=window.AndroidBridge, raw=$('ispInput').value;
     if(timer)return;
     var dataset=parseDataset(raw);
     if(dataset)return showDataset(dataset);
     if(!list.length)return fail('Belum ada nomor valid. Tempel nomor satu per baris atau impor laporan TXT, CSV, maupun JSON.');
-    if(!B||typeof B.inspectNumbers!=='function') return showListAudit(list,found.dup,found.bad,inputEntryCount(raw));
+    /* Tanpa sender atau tanpa modul Android: analisis lokal, tanpa menebak profil. */
+    if(!live())return showListAudit(list,found.dup,found.bad,inputEntryCount(raw));
     pending={id:String(Date.now()),list:list};
     $('ixProgTitle').textContent='Sedang memeriksa '+list.length+' nomor';
     $('ixProgress').hidden=false;$('ixHow').hidden=true;step(1);
@@ -11487,5 +11626,20 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   });
 })();
 </script>
+<style>
+html body #view-inspect .ix-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-radius:24px}
+html body #view-inspect .ix-steps li{flex-direction:column;gap:4px;padding:8px 2px;border-radius:19px;font-size:11px;text-align:center;transition:background .3s,color .3s}
+html body #view-inspect .ix-steps li.done{color:#00875a}
+html body #view-inspect .ix-steps li.done i{background:#00a56a;color:#fff}
+#view-inspect .ix-title>.ix-sim{flex:none;max-width:45%;text-align:center}
+#view-inspect .ix-sender-lead{font-size:13px;line-height:1.55;margin:0 0 6px}
+#view-inspect .ix-how summary{font-size:12.5px;font-weight:700;color:#006be0;padding:8px 0;cursor:pointer}
+#view-inspect .ix-how ol{font-size:12.5px;margin-top:4px}
+#view-inspect #ispInput{min-height:128px}
+#view-inspect .ix-input-guide details{border:0;margin:0;padding:0}
+#view-inspect #ixPairQr[hidden]{display:none!important}
+#view-inspect #ixPairQr[hidden]+.ix-pair-meta{grid-column:1/-1;text-align:center}
+#view-inspect .ix-pair-code{font:800 24px var(--font-mono);letter-spacing:.14em;margin:8px 0 0}
+</style>
 </body>
 </html>
