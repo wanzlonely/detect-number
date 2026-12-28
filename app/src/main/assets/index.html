@@ -4105,15 +4105,15 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
   <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Isi nomor</li><li><i>2</i>Diperiksa</li><li><i>3</i>Lihat hasil</li></ol>
 
   <div class="ix-card">
-    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Daftar nomor</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
-    <textarea id="ispInput" spellcheck="false" aria-label="Nomor untuk di-inspect" placeholder="Tempel nomor di sini&#10;Budi: 0812-3456-7890&#10;+62 857 1111 2222"></textarea>
+    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Data / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
+    <textarea id="ispInput" spellcheck="false" aria-label="Data untuk di-inspect" placeholder="Tempel laporan INSPECT TXT, JSON, CSV, atau daftar nomor&#10;Laporan bot: STATISTIK RINGKASAN...&#10;CSV: number, registered, bio, business, tier, agentAi, year"></textarea>
     <input type="file" id="ispFile" accept=".txt,.csv,.vcf,.json,.log,text/*" hidden>
-    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Ambil dari file</b><small id="ispFileName">Nomor dipilih otomatis dari teks</small></span></button>
+    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Impor laporan / data</b><small id="ispFileName">TXT bot, JSON, CSV, atau daftar nomor</small></span></button>
     <div class="ix-chips" id="ispFound" aria-live="polite"></div>
   </div>
 
-  <button type="button" class="ix-run" id="ispRun" disabled>Periksa nomor</button>
-  <p class="ix-note">Huruf dan tanda baca disaring otomatis.</p>
+  <button type="button" class="ix-run" id="ispRun" disabled>Analisis laporan</button>
+  <p class="ix-note">INSPECT menghitung data yang benar-benar tersedia di sumber impor. Daftar nomor saja tidak membuktikan bio, tahun akun, atau kategori Business.</p>
 
   <div class="ix-card" id="ixProgress" hidden aria-live="polite">
     <div class="ix-title"><b id="ixProgTitle"></b><button type="button" class="ix-link" id="ixCancel">Batalkan</button></div>
@@ -4125,9 +4125,9 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
     <ol class="ix-flow">
-      <li><b>Punya WhatsApp?</b><small>Kalau tidak, pemeriksaan berhenti di sini.</small></li>
-      <li><b>Bionya terlihat?</b><small>Bio bisa kosong, atau disembunyikan pemiliknya.</small></li>
-      <li><b>Hasil</b><small>Ketuk nomor untuk melihat detailnya.</small></li>
+      <li><b>Impor sumber data</b><small>Gunakan laporan TXT, JSON, atau CSV dari sumber yang memang boleh kamu proses.</small></li>
+      <li><b>Statistik dihitung</b><small>Terdaftar, bio, Business Meta, Agent AI, flag, dan distribusi tahun dibaca dari isi sumber.</small></li>
+      <li><b>Periksa detail</b><small>Ketuk nomor untuk melihat informasi yang benar-benar disertakan sumber.</small></li>
     </ol>
   </div>
 </section>
@@ -10997,7 +10997,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   }
   function info(r){
     var out=[['Nomor internasional',r.num],['Format lokal',local(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan dari sumber'],['Operator (dari awalan)',operator(r.num)],['Jumlah digit',r.num.length-1]];
-    var acc=[['Punya WhatsApp',r.reg===null?'Tidak tersedia':r.reg?'Ya':'Tidak'],['Jenis akun',r.reg!==true?'Tidak dipastikan':r.biz?'Bisnis':'Pribadi']];
+    var acc=[['Punya WhatsApp',r.reg===null?'Tidak tersedia':r.reg?'Ya':'Tidak'],['Jenis akun',r.reg!==true||r.bizKnown===false?'Tidak tersedia':r.biz?'Bisnis':'Pribadi']];
     if(r.biz)acc.push(['Tingkat bisnis',r.tier||NA],['Asisten AI',yn(r.ai)],['Tahun daftar',r.year||NA]);
     if(r.suspicious===true||r.suspicious===false)acc.push(['Flag suspicious',r.suspicious?'Ya':'Tidak']);
     var bio=[['Status bio',r.reg!==true?'Tidak tersedia':r.bioKnown===false?'Tidak ada di sumber':r.bio?'Terlihat':'Kosong / tidak tersedia']];
@@ -11046,6 +11046,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var tierRaw=pickField(obj,['tier','businessTier','businessLevel','metaBusinessTier','tingkat_bisnis']);
     var tier=String(tierRaw==null?'':tierRaw).trim();
     var bizRaw=pickField(obj,['business','isBusiness','metaBusiness','businessAccount','akunBisnis','business_meta']);
+    var bizKnown=(bizRaw!==undefined&&bizRaw!==null)||!!tier;
     var biz=booleanValue(bizRaw);
     if(biz===null)biz=!!tier;
     var ai=booleanValue(pickField(obj,['agentAi','agent_ai','aiAgent','isAiAgent','businessAgentAi']));
@@ -11053,7 +11054,10 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var year=Number(String(yearRaw==null?'':yearRaw).match(/20\d{2}/)||0)||0;
     var suspicious=booleanValue(pickField(obj,['suspicious','flag','isSuspicious','suspiciousFlag','flagged']));
     var month=pickField(obj,['month','registrationMonth','createdMonth','bulan_daftar']);
-    return {num:num,reg:reg,bio:bio,bioKnown:bioKnown,biz:biz===true,tier:tier,ai:ai,year:year,month:month?String(month):'',suspicious:suspicious};
+    var newAccount=booleanValue(pickField(obj,['newAccount','new_account','isNewAccount','akunBaru']));
+    var tierKey=tier.toLowerCase();
+    if(tierKey==='exclusive')tier='Exclusive';else if(tierKey==='standard')tier='Standard';else if(tierKey==='low')tier='Low';
+    return {num:num,reg:reg,bio:bio,bioKnown:bioKnown,biz:biz===true,bizKnown:bizKnown,tier:tier,ai:ai,year:year,month:month?String(month):'',suspicious:suspicious,newAccount:newAccount};
   }
   function mergeRecord(map,item){
     if(!item)return;
@@ -11062,11 +11066,13 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     if(old.reg===null&&item.reg!==null)old.reg=item.reg;
     if(!old.bioKnown&&item.bioKnown){old.bio=item.bio;old.bioKnown=true}
     if(item.biz)old.biz=true;
+    if(item.bizKnown)old.bizKnown=true;
     if(item.tier)old.tier=item.tier;
     if(item.ai===true)old.ai=true;else if(old.ai==null&&item.ai===false)old.ai=false;
     if(!old.year&&item.year)old.year=item.year;
     if(!old.month&&item.month)old.month=item.month;
     if(item.suspicious===true)old.suspicious=true;else if(old.suspicious==null&&item.suspicious===false)old.suspicious=false;
+    if(item.newAccount===true)old.newAccount=true;else if(old.newAccount==null&&item.newAccount===false)old.newAccount=false;
   }
   function parseCsv(text){
     var first=(text.split(/\r?\n/)[0]||''),delim=(first.split(';').length>first.split(',').length?';':first.indexOf('\t')>-1?'\t':',');
@@ -11086,7 +11092,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     row.push(cell);if(row.some(function(v){return String(v).trim()!==''}))rows.push(row);
     if(rows.length<2)return null;
     var headers=rows.shift().map(function(h){return String(h).trim()});
-    if(!headers.some(function(h){return /^(number|phone|mobile|msisdn|whatsapp|nomor|nomor_wa|phone_number)$/i.test(h.replace(/[\s-]/g,''))}))return null;
+    if(!headers.some(function(h){return /^(number|phone|mobile|msisdn|whatsapp|nomor|nomorwa|phonenumber)$/i.test(h.replace(/[^a-z0-9]/gi,''))}))return null;
     var data=rows.map(function(r){var o={};headers.forEach(function(h,i){o[h]=r[i]==null?'':r[i]});return recordFromObject(o)}).filter(Boolean);
     if(!data.length)return null;
     return {records:data,summary:{},years:{},source:'CSV'};
@@ -11121,7 +11127,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
         else if(section.indexOf('standard')===0)tier='Standard';
         else if(section.indexOf('low')===0)tier='Low';
       }
-      var item={num:normalizePhone(row[1]),reg:true,bio:'',bioKnown:false,biz:true,tier:tier,ai:section==='agent ai',year:Number(row[4]||0),month:row[3]||'',suspicious:null};
+      var item={num:normalizePhone(row[1]),reg:true,bio:'',bioKnown:false,biz:true,bizKnown:true,tier:tier,ai:section==='agent ai',year:Number(row[4]||0),month:row[3]||'',suspicious:null,newAccount:null};
       mergeRecord(map,item);
     });
     var records=Object.keys(map).map(function(k){return map[k]});
@@ -11214,7 +11220,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   }
   function stat(n,g,label,val){return '<div class="ix-stat '+g+'">'+ic(n,g)+'<b data-n="'+val+'">0</b><small>'+label+'</small></div>'}
   function row(r){
-    var s=state(r),cells=[['Operator',operator(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan'],['Jenis akun',r.reg!==true?'—':r.biz?'Bisnis':'Pribadi']];
+    var s=state(r),cells=[['Operator',operator(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan'],['Jenis akun',r.reg!==true||r.bizKnown===false?'—':r.biz?'Bisnis':'Pribadi']];
     if(r.biz)cells.push(['Tingkat',esc(r.tier||'—')],['Asisten AI',r.ai===null?'—':yn(r.ai)],['Tahun daftar',r.year||'—']);
     if(r.suspicious===true)cells.push(['Flag','Suspicious']);
     var bioText=r.bioKnown===false?'Data bio tidak disertakan sumber':r.bio?esc(r.bio):'Bio kosong / tidak tersedia';
@@ -11318,10 +11324,12 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function record(num,x){
     var item=recordFromObject(Object.assign({number:num},x||{}));
     if(item)return item;
-    return {num:num,reg:null,bio:'',bioKnown:false,biz:false,tier:'',ai:null,year:0,month:'',suspicious:null};
+    return {num:num,reg:null,bio:'',bioKnown:false,biz:false,bizKnown:false,tier:'',ai:null,year:0,month:'',suspicious:null,newAccount:null};
   }
   function showDataset(dataset){
-    var computed=computedSummary(dataset.records),summary=Object.assign({},computed.summary,dataset.summary||{}),years=Object.assign({},computed.years,dataset.years||{});
+    var computed=computedSummary(dataset.records),summary=Object.assign({},computed.summary),years=Object.assign({},computed.years);
+    Object.keys(dataset.summary||{}).forEach(function(k){if(dataset.summary[k]!==null&&dataset.summary[k]!==undefined)summary[k]=dataset.summary[k]});
+    Object.keys(dataset.years||{}).forEach(function(k){years[k]=dataset.years[k]});
     var run={id:runs.length+1,dataset:true,source:dataset.source||'Data impor',summary:summary,years:years,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:dataset.records||[]};
     runs.push(run);
     $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
