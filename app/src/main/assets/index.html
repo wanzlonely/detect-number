@@ -5535,7 +5535,6 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     if (methods.length > 0 && methods.every(m => String(m && m.status || '').toLowerCase() === 'exhausted')) return 'COOLDOWN';
     return 'OTHER';
   };
-  const isOtpLimit = it => otpHistoryStatus(it) === 'COOLDOWN';
 
   function otpTiles(items) {
     const all = items.reduce((a, it) => a.concat(it.methods || []), []);
@@ -7048,10 +7047,10 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       if (!session) return;
       const readyNums = session.items.filter(r => (session.kind === 'otp' ? otpHistoryStatus(r) : r.status) === 'READY').map(r => r.number).join('\n');
       if (!readyNums) {
-        showToast('Tidak ada nomor READY di sesi ini', 'warn');
+        showToast(session.kind === 'otp' ? 'Tidak ada nomor yang belum limit di sesi ini' : 'Tidak ada nomor READY di sesi ini', 'warn');
         return;
       }
-      copyTextSafe(readyNums, 'Semua nomor READY sesi disalin');
+      copyTextSafe(readyNums, session.kind === 'otp' ? 'Semua nomor belum limit disalin' : 'Semua nomor READY sesi disalin');
     });
 
     document.getElementById('hdCopyCooldownBtn').addEventListener('click', () => {
@@ -7059,10 +7058,10 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       if (!session) return;
       const cdNums = session.items.filter(r => (session.kind === 'otp' ? otpHistoryStatus(r) : r.status) === 'COOLDOWN').map(r => r.number).join('\n');
       if (!cdNums) {
-        showToast('Tidak ada nomor COOLDOWN di sesi ini', 'warn');
+        showToast(session.kind === 'otp' ? 'Tidak ada nomor yang sudah limit di sesi ini' : 'Tidak ada nomor COOLDOWN di sesi ini', 'warn');
         return;
       }
-      copyTextSafe(cdNums, 'Semua nomor COOLDOWN sesi disalin');
+      copyTextSafe(cdNums, session.kind === 'otp' ? 'Semua nomor yang sudah limit disalin' : 'Semua nomor COOLDOWN sesi disalin');
     });
 
     document.getElementById('hdExportTxtBtn').addEventListener('click', () => {
