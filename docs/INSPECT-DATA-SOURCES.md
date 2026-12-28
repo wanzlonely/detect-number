@@ -69,6 +69,21 @@ The following checks are warnings, not automatic corrections:
 
 Agent AI may overlap a Business tier and must not be added to the three tier subtotals unless the source explicitly defines it as a disjoint category.
 
+
+## Imported business profile fields
+
+For authorized WABA exports, JSON/CSV rows can also include display_phone_number, phone_number_id, verified_name, and quality_rating, plus the business profile fields about, address, description, vertical, email, websites, and profile_picture_handle. Inspect retains these as source-provided fields. quality_rating is displayed as the source value (for example, Green / Yellow / Red / NA); it is not derived from number prefixes.
+
+The Business profile field about is kept separate from a consumer account bio. A Business profile signal can establish that an imported row is a Business record, but it does not create a registration year, suspicious flag, Agent AI label, or custom tier.
+
+## Inspect quality and coverage metrics
+
+For each import, Inspect records the number of raw rows, parsed rows, unique normalized numbers, merged duplicates, and invalid rows. Duplicate rows are merged by normalized number; the source summary is preserved separately and is never silently replaced with counts from a partial record list.
+
+Per-record coverage is shown independently for registration, bio, Business status, Business tier, Agent AI, registration year, suspicious flag, new-account status, and imported Business profile fields. A coverage percentage means only that the field was present on that share of listed individual rows; it is not a success rate for the entire report.
+
+The record breakdown separates yes / no / unknown values. Unknown is not treated as no. Agent AI remains independent from the Business tier totals and may overlap with Business classifications.
+
 ## Backend implementation requirements for an official provider
 
 1. Complete Meta app setup and obtain the required review/permissions for the intended product.
