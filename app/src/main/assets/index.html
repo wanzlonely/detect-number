@@ -4102,7 +4102,7 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
       </button>
     </section>
     <section class="view" id="view-inspect" aria-label="Inspect">
-  <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Isi nomor</li><li><i>2</i>Diperiksa</li><li><i>3</i>Lihat hasil</li></ol>
+  <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Impor data</li><li><i>2</i>Dianalisis</li><li><i>3</i>Lihat hasil</li></ol>
 
   <div class="ix-card">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Data / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
@@ -11046,7 +11046,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var tierRaw=pickField(obj,['tier','businessTier','businessLevel','metaBusinessTier','tingkat_bisnis']);
     var tier=String(tierRaw==null?'':tierRaw).trim();
     var bizRaw=pickField(obj,['business','isBusiness','metaBusiness','businessAccount','akunBisnis','business_meta']);
-    var bizKnown=(bizRaw!==undefined&&bizRaw!==null)||!!tier;
+    var bizKnown=(bizRaw!==undefined&&bizRaw!==null&&String(bizRaw).trim()!=='')||!!tier;
     var biz=booleanValue(bizRaw);
     var ai=booleanValue(pickField(obj,['agentAi','agent_ai','aiAgent','isAiAgent','businessAgentAi']));
     if(biz===null)biz=!!tier||ai===true;
@@ -11234,14 +11234,20 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function datasetCard(run){
     var s=run.summary||{},a=run.res||[],years=run.years||{};
     function v(k){return s[k]==null?'—':Number(s[k]).toLocaleString('id-ID')}
+    var total=s.registered!=null&&s.notRegistered!=null?Number(s.registered)+Number(s.notRegistered):null;
+    var registeredPct=total>0?(Number(s.registered)/total*100).toFixed(1):'—';
+    var notRegisteredPct=total>0?(Number(s.notRegistered)/total*100).toFixed(1):'—';
     var stats=[['Terdaftar WA','registered'],['Tidak terdaftar','notRegistered'],['Memiliki bio','withBio'],['Tanpa bio','withoutBio'],['Akun baru','newAccounts'],['Suspicious','flagged']];
     var yearRows=Object.keys(years).sort().map(function(y){return kv(y,Number(years[y]).toLocaleString('id-ID'))}).join('');
-    var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
+    var splitBar=total>0?'<div class="ix-bar"><i class="green" style="flex:'+Number(s.registered)+'"></i><i class="red" style="flex:'+Number(s.notRegistered)+'"></i></div><div class="ix-legend"><div class="green"><em></em><span>Terdaftar</span><b>'+registeredPct+'%</b></div><div class="red"><em></em><span>Tidak terdaftar</span><b>'+notRegisteredPct+'%</b></div></div>':'';
+    var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
     return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
-      +'<div class="ix-sum"><b>'+v('registered')+'</b><span>nomor terdaftar<small>'+run.time+' · angka mengikuti laporan sumber</small></span></div>'
+      +'<div class="ix-sum"><b>'+(total===null?v('registered'):total.toLocaleString('id-ID'))+'</b><span>total nomor pada laporan<small>'+run.time+' · '+v('registered')+' terdaftar · '+v('notRegistered')+' tidak terdaftar</small></span></div>'
+      +splitBar
       +'<div class="ix-grid">'+stats.map(function(p){return '<span><small>'+p[0]+'</small><b>'+v(p[1])+'</b></span>'}).join('')+'</div>'
       +'<details class="ix-more" open><summary>'+ic('biz','violet')+'<span>Meta Business</span><span class="ix-pill violet">'+v('business')+'</span></summary>'
-        +kv('Exclusive',v('exclusive'))+kv('Standard',v('standard'))+kv('Low',v('low'))+kv('Agent AI',v('agentAi'))+'</details>'
+        +kv('Exclusive',v('exclusive'))+kv('Standard',v('standard'))+kv('Low',v('low'))+kv('Agent AI',v('agentAi'))
+        +'<p class="ix-note">Agent AI adalah label terpisah dan dapat tumpang tindih dengan tier Business; jangan dijumlahkan ke total tier.</p></details>'
       +'<details class="ix-more"><summary>'+ic('chart','blue')+'<span>Tahun pendaftaran</span><span class="ix-pill blue">'+Object.keys(years).length+' tahun</span></summary>'
         +(yearRows||kv('Distribusi tahun','Tidak disertakan sumber'))+'</details>'
       +'<div class="ix-file"><div class="ix-fh">'+ic('file','blue')+'<span><b>hasil-inspect-'+run.id+'.txt</b><small>Ringkasan dan daftar dari '+esc(run.source)+'</small></span></div><div class="ix-fb"><button type="button" data-act="dl">Unduh file</button><button type="button" data-act="copy">Salin</button></div></div>'
