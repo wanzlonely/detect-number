@@ -11398,7 +11398,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function finish(){clearTimeout(timer);timer=null;pending=null;$('ixProgress').hidden=true;scan()}
   $('ispInput').addEventListener('input',scan);
   $('ispUpload').addEventListener('click',function(){$('ispFile').click()});
-  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='Nomor atau laporan INSPECT';sourceDataset=null;scan()});
+  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='Pilih TXT, CSV, JSON, atau VCF · maksimal 5 MB';sourceDataset=null;scan()});
   $('ispFile').addEventListener('change',function(){
     var f=this.files[0];if(!f)return;this.value='';
     var fail=function(m){$('ispFound').innerHTML=chip(m,'r')};
