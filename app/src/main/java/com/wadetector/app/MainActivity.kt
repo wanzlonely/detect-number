@@ -163,6 +163,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statOther: TextView
 
     private var engineReady = false
+    private var senderConnected = false
+    private var senderPhone = ""
+    private var senderState = "idle" // idle | pairing | connected | error
     private val otpGuessJobs = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.Job>()
     private val pendingBuilds = ConcurrentHashMap<String, CompletableDeferred<String>>()
     private val pendingParses = ConcurrentHashMap<String, CompletableDeferred<String>>()
@@ -2439,6 +2442,199 @@ class MainActivity : AppCompatActivity() {
      * Probe code dengan method=wa_old akan MENYALAKAN OTP dan membuat kanal limit
      * sebelum user sempat memilih.
      */
+
+
+    private fun senderStatusJson(extra: JSONObject? = null): String {
+        val o = JSONObject()
+            .put("connected", senderConnected)
+            .put("phone", senderPhone)
+            .put("state", senderState)
+            .put("engineReady", engineReady)
+        extra?.keys()?.forEach { k -> o.put(k, extra.get(k)) }
+        return o.toString()
+    }
+
+    private fun dispatchSenderStatus(extra: JSONObject? = null) {
+        val j = JSONObject.quote(senderStatusJson(extra))
+        dispatchToUiJs(
+            """
+            (function(){
+              try {
+                if (window.onSenderStatus) window.onSenderStatus($j);
+                var f = document.getElementById('verifyFrame');
+                if (f && f.contentWindow && f.contentWindow.onSenderStatus) {
+                  f.contentWindow.onSenderStatus($j);
+                }
+              } catch (e) {}
+            })();
+            """.trimIndent()
+        )
+    }
+
+    private fun loadSenderPrefs() {
+        try {
+            val sp = getSharedPreferences("metadetect_sender", MODE_PRIVATE)
+            senderConnected = sp.getBoolean("connected", false)
+            senderPhone = sp.getString("phone", "") ?: ""
+            senderState = if (senderConnected) "connected" else "idle"
+        } catch (_: Exception) {}
+    }
+
+    private fun saveSenderPrefs() {
+        try {
+            getSharedPreferences("metadetect_sender", MODE_PRIVATE).edit()
+                .putBoolean("connected", senderConnected)
+                .putString("phone", senderPhone)
+                .apply()
+        } catch (_: Exception) {}
+    }
+
+
+    private fun dispatchInspectResult(requestId: String, json: String) {
+        val r = JSONObject.quote(requestId)
+        val j = JSONObject.quote(json)
+        dispatchToUiJs(
+            """
+            (function(){
+              try {
+                if (window.onNativeInspectResult) window.onNativeInspectResult($r, $j);
+                var f = document.getElementById('verifyFrame');
+                if (f && f.contentWindow && f.contentWindow.onNativeInspectResult) {
+                  f.contentWindow.onNativeInspectResult($r, $j);
+                }
+              } catch (e) {}
+            })();
+            """.trimIndent()
+        )
+    }
+
+    private fun dispatchInspectError(requestId: String, message: String) {
+        val r = JSONObject.quote(requestId)
+        val m = JSONObject.quote(message)
+        dispatchToUiJs(
+            """
+            (function(){
+              try {
+                if (window.onNativeInspectError) window.onNativeInspectError($r, $m);
+                var f = document.getElementById('verifyFrame');
+                if (f && f.contentWindow && f.contentWindow.onNativeInspectError) {
+                  f.contentWindow.onNativeInspectError($r, $m);
+                }
+              } catch (e) {}
+            })();
+            """.trimIndent()
+        )
+    }
+
+    /** Satu nomor → payload inspect untuk UI Inspect. */
+    private suspend fun inspectOneNumber(rawPhone: String): JSONObject {
+        val phone = rawPhone.trim()
+        val out = JSONObject().put("number", phone)
+        if (!engineReady) {
+            return out
+                .put("registered", JSONObject.NULL)
+                .put("error", "Engine belum siap")
+        }
+        return try {
+            val dualStr = buildPayloadViaBridge(phone)
+            val dual = JSONObject(dualStr)
+            if (!dual.optBoolean("success", false)) {
+                return out
+                    .put("registered", JSONObject.NULL)
+                    .put("error", dual.optString("error", "Gagal membangun payload"))
+            }
+            val userAgent = dual.getString("userAgent")
+            val phoneInfo = dual.getJSONObject("phoneInfo")
+            val lg = phoneInfo.optString("lg", "id")
+            val iso = phoneInfo.optString("iso", "ID")
+            val acceptLang = "$lg-$iso,$lg;q=0.9,en;q=0.8"
+            val existObj = dual.getJSONObject("exist")
+            val existRaw = withContext(Dispatchers.IO) {
+                postWA(existObj.getString("url"), existObj.getString("body"), userAgent, acceptLang)
+            }
+            val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), existRaw, "{}")
+            val diag = try { JSONObject(diagStr) } catch (_: Exception) { JSONObject() }
+
+            val accountState = diag.optString("account_state", diag.optString("accountState", ""))
+            val flags = diag.optJSONObject("flags") ?: JSONObject()
+            val security = diag.optJSONObject("account_security") ?: JSONObject()
+            val eligibility = diag.optJSONObject("eligibility") ?: JSONObject()
+
+            val registered: Any = when {
+                flags.optBoolean("banned", false) -> false
+                accountState.equals("BANNED", true) || accountState.equals("INVALID", true) -> false
+                accountState.equals("AVAILABLE_READY", true) ||
+                    accountState.equals("REGISTERED_ON_DEVICE", true) ||
+                    accountState.equals("COOLDOWN", true) ||
+                    flags.optBoolean("otp_ready", false) ||
+                    flags.optBoolean("has_active_device", false) ||
+                    eligibility.optBoolean("wa_old_device_otp", false) ||
+                    eligibility.optBoolean("email_otp", false) -> true
+                accountState.equals("UNKNOWN", true) || accountState.isBlank() -> {
+                    // Fallback: status body exist
+                    try {
+                        val er = JSONObject(existRaw)
+                        val st = er.optString("status", "")
+                        when {
+                            st.equals("fail", true) && er.optString("reason").contains("not") -> false
+                            st.isNotBlank() && st != "error" -> true
+                            else -> JSONObject.NULL
+                        }
+                    } catch (_: Exception) { JSONObject.NULL }
+                }
+                else -> JSONObject.NULL
+            }
+
+            val maskedEmail = security.optString("masked_email", "")
+            val deviceName = security.optString("wa_old_device_name", "")
+            val description = diag.optString("description", "")
+
+            out.put("registered", registered)
+                .put("hasWhatsApp", registered)
+                .put("isRegistered", registered)
+                .put("bio", "") // API registrasi WA tidak mengembalikan about/bio
+                .put("about", "")
+                .put("business", false)
+                .put("isBusiness", false)
+                .put("tier", "")
+                .put("agentAi", false)
+                .put("year", 0)
+                .put("state", accountState)
+                .put("description", description)
+                .put("maskedEmail", maskedEmail)
+                .put("device", deviceName)
+                .put("country", phoneInfo.optString("iso", iso))
+        } catch (e: Exception) {
+            Log.e("MetaDetectInspect", "inspectOne failed for $phone", e)
+            out.put("registered", JSONObject.NULL).put("error", e.message ?: "Gagal memeriksa")
+        }
+    }
+
+    private suspend fun inspectNumbersInternal(numbersJson: String): String {
+        if (!senderConnected) {
+            throw IllegalStateException(
+                "Sender belum terhubung. Hubungkan perangkat tertaut dulu (langkah 1 di halaman Inspect)."
+            )
+        }
+        val input = try {
+            JSONArray(numbersJson)
+        } catch (_: Exception) {
+            JSONArray().put(numbersJson)
+        }
+        val out = JSONArray()
+        val n = input.length().coerceAtMost(50) // batas aman per batch
+        for (i in 0 until n) {
+            val raw = when (val v = input.opt(i)) {
+                is JSONObject -> v.optString("number", v.optString("phone", ""))
+                else -> input.optString(i, "")
+            }
+            if (raw.isBlank()) continue
+            out.put(inspectOneNumber(raw))
+            if (i < n - 1) delay(180L + java.util.concurrent.ThreadLocalRandom.current().nextLong(0, 220))
+        }
+        return out.toString()
+    }
+
     private suspend fun checkMethodsInternal(number: String): String {
         if (!engineReady) {
             Log.w("MetaDetectOTP", "checkMethods: engine not ready")
@@ -2764,6 +2960,83 @@ class MainActivity : AppCompatActivity() {
             }
             otpGuessJobs.remove(key)?.cancel()
             return JSONObject().put("success", true).put("stopped", key).toString()
+        }
+
+        /**
+         * Inspect batch: JS memanggil dengan (requestId, JSON array nomor).
+         * Hasil async lewat window.onNativeInspectResult / onNativeInspectError.
+         */
+        
+        /** Status sesi sender (perangkat tertaut) untuk Inspect profil lengkap. */
+        @JavascriptInterface
+        fun getSenderStatus(): String {
+            return senderStatusJson()
+        }
+
+        /**
+         * Mulai alur tautkan perangkat.
+         * Modul multi-device penuh (QR WhatsApp) dipasang bertahap; status & kontrak UI sudah stabil.
+         * Saat engine MD siap, QR/pairingCode diisi di sini lalu onSenderStatus dipanggil.
+         */
+        @JavascriptInterface
+        fun startSenderPairing(): String {
+            senderState = "pairing"
+            senderConnected = false
+            // Placeholder QR text — diganti image dataURL saat engine MD aktif
+            val extra = JSONObject()
+                .put("qr", "Scan dari WhatsApp → Perangkat tertaut")
+                .put("pairingCode", "")
+                .put(
+                    "message",
+                    "Menyiapkan tautan. Di HP sender: WhatsApp → Perangkat tertaut → Tautkan perangkat."
+                )
+                .put("module", "multi_device_pending")
+            dispatchSenderStatus(extra)
+            return senderStatusJson(extra)
+        }
+
+        @JavascriptInterface
+        fun disconnectSender(): String {
+            senderConnected = false
+            senderPhone = ""
+            senderState = "idle"
+            saveSenderPrefs()
+            dispatchSenderStatus()
+            return senderStatusJson()
+        }
+
+        /**
+         * Dipakai internal/engine saat handshake multi-device sukses.
+         * Juga bisa dipanggil uji dari debug: setSenderConnected("+62...").
+         */
+        @JavascriptInterface
+        fun setSenderConnected(phone: String): String {
+            val p = phone.trim()
+            if (p.isBlank()) {
+                return disconnectSender()
+            }
+            senderConnected = true
+            senderPhone = p
+            senderState = "connected"
+            saveSenderPrefs()
+            dispatchSenderStatus()
+            return senderStatusJson()
+        }
+
+
+@JavascriptInterface
+        fun inspectNumbers(requestId: String, numbersJson: String): String {
+            val rid = requestId.trim().ifBlank { java.util.UUID.randomUUID().toString() }
+            scope.launch {
+                try {
+                    val json = withTimeout(115_000L) { inspectNumbersInternal(numbersJson) }
+                    dispatchInspectResult(rid, json)
+                } catch (e: Exception) {
+                    Log.e("MetaDetectInspect", "inspectNumbers failed", e)
+                    dispatchInspectError(rid, e.message ?: "Pemeriksaan gagal")
+                }
+            }
+            return JSONObject().put("pending", true).put("requestId", rid).toString()
         }
 
         @JavascriptInterface
