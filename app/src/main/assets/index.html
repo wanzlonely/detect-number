@@ -4945,6 +4945,17 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
         month: String(item.month || ''),
         suspicious: item.suspicious === true ? true : item.suspicious === false ? false : null,
         newAccount: item.newAccount === true ? true : item.newAccount === false ? false : null,
+        verifiedName: String(item.verifiedName || ''),
+        displayPhoneNumber: String(item.displayPhoneNumber || ''),
+        phoneNumberId: String(item.phoneNumberId || ''),
+        qualityRating: String(item.qualityRating || ''),
+        vertical: String(item.vertical || ''),
+        about: String(item.about || ''),
+        description: String(item.description || ''),
+        email: String(item.email || ''),
+        websites: String(item.websites || ''),
+        address: String(item.address || ''),
+        profilePictureHandle: String(item.profilePictureHandle || ''),
         country: String(item.country || '')
       }
     }));
@@ -5860,7 +5871,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const filtered = items.filter(item => {
       if (!query) return true;
       const data = item.inspect || {};
-      return [item.number, data.bio, data.tier, data.year, data.country]
+      return [item.number, data.bio, data.tier, data.year, data.country, data.verifiedName, data.qualityRating, data.vertical, data.about, data.description, data.email, data.websites, data.address]
         .some(value => String(value == null ? '' : value).toLowerCase().includes(query));
     });
     const visible = filtered.slice(0, state.hdRenderLimit);
@@ -5885,6 +5896,12 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
               '<div class="ov-tile"><div><b>' + aiText + '</b><small>Agent AI</small></div></div>' +
               '<div class="ov-tile"><div><b>' + fmt(data.year || null) + '</b><small>Tahun</small></div></div>' +
               '<div class="ov-tile"><div><b>' + escapeHtml(data.month || 'Tidak tersedia') + '</b><small>Bulan</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.verifiedName || 'Tidak tersedia') + '</b><small>Verified name</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.qualityRating || 'Tidak tersedia') + '</b><small>Quality rating</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.vertical || 'Tidak tersedia') + '</b><small>Vertical</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.about || 'Tidak tersedia') + '</b><small>About bisnis</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.suspicious === true ? 'Ya' : data.suspicious === false ? 'Tidak' : 'Tidak tersedia') + '</b><small>Suspicious</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.newAccount === true ? 'Ya' : data.newAccount === false ? 'Tidak' : 'Tidak tersedia') + '</b><small>Akun baru</small></div></div>' +
             '</div></article>';
         }).join('');
       }
@@ -11327,7 +11344,19 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     if(r.suspicious===true||r.suspicious===false)acc.push(['Flag suspicious',r.suspicious?'Ya':'Tidak']);
     var bio=[['Status bio',r.reg!==true?'Tidak tersedia':r.bioKnown===false?'Tidak ada di sumber':r.bio?'Terlihat':'Kosong / tidak tersedia']];
     if(r.bioKnown&&r.bio)bio.push(['Isi bio',r.bio],['Panjang bio',r.bio.length+' karakter']);
-    return {Nomor:out,Akun:acc,Bio:bio};
+    var businessProfile=[
+      ['Verified name',r.verifiedName||NA],
+      ['Phone Number ID',r.phoneNumberId||NA],
+      ['Quality Rating',r.qualityRating||NA],
+      ['Kategori / vertical',r.vertical||NA],
+      ['About',r.about||NA],
+      ['Deskripsi',r.description||NA],
+      ['Email',r.email||NA],
+      ['Website',r.websites||NA],
+      ['Alamat',r.address||NA],
+      ['Profile picture handle',r.profilePictureHandle||NA]
+    ];
+    return {Nomor:out,Akun:acc,Bio:bio,'Profil Business':businessProfile};
   }
   function chip(t,c){return '<span class="ix-chip '+(c||'')+'">'+t+'</span>'}
   var phase=0;
@@ -11368,7 +11397,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     return null;
   }
   function recordFromObject(obj){
-    var raw=pickField(obj,['number','phone','mobile','msisdn','whatsapp','nomor','nomor_wa','phone_number']);
+    var raw=pickField(obj,['number','phone','mobile','msisdn','whatsapp','nomor','nomor_wa','phone_number','display_phone_number','displayPhoneNumber']);
     var num=normalizePhone(raw);
     if(!num)return null;
     var regRaw=pickField(obj,['registered','isRegistered','hasWhatsApp','whatsappRegistered','terdaftar','terdaftar_wa']);
@@ -11388,9 +11417,27 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var suspicious=booleanValue(pickField(obj,['suspicious','flag','isSuspicious','suspiciousFlag','flagged']));
     var month=pickField(obj,['month','registrationMonth','createdMonth','bulan_daftar']);
     var newAccount=booleanValue(pickField(obj,['newAccount','new_account','isNewAccount','akunBaru']));
+    function textField(names){
+      var value=pickField(obj,names);
+      if(value===undefined||value===null)return '';
+      if(Array.isArray(value))return value.map(function(item){return String(item==null?'':item).trim()}).filter(Boolean).join(', ');
+      if(typeof value==='object')return JSON.stringify(value);
+      return String(value).trim();
+    }
+    var verifiedName=textField(['verifiedName','verified_name','businessName','displayName']);
+    var displayPhoneNumber=textField(['displayPhoneNumber','display_phone_number']);
+    var phoneNumberId=textField(['phoneNumberId','phone_number_id']);
+    var qualityRating=textField(['qualityRating','quality_rating']).toUpperCase();
+    var vertical=textField(['vertical','businessVertical','category']);
+    var about=textField(['about','businessAbout']);
+    var description=textField(['description','businessDescription']);
+    var email=textField(['email','businessEmail']);
+    var websites=textField(['websites','website','businessWebsites']);
+    var address=textField(['address','businessAddress']);
+    var profilePictureHandle=textField(['profilePictureHandle','profile_picture_handle']);
     var tierKey=tier.toLowerCase();
     if(tierKey==='exclusive')tier='Exclusive';else if(tierKey==='standard')tier='Standard';else if(tierKey==='low')tier='Low';
-    return {num:num,reg:reg,bio:bio,bioKnown:bioKnown,biz:biz===true,bizKnown:bizKnown,tier:tier,ai:ai,year:year,month:month?String(month):'',suspicious:suspicious,newAccount:newAccount};
+    return {num:num,reg:reg,bio:bio,bioKnown:bioKnown,biz:biz===true,bizKnown:bizKnown,tier:tier,ai:ai,year:year,month:month?String(month):'',suspicious:suspicious,newAccount:newAccount,verifiedName:verifiedName,displayPhoneNumber:displayPhoneNumber,phoneNumberId:phoneNumberId,qualityRating:qualityRating,vertical:vertical,about:about,description:description,email:email,websites:websites,address:address,profilePictureHandle:profilePictureHandle};
   }
   function mergeRecord(map,item){
     if(!item)return;
@@ -11406,6 +11453,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     if(!old.month&&item.month)old.month=item.month;
     if(item.suspicious===true)old.suspicious=true;else if(old.suspicious==null&&item.suspicious===false)old.suspicious=false;
     if(item.newAccount===true)old.newAccount=true;else if(old.newAccount==null&&item.newAccount===false)old.newAccount=false;
+    ['verifiedName','displayPhoneNumber','phoneNumberId','qualityRating','vertical','about','description','email','websites','address','profilePictureHandle'].forEach(function(key){if(!old[key]&&item[key])old[key]=item[key]});
   }
   function parseCsv(text){
     var first=(text.split(/\r?\n/)[0]||''),delim=(first.split(';').length>first.split(',').length?';':first.indexOf('\t')>-1?'\t':',');
@@ -11604,7 +11652,16 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
           'Tahun: '+(r.year||'Tidak tersedia'),
           'Bulan: '+(r.month||'Tidak tersedia'),
           'Suspicious: '+(r.suspicious===null?'Tidak tersedia':r.suspicious?'Ya':'Tidak'),
-          'Akun baru: '+(r.newAccount===null?'Tidak tersedia':r.newAccount?'Ya':'Tidak')
+          'Akun baru: '+(r.newAccount===null?'Tidak tersedia':r.newAccount?'Ya':'Tidak'),
+          'Verified name: '+(r.verifiedName||'Tidak tersedia'),
+          'Quality rating: '+(r.qualityRating||'Tidak tersedia'),
+          'Vertical: '+(r.vertical||'Tidak tersedia'),
+          'About: '+(r.about||'Tidak tersedia'),
+          'Description: '+(r.description||'Tidak tersedia'),
+          'Email: '+(r.email||'Tidak tersedia'),
+          'Websites: '+(r.websites||'Tidak tersedia'),
+          'Address: '+(r.address||'Tidak tersedia'),
+          'Phone Number ID: '+(r.phoneNumberId||'Tidak tersedia')
         ].join(' | '));
       });
       return out.join('\n');
@@ -11620,6 +11677,9 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function row(r){
     var s=state(r),cells=[['Operator',operator(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan'],['Jenis akun',r.reg!==true||r.bizKnown===false?'—':r.biz?'Bisnis':'Pribadi']];
     if(r.biz)cells.push(['Tingkat',esc(r.tier||'—')],['Asisten AI',r.ai===null?'—':yn(r.ai)],['Tahun daftar',r.year||'—']);
+    if(r.verifiedName)cells.push(['Verified name',esc(r.verifiedName)]);
+    if(r.qualityRating)cells.push(['Quality rating',esc(r.qualityRating)]);
+    if(r.vertical)cells.push(['Kategori bisnis',esc(r.vertical)]);
     if(r.suspicious===true)cells.push(['Flag','Suspicious']);
     var bioText=r.bioKnown===false?'Data bio tidak disertakan sumber':r.bio?esc(r.bio):'Bio kosong / tidak tersedia';
     return '<button type="button" class="ix-row '+s[2]+'" data-num="'+r.num+'"><span class="ix-rh">'+ic(s[3],s[2])+'<span><b>'+pretty(r.num)+'</b><small class="ix-pill '+s[2]+'"><em></em>'+s[1]+'</small></span></span>'
@@ -11638,7 +11698,15 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       ['Status Agent AI','agentAi',function(r){return r.ai!==null}],
       ['Tahun pendaftaran','year',function(r){return Number(r.year)>0}],
       ['Flag suspicious','suspicious',function(r){return r.suspicious!==null}],
-      ['Status akun baru','newAccount',function(r){return r.newAccount!==null}]
+      ['Status akun baru','newAccount',function(r){return r.newAccount!==null}],
+      ['Verified name','verifiedName',function(r){return !!r.verifiedName}],
+      ['Quality rating','qualityRating',function(r){return !!r.qualityRating}],
+      ['Kategori bisnis','vertical',function(r){return !!r.vertical}],
+      ['About bisnis','about',function(r){return !!r.about}],
+      ['Deskripsi bisnis','description',function(r){return !!r.description}],
+      ['Email bisnis','email',function(r){return !!r.email}],
+      ['Website bisnis','websites',function(r){return !!r.websites}],
+      ['Alamat bisnis','address',function(r){return !!r.address}]
     ];
     var fields={};
     specs.forEach(function(spec){
