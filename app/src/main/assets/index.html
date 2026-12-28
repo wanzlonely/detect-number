@@ -4116,16 +4116,16 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
       <span class="ix-sim" id="ixSenderBadge">Belum terhubung</span>
     </div>
     <div id="ixSenderBody">
-      <p class="ix-sender-lead"><b>Opsional.</b> Hubungkan WhatsApp pengirim untuk cek status dan bio secara langsung. Tanpa ini, nomor tetap dirapikan dan laporan tetap bisa dibuka.</p>
-      <details class="ix-how"><summary>Cara menghubungkan</summary>
+      <p class="ix-sender-lead"><b>Integrasi live belum tersedia.</b> MetaDetect tidak memeriksa status atau profil nomor pihak lain secara massal. Impor laporan yang kamu miliki izin untuk gunakan, atau hubungkan aset WhatsApp Business milikmu melalui integrasi resmi Meta.</p>
+      <details class="ix-how"><summary>Data apa yang dapat dihubungkan secara resmi?</summary>
       <ol class="ix-guide-steps" id="ixSenderGuide">
-        <li><b>Siapkan HP sender</b> — buka WhatsApp di nomor yang akan dipakai pengirim (bukan nomor target).</li>
-        <li><b>Mulai tautkan</b> — ketuk tombol di bawah, MetaDetect menampilkan QR / kode pairing.</li>
-        <li><b>Di HP sender</b> — WhatsApp → <i>Perangkat tertaut</i> → <i>Tautkan perangkat</i> → pindai QR (atau masukkan kode).</li>
-        <li><b>Tunggu status hijau</b> — setelah “Terhubung”, baru boleh impor nomor dan analisis live.</li>
+        <li><b>Meta Business Portfolio</b> — akun bisnis harus berada di bawah pengelolaanmu atau organisasi yang memberi izin.</li>
+        <li><b>WhatsApp Business Account</b> — Meta menyediakan daftar nomor yang terdaftar pada WABA tersebut.</li>
+        <li><b>Business Profile</b> — profil bisnis dapat dibaca melalui Phone Number ID dan izin API yang sesuai.</li>
+        <li><b>Keamanan token</b> — access token harus disimpan di backend, bukan ditanam di APK Android.</li>
       </ol></details>
       <div class="ix-sender-actions">
-        <button type="button" class="ix-run" id="ispPairStart">Hubungkan WhatsApp</button>
+        <button type="button" class="ix-run" id="ispPairStart" disabled>Integrasi resmi belum tersedia</button>
         <button type="button" class="ix-link" id="ispPairStop" hidden>Putuskan sender</button>
       </div>
       <div id="ixPairPanel" hidden>
@@ -4169,7 +4169,7 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
 
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
-    <ol class="ix-flow"><li><b>Masukkan nomor</b><small>Tempel atau ambil dari file.</small></li><li><b>Jalankan</b><small>Tanpa pengirim: nomor dirapikan. Dengan pengirim: status dan bio dicek.</small></li><li><b>Lihat hasil</b><small>Ketuk nomor untuk detail, lalu salin atau unduh.</small></li></ol>
+    <ol class="ix-flow"><li><b>Masukkan nomor atau laporan</b><small>Tempel daftar nomor, atau impor TXT, CSV, maupun JSON.</small></li><li><b>Analisis sumber</b><small>Nomor mentah dinormalisasi. Statistik profil hanya dibaca dari laporan atau penyedia resmi yang berizin.</small></li><li><b>Tinjau dan simpan</b><small>Periksa cakupan statistik, ketidaksesuaian data, detail nomor, dan riwayat Inspect.</small></li></ol>
   </div>
 </section>
 
@@ -11808,6 +11808,11 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
         if($('ixPairTitle'))$('ixPairTitle').textContent=st.connected?'Terhubung':st.pairingCode&&!st.qr?'Masukkan kode ini di WhatsApp':'Menunggu pemindaian';
       }
       applySenderUi();
+      if(st&&st.error&&st.message){
+        if($('ixPairPanel'))$('ixPairPanel').hidden=true;
+        if($('ixPairHint'))$('ixPairHint').textContent=st.message;
+        if(typeof showToast==='function')showToast(st.message,'warn');
+      }
     }catch(e){console.warn('onSenderStatus',e)}
   };
   if($('ispPairStart'))$('ispPairStart').addEventListener('click',function(){
