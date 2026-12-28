@@ -3777,7 +3777,7 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
         <div><h3 class="cap" style="--c1:#007aff;--c2:#7a5cff"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/></svg></i><span>Riwayat</span></h3><p id="hySub">Belum ada sesi</p></div>
         <button type="button" class="hy-clear" id="clearHistoryBtn"><span>Hapus semua</span></button>
       </div>
-      <div class="hy-tabs" id="hyTabs" role="tablist"><button type="button" role="tab" data-tab="check"></button><button type="button" role="tab" data-tab="otp"></button></div>
+      <div class="hy-tabs" id="hyTabs" role="tablist"><button type="button" role="tab" data-tab="check"></button><button type="button" role="tab" data-tab="otp"></button><button type="button" role="tab" data-tab="inspect"></button></div>
       <div class="hy-sum" id="hySum"></div>
       <label class="hy-search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -4926,6 +4926,59 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     if (el.telemetryReadyPct) { el.telemetryReadyPct.textContent = readyPct + '%'; el.heroCard.style.setProperty('--p', readyPct); }
   }
 
+  window.mdSaveInspect = function(run) {
+    if (!run || !Array.isArray(run.res)) return '';
+    const MAX_HISTORY_RECORDS = 5000;
+    const sourceRecords = run.res.filter(item => item && item.num);
+    const savedRecords = sourceRecords.slice(0, MAX_HISTORY_RECORDS).map(item => ({
+      number: String(item.num),
+      status: item.reg === true ? 'READY' : 'OTHER',
+      inspect: {
+        registered: item.reg === true ? true : item.reg === false ? false : null,
+        bio: String(item.bio || ''),
+        bioKnown: item.bioKnown === true,
+        business: item.biz === true,
+        businessKnown: item.bizKnown === true,
+        tier: String(item.tier || ''),
+        agentAi: item.ai === true ? true : item.ai === false ? false : null,
+        year: Number(item.year) || 0,
+        month: String(item.month || ''),
+        suspicious: item.suspicious === true ? true : item.suspicious === false ? false : null,
+        newAccount: item.newAccount === true ? true : item.newAccount === false ? false : null,
+        country: String(item.country || '')
+      }
+    }));
+    const summary = run.summary && typeof run.summary === 'object' ? { ...run.summary } : {};
+    const years = run.years && typeof run.years === 'object' ? { ...run.years } : {};
+    const id = 'inspect_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    const session = {
+      id,
+      kind: 'inspect',
+      title: 'INSPECT · ' + (run.source || 'Laporan'),
+      timestamp: new Date().toLocaleString('id-ID'),
+      source: String(run.source || 'Data impor'),
+      inspectMeta: {
+        source: String(run.source || 'Data impor'),
+        mode: run.dataset ? 'report' : run.listAudit ? 'list-audit' : 'result',
+        summary,
+        years,
+        audit: run.audit && typeof run.audit === 'object' ? { ...run.audit } : {},
+        sourceRecordCount: sourceRecords.length,
+        historyRecordCount: savedRecords.length,
+        historyTruncated: sourceRecords.length > savedRecords.length
+      },
+      items: savedRecords
+    };
+    state.history.unshift(session);
+    state.history = state.history.slice(0, 25);
+    saveHistory();
+    markHistoryUnread(1);
+    updateHistoryBadge();
+    if (state.activeTab === 'history') renderHistoryView();
+    if (state.activeTab === 'history-detail' && state.selectedHistoryId === id) renderHistoryDetailView();
+    return id;
+  };
+
   window.mdSaveOtp = function(id, json) {
     const items = JSON.parse(json);
     const i = state.history.findIndex(s => s.id === id);
@@ -5486,6 +5539,13 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       return;
     }
 
+    if (session.kind === 'inspect') {
+      document.getElementById('view-history-detail').classList.remove('is-otp');
+      document.getElementById('view-history-detail').classList.add('is-inspect');
+      renderInspectHistoryDetailView(session);
+      return;
+    }
+    document.getElementById('view-history-detail').classList.remove('is-inspect');
     const isOtp = session.kind === 'otp';
     const items = sortResultsByStatus(Array.isArray(session.items)
       ? session.items.map(item => isOtp ? { ...item, status: otpHistoryStatus(item) } : item)
@@ -5663,6 +5723,140 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       (otp ? otpTiles(items) : checkTiles(items));
   }
 
+
+  function inspectSessionHtml(session, items) {
+    const meta = session.inspectMeta || {};
+    const summary = meta.summary || {};
+    const total = summary.registered != null && summary.notRegistered != null
+      ? Number(summary.registered) + Number(summary.notRegistered)
+      : null;
+    const countText = total == null ? items.length.toLocaleString('id-ID') + ' nomor tercantum' : total.toLocaleString('id-ID') + ' nomor pada ringkasan';
+    const preview = items.slice(0, 3).map(item => {
+      const data = item.inspect || {};
+      const status = data.registered === true ? 'Terdaftar' : data.registered === false ? 'Tidak terdaftar' : 'Status tidak tersedia';
+      return '<div class="hy-row inspect-preview"><i>' + (data.registered === true ? ICONS.readyMini : ICONS.otherMini) + '</i><span>' +
+        escapeHtml(formatPhoneForUI(item.number)) + '</span><em>' + status + '</em></div>';
+    }).join('');
+    return '<div class="hy-top">' +
+      '<div class="hy-ring"><div><b>' + items.length.toLocaleString('id-ID') + '</b></div></div>' +
+      '<div class="hy-title"><b>INSPECT · ' + escapeHtml(meta.source || 'Laporan') + '</b><small>' + escapeHtml(sessionWhen(session)) + '</small><small>' + countText + '</small></div>' +
+      '<button type="button" class="hy-del" aria-label="Hapus sesi">' + ICONS.trashPurge + '<span>Hapus?</span></button>' +
+      '</div>' +
+      '<div class="inspect-history-stats">' +
+        '<span><small>Business Meta</small><b>' + (summary.business == null ? '—' : Number(summary.business).toLocaleString('id-ID')) + '</b></span>' +
+        '<span><small>Memiliki bio</small><b>' + (summary.withBio == null ? '—' : Number(summary.withBio).toLocaleString('id-ID')) + '</b></span>' +
+        '<span><small>Agent AI</small><b>' + (summary.agentAi == null ? '—' : Number(summary.agentAi).toLocaleString('id-ID')) + '</b></span>' +
+      '</div>' +
+      '<div class="hy-rows">' + (preview || '<small>Ringkasan tersedia tanpa daftar nomor individual.</small>') + '</div>' +
+      '<button type="button" class="hy-open">' + (items.length > 3 ? 'Lihat ' + items.length.toLocaleString('id-ID') + ' nomor tercantum' : 'Lihat detail laporan') + '</button>';
+  }
+
+  function renderInspectHistoryDetailView(session) {
+    const meta = session.inspectMeta || {};
+    const summary = meta.summary || {};
+    const years = meta.years || {};
+    const items = Array.isArray(session.items) ? session.items : [];
+    const total = summary.registered != null && summary.notRegistered != null
+      ? Number(summary.registered) + Number(summary.notRegistered)
+      : null;
+    const registered = summary.registered != null ? Number(summary.registered) : items.filter(x => x.inspect && x.inspect.registered === true).length;
+    const business = summary.business != null ? Number(summary.business) : items.filter(x => x.inspect && x.inspect.business === true).length;
+    const unknown = items.filter(x => !x.inspect || x.inspect.registered == null).length;
+    const fmt = value => value == null || !Number.isFinite(Number(value)) ? 'Tidak tersedia' : Number(value).toLocaleString('id-ID');
+    const yearRows = Object.keys(years).sort().map(year =>
+      '<div class="inspect-year-row"><span>' + escapeHtml(year) + '</span><b>' + fmt(years[year]) + '</b></div>'
+    ).join('');
+    const metrics = [
+      ['Terdaftar WA', summary.registered],
+      ['Tidak terdaftar', summary.notRegistered],
+      ['Memiliki bio', summary.withBio],
+      ['Tanpa bio', summary.withoutBio],
+      ['Akun baru', summary.newAccounts],
+      ['Flag suspicious', summary.flagged],
+      ['Business Meta', summary.business],
+      ['Exclusive', summary.exclusive],
+      ['Standard', summary.standard],
+      ['Low', summary.low],
+      ['Agent AI', summary.agentAi]
+    ];
+    if (el.hdSessionTitle) el.hdSessionTitle.textContent = 'INSPECT · ' + (meta.source || 'Laporan');
+    if (el.hdSessionTime) el.hdSessionTime.textContent = sessionWhen(session);
+    if (el.hdTotalLabel) el.hdTotalLabel.textContent = items.length.toLocaleString('id-ID') + ' tercantum';
+    const labels = [
+      ['hdStatReadyLabel', 'Terdaftar'],
+      ['hdStatCooldownLabel', 'Business'],
+      ['hdStatOtherLabel', 'Status tidak tersedia']
+    ];
+    labels.forEach(([id, label]) => { const node = document.getElementById(id); if (node) node.textContent = label; });
+    if (el.hdStatReady) el.hdStatReady.textContent = fmt(registered);
+    if (el.hdStatCooldown) el.hdStatCooldown.textContent = fmt(business);
+    if (el.hdStatOther) el.hdStatOther.textContent = fmt(unknown);
+    if (el.hdCntAll) el.hdCntAll.textContent = fmt(total == null ? items.length : total);
+    if (el.hdCntReady) el.hdCntReady.textContent = fmt(registered);
+    if (el.hdCntCooldown) el.hdCntCooldown.textContent = fmt(business);
+    if (el.hdCntOther) el.hdCntOther.textContent = fmt(unknown);
+    if (el.hdRing) el.hdRing.style.display = 'none';
+    if (el.hdFilterPills) el.hdFilterPills.style.display = 'none';
+    const readyCopy = document.getElementById('hdCopyReadyBtn');
+    const cooldownCopy = document.getElementById('hdCopyCooldownBtn');
+    if (readyCopy) readyCopy.style.display = 'none';
+    if (cooldownCopy) cooldownCopy.style.display = 'none';
+    const insight = document.getElementById('hdInsight') || (() => {
+      const node = document.createElement('div'); node.id = 'hdInsight';
+      const banner = document.querySelector('#view-history-detail .hd-banner');
+      if (banner) banner.appendChild(node);
+      return node;
+    })();
+    insight.innerHTML =
+      '<div class="inspect-history-insight"><div><b>' + fmt(total == null ? items.length : total) + '</b><small>Total pada ringkasan</small></div>' +
+      '<div><b>' + items.length.toLocaleString('id-ID') + '</b><small>Nomor yang benar-benar tercantum</small></div>' +
+      '<div><b>' + fmt(summary.business) + '</b><small>Business Meta pada sumber</small></div></div>' +
+      '<div class="inspect-history-metrics">' + metrics.map(([label, value]) =>
+        '<div><span>' + label + '</span><b>' + fmt(value) + '</b></div>'
+      ).join('') + '</div>' +
+      (yearRows ? '<details class="inspect-years"><summary>Distribusi tahun dalam sumber</summary>' + yearRows + '</details>' : '') +
+      '<p class="inspect-history-note">Rincian nomor hanya mencakup baris yang tercantum dalam laporan impor. Angka ringkasan sumber dapat mencakup lebih banyak nomor. Agent AI dapat menjadi kategori yang tumpang tindih dengan tier Business.</p>';
+    const query = String(state.hdSearchQuery || '').trim().toLowerCase();
+    const filtered = items.filter(item => {
+      if (!query) return true;
+      const data = item.inspect || {};
+      return [item.number, data.bio, data.tier, data.year, data.country]
+        .some(value => String(value == null ? '' : value).toLowerCase().includes(query));
+    });
+    const visible = filtered.slice(0, state.hdRenderLimit);
+    if (el.hdViewportStatusText) el.hdViewportStatusText.textContent =
+      'Menampilkan ' + visible.length + ' dari ' + filtered.length + ' nomor yang tercantum';
+    if (el.hdTotalLabel) el.hdTotalLabel.textContent = filtered.length.toLocaleString('id-ID') + ' nomor';
+    if (el.historyDetailList) {
+      if (!filtered.length) {
+        el.historyDetailList.innerHTML = '<div class="empty-state"><div class="empty-icon">' + ICONS.emptyPrism + '</div><p>Tidak ada data yang cocok dengan pencarian.</p></div>';
+      } else {
+        el.historyDetailList.innerHTML = visible.map(item => {
+          const data = item.inspect || {};
+          const registeredText = data.registered === true ? 'Terdaftar' : data.registered === false ? 'Tidak terdaftar' : 'Tidak tersedia';
+          const bioText = data.bioKnown === false ? 'Tidak disertakan sumber' : data.bio ? escapeHtml(data.bio) : data.bioKnown ? 'Kosong' : 'Tidak tersedia';
+          const businessText = data.businessKnown ? (data.business ? 'Ya' : 'Tidak') : 'Tidak tersedia';
+          const aiText = data.agentAi == null ? 'Tidak tersedia' : data.agentAi ? 'Ya' : 'Tidak';
+          return '<article class="oh-card ox inspect-record-card"><div class="ov-top"><div class="ov-title"><b>' + escapeHtml(formatPhoneForUI(item.number)) + '</b><small>' + registeredText + '</small></div></div>' +
+            '<div class="ov-tiles">' +
+              '<div class="ov-tile"><div><b>' + bioText + '</b><small>Bio</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + businessText + '</b><small>Business Meta</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.tier || 'Tidak tersedia') + '</b><small>Tier</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + aiText + '</b><small>Agent AI</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + fmt(data.year || null) + '</b><small>Tahun</small></div></div>' +
+              '<div class="ov-tile"><div><b>' + escapeHtml(data.month || 'Tidak tersedia') + '</b><small>Bulan</small></div></div>' +
+            '</div></article>';
+        }).join('');
+      }
+    }
+    if (el.loadMoreHdBtn) {
+      const remaining = filtered.length - visible.length;
+      if (remaining > 0) { el.loadMoreHdBtn.style.display = 'block'; el.loadMoreHdBtn.textContent = 'Muat ' + Math.min(remaining, CHUNK_SIZE) + ' nomor lagi'; }
+      else el.loadMoreHdBtn.style.display = 'none';
+    }
+    if (el.hdViewportScroll) el.hdViewportScroll.scrollTop = 0;
+  }
+
   function renderHistoryView() {
     if (!el.historyList) return;
     el.historyList.innerHTML = '';
@@ -5675,15 +5869,28 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
           .map(item => session.kind === 'otp' ? { ...item, status: otpHistoryStatus(item) } : item))
       }));
 
-    const tab = state.historyTab || (state.history[0] && state.history[0].kind === 'otp' ? 'otp' : 'check');
-    const inTab = state.history.filter(h => (h.kind === 'otp') === (tab === 'otp'));
+    const firstKind = state.history[0] && state.history[0].kind;
+    const tab = state.historyTab || (firstKind === 'otp' || firstKind === 'inspect' ? firstKind : 'check');
+    const belongsToTab = session => tab === 'otp'
+      ? session.kind === 'otp'
+      : tab === 'inspect'
+        ? session.kind === 'inspect'
+        : session.kind !== 'otp' && session.kind !== 'inspect';
+    const inTab = state.history.filter(belongsToTab);
     document.querySelectorAll('#hyTabs button').forEach(b => {
-      const otp = b.dataset.tab === 'otp';
-      b.textContent = (otp ? 'Verifikasi' : 'Cek nomor') + ' (' + state.history.filter(h => (h.kind === 'otp') === otp).length + ')';
-      b.setAttribute('aria-selected', b.dataset.tab === tab);
-      b.onclick = () => { state.historyTab = b.dataset.tab; renderHistoryView(); };
+      const key = b.dataset.tab;
+      const label = key === 'otp' ? 'Verifikasi' : key === 'inspect' ? 'Inspect' : 'Cek nomor';
+      const countForTab = state.history.filter(session => key === 'otp'
+        ? session.kind === 'otp'
+        : key === 'inspect'
+          ? session.kind === 'inspect'
+          : session.kind !== 'otp' && session.kind !== 'inspect').length;
+      b.textContent = label + ' (' + countForTab + ')';
+      b.setAttribute('aria-selected', key === tab ? 'true' : 'false');
+      b.onclick = () => { state.historyTab = key; renderHistoryView(); };
     });
     el.historyList.classList.toggle('hy-list-otp', tab === 'otp');
+    el.historyList.classList.toggle('hy-list-inspect', tab === 'inspect');
     const all = tally(inTab.reduce((acc, h) => acc.concat(h.items), []));
     const count = state.history.length;
     const hySub = document.getElementById('hySub');
@@ -5696,8 +5903,8 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     }
     document.getElementById('clearHistoryBtn').hidden = !count;
     const sum = document.getElementById('hySum');
-    sum.hidden = !inTab.length;
-    sum.innerHTML = sumHtml(inTab.reduce((acc, h) => acc.concat(h.items), []), tab === 'otp');
+    sum.hidden = !inTab.length || tab === 'inspect';
+    sum.innerHTML = tab === 'inspect' ? '' : sumHtml(inTab.reduce((acc, h) => acc.concat(h.items), []), tab === 'otp');
 
     const q = String(state.historyQuery || '').trim().toLowerCase();
     const sessions = inTab.filter(session => !q ||
@@ -5736,7 +5943,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       const items = session.items;
       const t = tally(items);
       const card = document.createElement('article');
-      card.className = 'hy-card is-otp';
+      card.className = 'hy-card' + (session.kind === 'otp' ? ' is-otp' : session.kind === 'inspect' ? ' is-inspect' : ' is-check');
       card.style.setProperty('--n', Math.min(n, 6));
       card.innerHTML =
         '<div class="hy-top">' +
@@ -5751,7 +5958,11 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
         '</div>' +
         '<button type="button" class="hy-open">' + (items.length > 3 ? 'Lihat semua ' + items.length + ' nomor' : 'Lihat detail sesi') + '</button>';
 
-      card.innerHTML = session.kind === 'otp' ? otpSessionHtml(session, items) : checkSessionHtml(session, items);
+      card.innerHTML = session.kind === 'otp'
+        ? otpSessionHtml(session, items)
+        : session.kind === 'inspect'
+          ? inspectSessionHtml(session, items)
+          : checkSessionHtml(session, items);
       card.addEventListener('click', () => openHistoryDetailView(session.id));
 
       const del = card.querySelector('.hy-del');
@@ -11215,7 +11426,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     });
     var records=Object.keys(map).map(function(k){return map[k]});
     if(summary.registered===null&&summary.notRegistered===null&&!records.length)return null;
-    if(summary.business===null)summary.business=records.length||null;
+    /* Do not infer the full Business total from a possibly partial list of examples. */
     return {records:records,summary:summary,years:years,source:'Laporan TXT'};
   }
   function parseJsonReport(text){
@@ -11308,6 +11519,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     });
     var run={id:runs.length+1,listAudit:true,source:'Daftar nomor (analisis lokal)',time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:res,audit:{raw:Math.max(Number(rawCount)||0,list.length+(duplicates||0)),unique:list.length,duplicates:Number(duplicates)||0,invalid:Number(bad)||0,indonesia:indonesia,international:international,operators:operators}};
     runs.push(run);
+    if(typeof window.mdSaveInspect==='function')window.mdSaveInspect(run);
     $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
     finish();$('ixHow').hidden=true;step(2);
     $('ispRuns').firstChild.scrollIntoView({behavior:'smooth'});
@@ -11347,6 +11559,31 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       +'<span class="ix-open">Detail lengkap ›</span></button>';
   }
   function kv(k,v){return '<div class="ix-kv"><span>'+k+'</span><b>'+esc(v)+'</b></div>'}
+  function reportDiagnostics(run){
+    var s=run.summary||{}, a=run.res||[], years=run.years||{}, notes=[];
+    var registered=s.registered==null?null:Number(s.registered);
+    var notRegistered=s.notRegistered==null?null:Number(s.notRegistered);
+    var total=registered!=null&&notRegistered!=null?registered+notRegistered:null;
+    if(total!=null&&a.length<total){
+      notes.push('Ringkasan mencakup '+total.toLocaleString('id-ID')+' nomor, tetapi daftar individual yang tercantum hanya '+a.length.toLocaleString('id-ID')+'. Daftar ini tidak lengkap.');
+    }
+    if(registered!=null&&s.withBio!=null&&s.withoutBio!=null){
+      var bioTotal=Number(s.withBio)+Number(s.withoutBio);
+      if(bioTotal!==registered)notes.push('Jumlah bio ('+bioTotal.toLocaleString('id-ID')+') tidak sama dengan total terdaftar ('+registered.toLocaleString('id-ID')+'). Periksa cakupan sumber.');
+    }
+    if(s.business!=null&&s.exclusive!=null&&s.standard!=null&&s.low!=null){
+      var tierTotal=Number(s.exclusive)+Number(s.standard)+Number(s.low);
+      if(tierTotal!==Number(s.business))notes.push('Total tier Business ('+tierTotal.toLocaleString('id-ID')+') tidak sama dengan Business Meta ('+Number(s.business).toLocaleString('id-ID')+').');
+    }
+    var yearTotal=Object.keys(years).reduce(function(sum,y){return sum+(Number(years[y])||0)},0);
+    if(yearTotal&&registered!=null&&yearTotal!==registered){
+      notes.push('Distribusi tahun berjumlah '+yearTotal.toLocaleString('id-ID')+', berbeda dari total terdaftar '+registered.toLocaleString('id-ID')+'. Cakupan tahun harus dianggap parsial atau berbeda denominator.');
+    }
+    if(s.agentAi!=null&&s.business!=null&&Number(s.agentAi)>Number(s.business)){
+      notes.push('Jumlah Agent AI lebih besar daripada Business Meta; validasi kategori Agent AI pada sumber.');
+    }
+    return notes;
+  }
   function datasetCard(run){
     var s=run.summary||{},a=run.res||[],years=run.years||{};
     function v(k){return s[k]==null?'—':Number(s[k]).toLocaleString('id-ID')}
@@ -11359,9 +11596,12 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
     var totalText=total===null?'Tidak diketahui':total.toLocaleString('id-ID');
     var metaParts=[];if(s.registered!=null)metaParts.push(v('registered')+' terdaftar');if(s.notRegistered!=null)metaParts.push(v('notRegistered')+' tidak terdaftar');
+    var diagnostics=reportDiagnostics(run);
+    var diagnosticsHtml='<div class="ix-audit-note"><b>Pemeriksaan konsistensi sumber</b>'+(diagnostics.length?diagnostics.map(function(note){return '<p>'+esc(note)+'</p>'}).join(''):'<p>Tidak ditemukan selisih pada pemeriksaan dasar. Ini bukan verifikasi independen terhadap sumber data.</p>')+'</div>';
     return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
       +'<div class="ix-sum"><b>'+totalText+'</b><span>total data pada laporan<small>'+run.time+(metaParts.length?' · '+metaParts.join(' · '):' · Status registrasi tidak tersedia di sumber')+'</small></span></div>'
       +splitBar
+      +diagnosticsHtml
       +'<div class="ix-grid">'+stats.map(function(p){return '<span><small>'+p[0]+'</small><b>'+v(p[1])+'</b></span>'}).join('')+'</div>'
       +'<details class="ix-more" open><summary>'+ic('biz','violet')+'<span>Meta Business</span><span class="ix-pill violet">'+v('business')+'</span></summary>'
         +kv('Exclusive',v('exclusive'))+kv('Standard',v('standard'))+kv('Low',v('low'))+kv('Agent AI',v('agentAi'))
@@ -11481,14 +11721,17 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     Object.keys(dataset.years||{}).forEach(function(k){years[k]=dataset.years[k]});
     var run={id:runs.length+1,dataset:true,source:dataset.source||'Data impor',summary:summary,years:years,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:dataset.records||[]};
     runs.push(run);
+    if(typeof window.mdSaveInspect==='function')window.mdSaveInspect(run);
     $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
     finish();$('ixHow').hidden=true;step(2);
     $('ispRuns').firstChild.scrollIntoView({behavior:'smooth'});
   }
   function show(list,data,live){
     var map={};(data||[]).forEach(function(x){if(x&&x.number)map[normalizePhone(x.number)||('+'+String(x.number).replace(/\D/g,''))]=x});
-    runs.push({id:runs.length+1,live:live,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:list.map(function(n){return record(n,map[n])})});
-    $('ispRuns').insertAdjacentHTML('afterbegin',card(runs[runs.length-1]));
+    var run={id:runs.length+1,live:live,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),source:live?'Pemeriksaan perangkat':'Hasil pemeriksaan',res:list.map(function(n){return record(n,map[n])})};
+    runs.push(run);
+    if(typeof window.mdSaveInspect==='function')window.mdSaveInspect(run);
+    $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
     $('ixHow').hidden=true;finish();step(2);
     $('ispRuns').firstChild.scrollIntoView({behavior:'smooth'});
   }
@@ -11640,6 +11883,42 @@ html body #view-inspect .ix-steps li.done i{background:#00a56a;color:#fff}
 #view-inspect #ixPairQr[hidden]{display:none!important}
 #view-inspect #ixPairQr[hidden]+.ix-pair-meta{grid-column:1/-1;text-align:center}
 #view-inspect .ix-pair-code{font:800 24px var(--font-mono);letter-spacing:.14em;margin:8px 0 0}
+</style>
+
+<style>
+#hyTabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#view-history .hy-card.is-inspect .hy-top{align-items:center}
+#view-history .inspect-history-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#view-history .inspect-history-stats>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px;border-radius:14px;background:#fff;box-shadow:0 0 0 .5px #1e285012}
+#view-history .inspect-history-stats small{font-size:10px;color:#667085}
+#view-history .inspect-history-stats b{font-size:16px;color:#101828}
+#view-history .inspect-preview{pointer-events:none}
+#view-history .hy-list-inspect .hy-card{border-color:#ffffff}
+#view-history-detail.is-inspect .hy-ring-lg,
+#view-history-detail.is-inspect .hd-mini-stats,
+#view-history-detail.is-inspect #hdFilterPills,
+#view-history-detail.is-inspect #hdCopyReadyBtn,
+#view-history-detail.is-inspect #hdCopyCooldownBtn{display:none!important}
+#view-history-detail.is-inspect .hd-banner{padding-top:18px}
+#view-history-detail.is-inspect #hdInsight{display:block}
+#view-history-detail.is-inspect .inspect-history-insight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 14px}
+#view-history-detail.is-inspect .inspect-history-insight>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:15px;background:#f3f7fe}
+#view-history-detail.is-inspect .inspect-history-insight b{font-size:17px;color:#101828}
+#view-history-detail.is-inspect .inspect-history-insight small{font-size:10px;line-height:1.3;color:#667085}
+#view-history-detail.is-inspect .inspect-history-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+#view-history-detail.is-inspect .inspect-history-metrics>div,
+#view-history-detail.is-inspect .inspect-year-row{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 .5px #1e285012;font-size:11.5px}
+#view-history-detail.is-inspect .inspect-history-metrics span,
+#view-history-detail.is-inspect .inspect-year-row span{color:#667085}
+#view-history-detail.is-inspect .inspect-years{margin-top:10px;padding:10px;border-radius:14px;background:#f3f7fe}
+#view-history-detail.is-inspect .inspect-years summary{font-size:12px;font-weight:750;color:#006be0}
+#view-history-detail.is-inspect .inspect-year-row{margin-top:6px}
+#view-history-detail.is-inspect .inspect-history-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:#667085}
+#view-history-detail.is-inspect .inspect-record-card{padding:14px;border-radius:20px;background:#fff}
+#view-history-detail.is-inspect .inspect-record-card .ov-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+#view-history-detail.is-inspect .inspect-record-card .ov-tile{min-height:48px;padding:8px;border-radius:12px;background:#f5f7fb}
+#view-history-detail.is-inspect .inspect-record-card .ov-tile b{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:360px){#view-history-detail.is-inspect .inspect-history-insight{grid-template-columns:1fr 1fr}#view-history-detail.is-inspect .inspect-history-metrics{grid-template-columns:1fr}}
 </style>
 </body>
 </html>
