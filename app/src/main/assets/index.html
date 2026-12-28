@@ -4930,7 +4930,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const lim = historyStatus === 'COOLDOWN';
     const unavailable = historyStatus === 'OTHER';
     const methods = item.methods || [];
-    const used = methods.filter(m => m.status === 'exhausted').length;
+    const used = countOtpLimited(methods);
     const statusClass = lim ? 'ov-no' : unavailable ? 'ov-wait' : 'ov-ok';
     const statusLabel = lim ? 'Sudah limit' : unavailable ? 'Tidak tersedia' : 'Belum limit';
     node.className = 'oh-card ox ' + statusClass;
@@ -5388,7 +5388,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const total = items.length;
     const good = items.filter(i => otp ? otpHistoryStatus(i) === 'READY' : i.status === 'READY').length;
     const methods = items.reduce((a, i) => a.concat(i.methods || []), []);
-    const used = methods.filter(m => m.status === 'exhausted').length;
+    const used = countOtpLimited(methods);
     const count = s => items.filter(i => i.status === s).length;
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
     const tiles = otp
@@ -5529,6 +5529,9 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
   const OV_LOCK = HI.stop;
   const OTP_REMAINING_STATUSES = ['available', 'cooldown', 'requesting', 'success'];
   const countOtpRemaining = methods => (methods || []).filter(m => OTP_REMAINING_STATUSES.includes(String(m && m.status || '').toLowerCase())).length;
+  // N/A methods are not eligible for this number; include them with exhausted methods in the limit total.
+  const OTP_LIMIT_STATUSES = ['exhausted', 'unavailable'];
+  const countOtpLimited = methods => (methods || []).filter(m => OTP_LIMIT_STATUSES.includes(String(m && m.status || '').toLowerCase())).length;
   const otpHistoryStatus = item => {
     const methods = Array.isArray(item && item.methods) ? item.methods : [];
     if (countOtpRemaining(methods) > 0) return 'READY';
@@ -5538,7 +5541,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
 
   function otpTiles(items) {
     const all = items.reduce((a, it) => a.concat(it.methods || []), []);
-    const no = all.filter(m => m.status === 'exhausted').length;
+    const no = countOtpLimited(all);
     const tile = (cls, icon, n, label) => '<div class="ov-tile ' + cls + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
     return '<div class="ov-tiles">' + tile('ov-ok', OV_OK, countOtpRemaining(all), 'Metode tersisa') + tile('ov-no', OV_LOCK, no, 'Metode limit') + '</div>';
   }
