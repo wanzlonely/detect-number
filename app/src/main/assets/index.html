@@ -4962,6 +4962,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
         mode: run.dataset ? 'report' : run.listAudit ? 'list-audit' : 'result',
         summary,
         years,
+        coverage: run.coverage && typeof run.coverage === 'object' ? JSON.parse(JSON.stringify(run.coverage)) : {},
         audit: run.audit && typeof run.audit === 'object' ? { ...run.audit } : {},
         sourceRecordCount: sourceRecords.length,
         historyRecordCount: savedRecords.length,
@@ -5761,6 +5762,8 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const meta = session.inspectMeta || {};
     const summary = meta.summary || {};
     const years = meta.years || {};
+    const coverage = meta.coverage || {};
+    const audit = meta.audit || {};
     const items = Array.isArray(session.items) ? session.items : [];
     const total = summary.registered != null && summary.notRegistered != null
       ? Number(summary.registered) + Number(summary.notRegistered)
@@ -5820,6 +5823,19 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       '<div class="inspect-history-metrics">' + metrics.map(([label, value]) =>
         '<div><span>' + label + '</span><b>' + fmt(value) + '</b></div>'
       ).join('') + '</div>' +
+      '<div class="inspect-history-metrics">' + [
+        ['Entri mentah', audit.rawRecords],
+        ['Baris terbaca', audit.parsedRecords],
+        ['Nomor unik', audit.uniqueRecords],
+        ['Duplikat', audit.duplicates],
+        ['Format tidak valid', audit.invalidRecords]
+      ].map(([label, value]) => '<div><span>' + label + '</span><b>' + fmt(value) + '</b></div>').join('') + '</div>' +
+      (Object.keys(coverage.fields || {}).length ? '<details class="inspect-years"><summary>Cakupan informasi per field</summary>' +
+        Object.keys(coverage.fields).map(key => {
+          const field = coverage.fields[key];
+          return '<div class="inspect-year-row"><span>' + escapeHtml(field.label) + '</span><b>' +
+            fmt(field.known) + ' / ' + fmt(field.total) + ' (' + Number(field.percent || 0).toFixed(1) + '%)</b></div>';
+        }).join('') + '</details>' : '') +
       (yearRows ? '<details class="inspect-years"><summary>Distribusi tahun dalam sumber</summary>' + yearRows + '</details>' : '') +
       '<p class="inspect-history-note">Rincian nomor hanya mencakup baris yang tercantum dalam laporan impor. Angka ringkasan sumber dapat mencakup lebih banyak nomor. Agent AI dapat menjadi kategori yang tumpang tindih dengan tier Business.' +
       (meta.historyTruncated ? ' Riwayat lokal menyimpan sebagian baris untuk menjaga ukuran penyimpanan.' : '') +
@@ -11350,8 +11366,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var bizKnown=(bizRaw!==undefined&&bizRaw!==null&&String(bizRaw).trim()!=='')||!!tier;
     var biz=booleanValue(bizRaw);
     var ai=booleanValue(pickField(obj,['agentAi','agent_ai','aiAgent','isAiAgent','businessAgentAi']));
-    if(biz===null)biz=!!tier||ai===true;
-    if(ai===true)bizKnown=true;
+    if(biz===null&&tier)biz=true;
     var yearRaw=pickField(obj,['year','registrationYear','createdYear','accountYear','tahun_daftar','tahun']);
     var year=Number(String(yearRaw==null?'':yearRaw).match(/20\d{2}/)||0)||0;
     var suspicious=booleanValue(pickField(obj,['suspicious','flag','isSuspicious','suspiciousFlag','flagged']));
@@ -11395,9 +11410,10 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     if(rows.length<2)return null;
     var headers=rows.shift().map(function(h){return String(h).trim()});
     if(!headers.some(function(h){return /^(number|phone|mobile|msisdn|whatsapp|nomor|nomorwa|phonenumber)$/i.test(h.replace(/[^a-z0-9]/gi,''))}))return null;
-    var data=rows.map(function(r){var o={};headers.forEach(function(h,i){o[h]=r[i]==null?'':r[i]});return recordFromObject(o)}).filter(Boolean);
+    var sourceRows=rows.slice();
+    var data=sourceRows.map(function(r){var o={};headers.forEach(function(h,i){o[h]=r[i]==null?'':r[i]});return recordFromObject(o)}).filter(Boolean);
     if(!data.length)return null;
-    return {records:data,summary:{},years:{},source:'CSV'};
+    return {records:data,summary:{},years:{},audit:{rawRecords:sourceRows.length,parsedRecords:data.length,invalidRecords:sourceRows.length-data.length},source:'CSV'};
   }
   function parseBotReport(text){
     if(!/STATISTIK\s+RINGKASAN|Terdaftar\s+WA|Business\s+Meta/i.test(text))return null;
@@ -11417,12 +11433,13 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     };
     var years={},yearMatch,yearRe=/^\s*[-•]\s*(20\d{2})\s*:\s*([\d.,]+)/gm;
     while((yearMatch=yearRe.exec(text)))years[yearMatch[1]]=Number(String(yearMatch[2]).replace(/[.,]/g,''))||0;
-    var map={},section='',lines=text.split(/\r?\n/);
+    var map={},section='',listedRows=0,lines=text.split(/\r?\n/);
     lines.forEach(function(line){
       var header=line.match(/^\s*\[\s*(Agent\s+AI|Exclusive\s+Meta\s+Business|Standard\s+Meta\s+Business|Low\s+Meta\s+Business)\s*\]\s*\(([\d.,]+)\)/i);
       if(header){section=header[1].toLowerCase();return}
       var row=line.match(/^\s*(\+\d{7,15})\s*(?:\((Exclusive|Standard|Low)\))?\s*(?:[·•]\s*([A-Za-z]{3,9})\s+(\d{4}))?\s*$/);
       if(!row||!section)return;
+      listedRows++;
       var tier=row[2]||'';
       if(!tier){
         if(section.indexOf('exclusive')===0)tier='Exclusive';
@@ -11435,7 +11452,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var records=Object.keys(map).map(function(k){return map[k]});
     if(summary.registered===null&&summary.notRegistered===null&&!records.length)return null;
     /* Do not infer the full Business total from a possibly partial list of examples. */
-    return {records:records,summary:summary,years:years,source:'Laporan TXT'};
+    return {records:records,summary:summary,years:years,audit:{rawRecords:listedRows,parsedRecords:listedRows,invalidRecords:0,duplicates:Math.max(0,listedRows-records.length)},source:'Laporan TXT'};
   }
   function parseJsonReport(text){
     var root;try{root=JSON.parse(text)}catch(e){return null}
@@ -11460,7 +11477,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     };
     Object.keys(aliases).forEach(function(k){var v=pickField(sourceSummary,aliases[k]);summary[k]=v==null?null:Number(String(v).replace(/[^\d.-]/g,''))});
     var years=pickField(sourceSummary,['years','yearDistribution','tahun'])||{};
-    return {records:records,summary:summary,years:years,source:'JSON'};
+    return {records:records,summary:summary,years:years,audit:{rawRecords:list.length,parsedRecords:records.length,invalidRecords:list.length-records.length},source:'JSON'};
   }
   function parseDataset(text){
     var raw=String(text||'').trim();if(!raw)return null;
@@ -11542,10 +11559,28 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     if(run.dataset){
       var s=run.summary||{},out=['LAPORAN INSPECT - METADETECT','Sumber data: '+run.source,'Waktu impor: '+run.time,'','STATISTIK RINGKASAN'];
       [['Terdaftar WA','registered'],['Tidak Terdaftar','notRegistered'],['Memiliki Bio','withBio'],['Tanpa Bio','withoutBio'],['Akun Baru','newAccounts'],['Flag suspicious','flagged'],['Business Meta','business'],['Exclusive','exclusive'],['Standard','standard'],['Low','low'],['Agent AI','agentAi']].forEach(function(p){out.push(p[0]+': '+(s[p[1]]==null?'Tidak tersedia':Number(s[p[1]]).toLocaleString('id-ID')))});
+      var audit=run.audit||{},coverage=run.coverage||inspectCoverage(run.res||[]);
+      out.push('','AUDIT FILE IMPOR');
+      [['Entri mentah',audit.rawRecords],['Baris terbaca',audit.parsedRecords],['Nomor unik',audit.uniqueRecords],['Duplikat',audit.duplicates],['Format tidak valid',audit.invalidRecords]].forEach(function(p){out.push(p[0]+': '+(p[1]==null?'Tidak tersedia':Number(p[1]).toLocaleString('id-ID')))});
+      out.push('','CAKUPAN INFORMASI PER NOMOR');
+      Object.keys(coverage.fields||{}).forEach(function(key){var f=coverage.fields[key];out.push(f.label+': '+f.known+'/'+f.total+' ('+Number(f.percent).toFixed(1)+'%)')});
       out.push('','Tahun akun WA didaftarkan:');
       Object.keys(run.years||{}).sort().forEach(function(y){out.push(y+': '+run.years[y])});
       out.push('','DAFTAR NOMOR YANG TERCANTUM DI SUMBER');
-      run.res.forEach(function(r){out.push(r.num+' | '+(r.biz?'Business '+(r.tier||''): 'Bukan data Business')+' | '+(r.ai===true?'Agent AI':'')+' | '+(r.year||'Tahun tidak tersedia'))});
+      run.res.forEach(function(r){
+        out.push([
+          r.num,
+          'WA: '+(r.reg===null?'Tidak tersedia':r.reg?'Terdaftar':'Tidak terdaftar'),
+          'Bio: '+(r.bioKnown?(r.bio?'Ada':'Kosong'):'Tidak tersedia'),
+          'Business: '+(r.bizKnown?(r.biz?'Ya':'Tidak'):'Tidak tersedia'),
+          'Tier: '+(r.tier||'Tidak tersedia'),
+          'Agent AI: '+(r.ai===null?'Tidak tersedia':r.ai?'Ya':'Tidak'),
+          'Tahun: '+(r.year||'Tidak tersedia'),
+          'Bulan: '+(r.month||'Tidak tersedia'),
+          'Suspicious: '+(r.suspicious===null?'Tidak tersedia':r.suspicious?'Ya':'Tidak'),
+          'Akun baru: '+(r.newAccount===null?'Tidak tersedia':r.newAccount?'Ya':'Tidak')
+        ].join(' | '));
+      });
       return out.join('\n');
     }
     var g=groups(run.res),out=['LAPORAN PEMERIKSAAN NOMOR - METADETECT','Waktu           : '+run.time,'Diperiksa       : '+run.res.length,'Punya bio       : '+g.bio.length,'Bio tak terlihat: '+g.none.length,'Tidak ada WA    : '+g.off.length,'Belum diperiksa : '+g.wait.length];
@@ -11567,6 +11602,25 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       +'<span class="ix-open">Detail lengkap ›</span></button>';
   }
   function kv(k,v){return '<div class="ix-kv"><span>'+k+'</span><b>'+esc(v)+'</b></div>'}
+  function inspectCoverage(records){
+    var rows=Array.isArray(records)?records:[],total=rows.length;
+    var specs=[
+      ['Status registrasi','registered',function(r){return r.reg!==null}],
+      ['Informasi bio','bio',function(r){return r.bioKnown===true}],
+      ['Status Business Meta','business',function(r){return r.bizKnown===true}],
+      ['Tier Business','tier',function(r){return !!String(r.tier||'').trim()}],
+      ['Status Agent AI','agentAi',function(r){return r.ai!==null}],
+      ['Tahun pendaftaran','year',function(r){return Number(r.year)>0}],
+      ['Flag suspicious','suspicious',function(r){return r.suspicious!==null}],
+      ['Status akun baru','newAccount',function(r){return r.newAccount!==null}]
+    ];
+    var fields={};
+    specs.forEach(function(spec){
+      var known=rows.filter(spec[2]).length;
+      fields[spec[1]]={label:spec[0],known:known,total:total,missing:Math.max(0,total-known),percent:total?Number((known/total*100).toFixed(1)):0};
+    });
+    return {total:total,fields:fields};
+  }
   function reportDiagnostics(run){
     var s=run.summary||{}, a=run.res||[], years=run.years||{}, notes=[];
     var registered=s.registered==null?null:Number(s.registered);
@@ -11593,7 +11647,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     return notes;
   }
   function datasetCard(run){
-    var s=run.summary||{},a=run.res||[],years=run.years||{};
+    var s=run.summary||{},a=run.res||[],years=run.years||{},coverage=run.coverage||inspectCoverage(a),audit=run.audit||{};
     function v(k){return s[k]==null?'—':Number(s[k]).toLocaleString('id-ID')}
     var total=s.registered!=null&&s.notRegistered!=null?Number(s.registered)+Number(s.notRegistered):(a.length?a.length:null);
     var registeredPct=total>0?(Number(s.registered)/total*100).toFixed(1):'—';
@@ -11601,11 +11655,18 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var stats=[['Terdaftar WA','registered'],['Tidak terdaftar','notRegistered'],['Memiliki bio','withBio'],['Tanpa bio','withoutBio'],['Akun baru','newAccounts'],['Suspicious','flagged']];
     var yearRows=Object.keys(years).sort().map(function(y){return kv(y,Number(years[y]).toLocaleString('id-ID'))}).join('');
     var splitBar=total>0?'<div class="ix-bar"><i class="green" style="flex:'+Number(s.registered)+'"></i><i class="red" style="flex:'+Number(s.notRegistered)+'"></i></div><div class="ix-legend"><div class="green"><em></em><span>Terdaftar</span><b>'+registeredPct+'%</b></div><div class="red"><em></em><span>Tidak terdaftar</span><b>'+notRegisteredPct+'%</b></div></div>':'';
-    var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
+    var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor unik tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
     var totalText=total===null?'Tidak diketahui':total.toLocaleString('id-ID');
     var metaParts=[];if(s.registered!=null)metaParts.push(v('registered')+' terdaftar');if(s.notRegistered!=null)metaParts.push(v('notRegistered')+' tidak terdaftar');
     var diagnostics=reportDiagnostics(run);
     var diagnosticsHtml='<div class="ix-audit-note"><b>Pemeriksaan konsistensi sumber</b>'+(diagnostics.length?diagnostics.map(function(note){return '<p>'+esc(note)+'</p>'}).join(''):'<p>Tidak ditemukan selisih pada pemeriksaan dasar. Ini bukan verifikasi independen terhadap sumber data.</p>')+'</div>';
+    var auditHtml='<div class="ix-audit-grid">'
+      +[['Entri mentah',audit.rawRecords],['Baris terbaca',audit.parsedRecords],['Nomor unik',audit.uniqueRecords],['Duplikat',audit.duplicates],['Format tidak valid',audit.invalidRecords]].map(function(p){return '<div class="ix-audit-cell"><small>'+p[0]+'</small><b>'+Number(p[1]||0).toLocaleString('id-ID')+'</b></div>'}).join('')
+      +'</div>';
+    var coverageRows=Object.keys(coverage.fields||{}).map(function(key){var field=coverage.fields[key];return kv(field.label,Number(field.known).toLocaleString('id-ID')+' / '+Number(field.total).toLocaleString('id-ID')+' ('+Number(field.percent).toFixed(1)+'%)')}).join('');
+    var coverageHtml='<details class="ix-more"><summary>'+ic('chart','blue')+'<span>Cakupan informasi per nomor</span><span class="ix-pill blue">'+Number(coverage.total||0).toLocaleString('id-ID')+' baris</span></summary>'
+      +(coverageRows||kv('Cakupan','Tidak tersedia'))
+      +'<p class="ix-note">Persentase mengukur berapa baris individual yang membawa field tersebut. Ini bukan tingkat keberhasilan pemeriksaan seluruh nomor pada ringkasan.</p></details>';
     return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
       +'<div class="ix-sum"><b>'+totalText+'</b><span>total data pada laporan<small>'+run.time+(metaParts.length?' · '+metaParts.join(' · '):' · Status registrasi tidak tersedia di sumber')+'</small></span></div>'
       +splitBar
@@ -11616,6 +11677,8 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
         +'<p class="ix-note">Agent AI adalah label terpisah dan dapat tumpang tindih dengan tier Business; jangan dijumlahkan ke total tier.</p></details>'
       +'<details class="ix-more"><summary>'+ic('chart','blue')+'<span>Tahun pendaftaran</span><span class="ix-pill blue">'+Object.keys(years).length+' tahun</span></summary>'
         +(yearRows||kv('Distribusi tahun','Tidak disertakan sumber'))+'</details>'
+      +coverageHtml
+      +'<details class="ix-more"><summary>'+ic('file','blue')+'<span>Audit file impor</span><span class="ix-pill blue">'+Number(audit.uniqueRecords||a.length).toLocaleString('id-ID')+' unik</span></summary>'+auditHtml+'</details>'
       +'<div class="ix-file"><div class="ix-fh">'+ic('file','blue')+'<span><b>hasil-inspect-'+run.id+'.txt</b><small>Ringkasan dan daftar dari '+esc(run.source)+'</small></span></div><div class="ix-fb"><button type="button" data-act="dl">Unduh file</button><button type="button" data-act="copy">Salin</button></div></div>'
       +detail+'</div>';
   }
@@ -11724,10 +11787,29 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     return {num:num,reg:null,bio:'',bioKnown:false,biz:false,bizKnown:false,tier:'',ai:null,year:0,month:'',suspicious:null,newAccount:null};
   }
   function showDataset(dataset){
-    var computed=computedSummary(dataset.records),summary=Object.assign({},computed.summary),years=Object.assign({},computed.years);
+    var incoming=Array.isArray(dataset.records)?dataset.records:[];
+    var recordMap=Object.create(null),duplicateRows=0;
+    incoming.forEach(function(item){
+      if(!item||!item.num)return;
+      if(recordMap[item.num]){duplicateRows++;mergeRecord(recordMap[item.num],item)}
+      else recordMap[item.num]=Object.assign({},item);
+    });
+    var records=Object.keys(recordMap).map(function(key){return recordMap[key]});
+    var sourceAudit=dataset.audit&&typeof dataset.audit==='object'?dataset.audit:{};
+    var parsedRows=sourceAudit.parsedRecords==null?incoming.length:Number(sourceAudit.parsedRecords)||0;
+    var rawRows=sourceAudit.rawRecords==null?parsedRows:Number(sourceAudit.rawRecords)||0;
+    var audit={
+      rawRecords:rawRows,
+      parsedRecords:parsedRows,
+      uniqueRecords:records.length,
+      duplicates:Math.max(Number(sourceAudit.duplicates)||0,duplicateRows),
+      invalidRecords:sourceAudit.invalidRecords==null?Math.max(0,rawRows-parsedRows):Number(sourceAudit.invalidRecords)||0
+    };
+    var computed=computedSummary(records),summary=Object.assign({},computed.summary),years=Object.assign({},computed.years);
     Object.keys(dataset.summary||{}).forEach(function(k){if(dataset.summary[k]!==null&&dataset.summary[k]!==undefined)summary[k]=dataset.summary[k]});
     Object.keys(dataset.years||{}).forEach(function(k){years[k]=dataset.years[k]});
-    var run={id:runs.length+1,dataset:true,source:dataset.source||'Data impor',summary:summary,years:years,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:dataset.records||[]};
+    var coverage=inspectCoverage(records);
+    var run={id:runs.length+1,dataset:true,source:dataset.source||'Data impor',summary:summary,years:years,coverage:coverage,audit:audit,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:records};
     runs.push(run);
     if(typeof window.mdSaveInspect==='function')window.mdSaveInspect(run);
     $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
