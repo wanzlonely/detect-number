@@ -11653,7 +11653,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       [['Terdaftar WA','registered'],['Tidak Terdaftar','notRegistered'],['Memiliki Bio','withBio'],['Tanpa Bio','withoutBio'],['Akun Baru','newAccounts'],['Flag suspicious','flagged'],['Business Meta','business'],['Exclusive','exclusive'],['Standard','standard'],['Low','low'],['Agent AI','agentAi']].forEach(function(p){out.push(p[0]+': '+(s[p[1]]==null?'Tidak tersedia':Number(s[p[1]]).toLocaleString('id-ID')))});
       var audit=run.audit||{},coverage=run.coverage||inspectCoverage(run.res||[]);
       out.push('','AUDIT FILE IMPOR');
-      [['Entri mentah',audit.rawRecords],['Baris terbaca',audit.parsedRecords],['Nomor unik',audit.uniqueRecords],['Duplikat',audit.duplicates],['Format tidak valid',audit.invalidRecords]].forEach(function(p){out.push(p[0]+': '+(p[1]==null?'Tidak tersedia':Number(p[1]).toLocaleString('id-ID')))});
+      [['Entri mentah',audit.rawRecords],['Baris terbaca',audit.parsedRecords],['Nomor unik',audit.uniqueRecords],['Duplikat',audit.duplicates],['Format tidak valid',audit.invalidRecords],['Record konflik',audit.conflictRecords]].forEach(function(p){out.push(p[0]+': '+(p[1]==null?'Tidak tersedia':Number(p[1]).toLocaleString('id-ID')))});
       out.push('','CAKUPAN INFORMASI PER NOMOR');
       Object.keys(coverage.fields||{}).forEach(function(key){var f=coverage.fields[key];out.push(f.label+': '+f.known+'/'+f.total+' ('+Number(f.percent).toFixed(1)+'%)')});
       var breakdown=run.breakdown||inspectRowBreakdown(run.res||[]);
