@@ -4268,6 +4268,7 @@ html body .md-legend{display:flex;flex-direction:column;gap:6px;text-align:left}
 html body .md-legend span{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}
 html body .md-legend i{width:9px;height:9px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 4px #12b76a26;flex:none}
 html body .md-legend span+span i{background:#e11d48;box-shadow:0 0 0 4px #e11d4826}
+html body .md-legend span:nth-child(3) i{background:#d97400;box-shadow:0 0 0 4px #d9740026}
 @media (prefers-reduced-motion:reduce){html body .ov-tile,html body .hi-bar>*,html body #view-history .ov-orb::after{animation:none!important}}
 html body #view-history-detail .ov-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #view-history-detail .ov-tile{min-width:0!important}html body #view-history-detail .ov-tile small{white-space:normal!important}html body #view-history-detail .ov-tile>div{min-width:0}@media (max-width:340px){html body #view-history-detail .ov-tile{gap:6px;padding:8px!important}html body #view-history-detail .ov-tile>svg{width:18px!important;height:18px!important;flex:none}}
 html body .md-st{display:block;margin-top:10px;border-top:1px solid #1e285012}
@@ -4855,7 +4856,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const items = JSON.parse(json);
     const i = state.history.findIndex(s => s.id === id);
     const session = { id: id, kind: 'otp', timestamp: new Date().toLocaleString('id-ID'), items: items };
-    items.forEach(it => { it.sid = id; });
+    items.forEach(it => { it.sid = id; it.status = otpHistoryStatus(it); });
     window.mdOtpLive = id;
     if (i < 0) { state.history.unshift(session); markHistoryUnread(1); }
     else state.history[i] = session;
@@ -4925,15 +4926,20 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const node = document.createElement('article');
     const [cls, label, live] = otpState(item);
     const key = item.sid + item.number;
-    const lim = isOtpLimit(item), methods = item.methods || [];
+    const historyStatus = otpHistoryStatus(item);
+    const lim = historyStatus === 'COOLDOWN';
+    const unavailable = historyStatus === 'OTHER';
+    const methods = item.methods || [];
     const used = methods.filter(m => m.status === 'exhausted').length;
-    node.className = 'oh-card ox ' + (lim ? 'ov-no' : 'ov-ok');
+    const statusClass = lim ? 'ov-no' : unavailable ? 'ov-wait' : 'ov-ok';
+    const statusLabel = lim ? 'Sudah limit' : unavailable ? 'Tidak tersedia' : 'Belum limit';
+    node.className = 'oh-card ox ' + statusClass;
     const log = (item.log || []).slice().reverse();
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
     node.innerHTML =
       '<div class="ov-top"><div class="ov-orb"><span class="ox-flag">' + flagOf(item.iso) + '</span></div>' +
         '<div class="ov-title"><b>' + escapeHtml(formatPhoneForUI(item.number)) + '</b><small>' + (item.country ? escapeHtml(item.country) + ', ' : '') + methods.length + ' kanal</small></div></div>' +
-      '<div class="ox-status"><span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span>' + (lim ? '' : '<small>' + label + '</small>') + '</div>' +
+      '<div class="ox-status"><span class="ov-badge"><i></i>' + statusLabel + '</span>' + (historyStatus === 'READY' ? '<small>' + label + '</small>' : '') + '</div>' +
       '<div class="ov-tiles">' + tile('ov-ok', OV_OK, countOtpRemaining(methods), 'Metode tersisa') + tile('ov-no', OV_LOCK, used, 'Metode limit') + '</div>' +
       '<div class="oh-methods">' + (item.methods || []).map(m => otpMethodRowHtml(m, live)).join('') + '</div>' +
       (log.length ? '<details class="oh-log"><summary>Riwayat terbaru (' + log.length + ' log)</summary>' + log.map(l =>
@@ -5380,7 +5386,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     let box = document.getElementById('hdInsight');
     if (!box) { box = document.createElement('div'); box.id = 'hdInsight'; banner.appendChild(box); }
     const total = items.length;
-    const good = items.filter(i => otp ? countOtpRemaining(i.methods || []) > 0 : i.status === 'READY').length;
+    const good = items.filter(i => otp ? otpHistoryStatus(i) === 'READY' : i.status === 'READY').length;
     const methods = items.reduce((a, i) => a.concat(i.methods || []), []);
     const used = methods.filter(m => m.status === 'exhausted').length;
     const count = s => items.filter(i => i.status === s).length;
@@ -5392,10 +5398,10 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       : tile('ov-ok', HI.ready, good, 'Siap dipakai') + tile('ov-wait', HI.cooldown, count('COOLDOWN'), 'Cooldown') +
         tile('ov-no', HI.other, count('OTHER'), 'Perlu dicek') + tile('ov-ok', HI.grid, total, 'Total nomor');
     box.innerHTML =
-      '<div class="hi-head"><div class="ov-orb">' + HI.gauge + '</div><div><b>' + good + ' dari ' + total + ' nomor</b><small>' + (otp ? 'masih bisa diverifikasi' : 'siap dipakai') + '</small></div></div>' +
+      '<div class="hi-head"><div class="ov-orb">' + HI.gauge + '</div><div><b>' + good + ' dari ' + total + ' nomor</b><small>' + (otp ? (good > 0 ? 'masih bisa diverifikasi' : 'tidak ada kanal yang bisa digunakan') : 'siap dipakai') + '</small></div></div>' +
       '<div class="hi-bar"><i style="width:' + (total ? good / total * 100 : 0) + '%"></i></div>' +
       '<div class="ov-tiles">' + tiles + '</div>' +
-      '<p class="hi-note">' + (otp ? '<span class="md-legend"><span><i></i>Belum limit: masih ada metode tersisa</span><span><i></i>Sudah limit: semua metode habis</span></span>' : 'Garis hijau menunjukkan bagian nomor yang siap dipakai dari seluruh nomor di sesi ini.') + '</p>';
+      '<p class="hi-note">' + (otp ? '<span class="md-legend"><span><i></i>Belum limit: masih ada metode tersisa</span><span><i></i>Sudah limit: semua metode habis</span><span><i></i>Tidak tersedia: tidak ada metode yang bisa digunakan</span></span>' : 'Garis hijau menunjukkan bagian nomor yang siap dipakai dari seluruh nomor di sesi ini.') + '</p>';
   }
 
   function renderHistoryDetailView() {
@@ -5406,28 +5412,33 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       return;
     }
 
-    const items = sortResultsByStatus(Array.isArray(session.items) ? session.items : []);
-    const total = items.length;
     const isOtp = session.kind === 'otp';
-    const keyOf = r => isOtp ? (isOtpLimit(r) ? 'COOLDOWN' : 'READY') : r.status;
+    const items = sortResultsByStatus(Array.isArray(session.items)
+      ? session.items.map(item => isOtp ? { ...item, status: otpHistoryStatus(item) } : item)
+      : []);
+    const total = items.length;
+    const keyOf = r => isOtp ? otpHistoryStatus(r) : r.status;
     const ready = items.filter(r => keyOf(r) === 'READY').length;
     const cooldown = items.filter(r => keyOf(r) === 'COOLDOWN').length;
     const other = items.filter(r => keyOf(r) === 'OTHER').length;
     document.getElementById('view-history-detail').classList.toggle('is-otp', isOtp);
-    if (isOtp && state.hdFilterStatus === 'OTHER') state.hdFilterStatus = 'ALL';
 
     if (el.hdSessionTitle) el.hdSessionTitle.textContent = total + (session.kind === 'otp' ? ' nomor diverifikasi' : ' nomor dicek');
     if (session.kind === 'otp') {
       const rl = document.getElementById('hdStatReadyLabel'); if (rl) rl.textContent = 'Belum limit';
       const cl = document.getElementById('hdStatCooldownLabel'); if (cl) cl.textContent = 'Sudah limit';
-      const ol = document.getElementById('hdStatOtherLabel'); if (ol) ol.textContent = 'Belum terkirim';
+      const ol = document.getElementById('hdStatOtherLabel'); if (ol) ol.textContent = 'Tidak tersedia';
     } else {
       const rl = document.getElementById('hdStatReadyLabel'); if (rl) rl.textContent = 'Siap';
       const cl = document.getElementById('hdStatCooldownLabel'); if (cl) cl.textContent = 'Cooldown';
       const ol = document.getElementById('hdStatOtherLabel'); if (ol) ol.textContent = 'Lainnya';
     }
+    const readyCopyLabel = document.querySelector('#hdCopyReadyBtn span');
+    const cooldownCopyLabel = document.querySelector('#hdCopyCooldownBtn span');
+    if (readyCopyLabel) readyCopyLabel.textContent = isOtp ? 'Salin belum limit' : 'Salin yang siap';
+    if (cooldownCopyLabel) cooldownCopyLabel.textContent = isOtp ? 'Salin yang limit' : 'Salin CD';
     if (el.hdFilterPills) el.hdFilterPills.querySelectorAll('.filter-pill').forEach(p => {
-      const names = session.kind === 'otp' ? { READY: 'Belum limit', COOLDOWN: 'Sudah limit' } : { READY: 'Siap', COOLDOWN: 'Cooldown', OTHER: 'Lainnya' };
+      const names = session.kind === 'otp' ? { READY: 'Belum limit', COOLDOWN: 'Sudah limit', OTHER: 'Tidak tersedia' } : { READY: 'Siap', COOLDOWN: 'Cooldown', OTHER: 'Lainnya' };
       const text = Array.from(p.childNodes).find(c => c.nodeType === 3 && c.textContent.trim());
       if (text && names[p.dataset.filter]) text.textContent = names[p.dataset.filter] + ' ';
     });
@@ -5518,7 +5529,13 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
   const OV_LOCK = HI.stop;
   const OTP_REMAINING_STATUSES = ['available', 'cooldown', 'requesting', 'success'];
   const countOtpRemaining = methods => (methods || []).filter(m => OTP_REMAINING_STATUSES.includes(String(m && m.status || '').toLowerCase())).length;
-  const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(m => m.status === 'exhausted');
+  const otpHistoryStatus = item => {
+    const methods = Array.isArray(item && item.methods) ? item.methods : [];
+    if (countOtpRemaining(methods) > 0) return 'READY';
+    if (methods.length > 0 && methods.every(m => String(m && m.status || '').toLowerCase() === 'exhausted')) return 'COOLDOWN';
+    return 'OTHER';
+  };
+  const isOtpLimit = it => otpHistoryStatus(it) === 'COOLDOWN';
 
   function otpTiles(items) {
     const all = items.reduce((a, it) => a.concat(it.methods || []), []);
@@ -5533,11 +5550,16 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       '<button type="button" class="hy-del" aria-label="Hapus sesi">' + ICONS.trashPurge + '<span>Hapus?</span></button></div>' +
       otpTiles(items) +
       items.slice(0, 3).map((it, i) => {
-        const lim = isOtpLimit(it), methods = it.methods || [];
-        const used = methods.filter(m => m.status === 'exhausted').length;
-        return '<button type="button" class="ov-row ' + (lim ? 'ov-no' : 'ov-ok') + '" style="animation-delay:' + (i * .09) + 's">' +
-          '<span class="ov-line"><span class="ov-ico">' + (lim ? OV_LOCK : OV_OK) + '</span><span class="ov-num">' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
-          '<span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span></span>' +
+        const historyStatus = otpHistoryStatus(it);
+        const lim = historyStatus === 'COOLDOWN';
+        const unavailable = historyStatus === 'OTHER';
+        const methods = it.methods || [];
+        const statusClass = lim ? 'ov-no' : unavailable ? 'ov-wait' : 'ov-ok';
+        const statusIcon = lim ? OV_LOCK : unavailable ? HI.other : OV_OK;
+        const statusLabel = lim ? 'Sudah limit' : unavailable ? 'Tidak tersedia' : 'Belum limit';
+        return '<button type="button" class="ov-row ' + statusClass + '" style="animation-delay:' + (i * .09) + 's">' +
+          '<span class="ov-line"><span class="ov-ico">' + statusIcon + '</span><span class="ov-num">' + escapeHtml(formatPhoneForUI(it.number)) + '</span>' +
+          '<span class="ov-badge"><i></i>' + statusLabel + '</span></span>' +
           mdStatusRows(methods);
       }).join('') +
       '<button type="button" class="hy-open">' + (items.length > 3 ? 'Lihat semua ' + items.length + ' nomor' : 'Lihat detail sesi') + '</button>';
@@ -5570,7 +5592,12 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     el.historyList.innerHTML = '';
     state.history = (Array.isArray(state.history) ? state.history : [])
       .filter(session => session && Array.isArray(session.items))
-      .map(session => ({ ...session, items: sortResultsByStatus(session.items.filter(item => item && typeof item === 'object')) }));
+      .map(session => ({
+        ...session,
+        items: sortResultsByStatus(session.items
+          .filter(item => item && typeof item === 'object')
+          .map(item => session.kind === 'otp' ? { ...item, status: otpHistoryStatus(item) } : item))
+      }));
 
     const tab = state.historyTab || (state.history[0] && state.history[0].kind === 'otp' ? 'otp' : 'check');
     const inTab = state.history.filter(h => (h.kind === 'otp') === (tab === 'otp'));
@@ -7019,7 +7046,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     document.getElementById('hdCopyReadyBtn').addEventListener('click', () => {
       const session = getSelectedHistorySession();
       if (!session) return;
-      const readyNums = session.items.filter(r => r.status === 'READY').map(r => r.number).join('\n');
+      const readyNums = session.items.filter(r => (session.kind === 'otp' ? otpHistoryStatus(r) : r.status) === 'READY').map(r => r.number).join('\n');
       if (!readyNums) {
         showToast('Tidak ada nomor READY di sesi ini', 'warn');
         return;
@@ -7030,7 +7057,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     document.getElementById('hdCopyCooldownBtn').addEventListener('click', () => {
       const session = getSelectedHistorySession();
       if (!session) return;
-      const cdNums = session.items.filter(r => r.status === 'COOLDOWN').map(r => r.number).join('\n');
+      const cdNums = session.items.filter(r => (session.kind === 'otp' ? otpHistoryStatus(r) : r.status) === 'COOLDOWN').map(r => r.number).join('\n');
       if (!cdNums) {
         showToast('Tidak ada nomor COOLDOWN di sesi ini', 'warn');
         return;
