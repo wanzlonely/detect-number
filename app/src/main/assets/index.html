@@ -4102,18 +4102,18 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
       </button>
     </section>
     <section class="view" id="view-inspect" aria-label="Inspect">
-  <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Isi nomor</li><li><i>2</i>Diperiksa</li><li><i>3</i>Lihat hasil</li></ol>
+  <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Impor data</li><li><i>2</i>Dianalisis</li><li><i>3</i>Lihat hasil</li></ol>
 
   <div class="ix-card">
-    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Daftar nomor</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
-    <textarea id="ispInput" spellcheck="false" aria-label="Nomor untuk di-inspect" placeholder="Tempel nomor di sini&#10;Budi: 0812-3456-7890&#10;+62 857 1111 2222"></textarea>
+    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Data / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
+    <textarea id="ispInput" spellcheck="false" aria-label="Data untuk di-inspect" placeholder="Tempel laporan INSPECT TXT, JSON, CSV, atau daftar nomor&#10;Laporan bot: STATISTIK RINGKASAN...&#10;CSV: number, registered, bio, business, tier, agentAi, year"></textarea>
     <input type="file" id="ispFile" accept=".txt,.csv,.vcf,.json,.log,text/*" hidden>
-    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Ambil dari file</b><small id="ispFileName">Nomor dipilih otomatis dari teks</small></span></button>
+    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Impor laporan / data</b><small id="ispFileName">TXT bot, JSON, CSV, atau daftar nomor</small></span></button>
     <div class="ix-chips" id="ispFound" aria-live="polite"></div>
   </div>
 
-  <button type="button" class="ix-run" id="ispRun" disabled>Periksa nomor</button>
-  <p class="ix-note">Huruf dan tanda baca disaring otomatis.</p>
+  <button type="button" class="ix-run" id="ispRun" disabled>Analisis laporan</button>
+  <p class="ix-note">INSPECT menghitung data yang benar-benar tersedia di sumber impor. Daftar nomor saja tidak membuktikan bio, tahun akun, atau kategori Business.</p>
 
   <div class="ix-card" id="ixProgress" hidden aria-live="polite">
     <div class="ix-title"><b id="ixProgTitle"></b><button type="button" class="ix-link" id="ixCancel">Batalkan</button></div>
@@ -4125,9 +4125,9 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
     <ol class="ix-flow">
-      <li><b>Punya WhatsApp?</b><small>Kalau tidak, pemeriksaan berhenti di sini.</small></li>
-      <li><b>Bionya terlihat?</b><small>Bio bisa kosong, atau disembunyikan pemiliknya.</small></li>
-      <li><b>Hasil</b><small>Ketuk nomor untuk melihat detailnya.</small></li>
+      <li><b>Impor sumber data</b><small>Gunakan laporan TXT, JSON, atau CSV dari sumber yang memang boleh kamu proses.</small></li>
+      <li><b>Statistik dihitung</b><small>Terdaftar, bio, Business Meta, Agent AI, flag, dan distribusi tahun dibaca dari isi sumber.</small></li>
+      <li><b>Periksa detail</b><small>Ketuk nomor untuk melihat informasi yang benar-benar disertakan sumber.</small></li>
     </ol>
   </div>
 </section>
@@ -10931,7 +10931,7 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
 </style>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)}, found={list:[],dup:0,bad:0}, runs=[], timer=null;
+  var $=function(i){return document.getElementById(i)}, found={list:[],dup:0,bad:0}, runs=[], timer=null, sourceDataset=null;
   function extract(text){
     var out=[],seen={},dup=0,bad=0;
     function norm(raw){
@@ -10982,25 +10982,216 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function yn(v){return v===null?NA:v?'Ya':'Tidak'}
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
   function operator(n){
-    if(n.indexOf('+62')) return 'Luar Indonesia';
+    if(String(n).indexOf('+62')!==0)return 'Tidak tersedia';
     var p=n.slice(3,6), m={Telkomsel:'811 812 813 821 822 823 851 852 853','Indosat':'814 815 816 855 856 857 858',XL:'817 818 819 859 877 878',AXIS:'831 832 833 838','Tri':'895 896 897 898 899',Smartfren:'881 882 883 884 885 886 887 888 889'};
-    for(var k in m) if(m[k].indexOf(p)>-1) return k;
+    for(var k in m)if(m[k].split(' ').indexOf(p)>-1)return k;
     return 'Tidak dikenali';
   }
-  function local(n){return n.indexOf('+62')?n:('0'+n.slice(3)).replace(/(\d{4})(?=\d)/g,'$1-')}
-  function pretty(n){return n.indexOf('+62')?n:'+62 '+n.slice(3,6)+' '+n.slice(6).replace(/(\d{4})(?=\d)/g,'$1 ')}
-  function state(r){return r.reg===null?['wait','Belum diperiksa','blue','phone']:!r.reg?['off','Tidak ada WhatsApp','red','off']:r.bio?['has','Punya bio','green','bio']:['none','Bio tidak terlihat','amber','mute']}
+  function local(n){return String(n).indexOf('+62')!==0?n:('0'+n.slice(3)).replace(/(\d{4})(?=\d)/g,'$1-')}
+  function pretty(n){return String(n).indexOf('+62')!==0?n:'+62 '+n.slice(3,6)+' '+n.slice(6).replace(/(\d{4})(?=\d)/g,'$1 ')}
+  function state(r){
+    if(r.reg===null)return ['wait','Belum tersedia','blue','phone'];
+    if(!r.reg)return ['off','Tidak terdaftar','red','off'];
+    if(r.bioKnown===false)return ['none','Bio tidak ada di sumber','amber','mute'];
+    return r.bio?['has','Punya bio','green','bio']:['none','Tanpa bio','amber','mute'];
+  }
   function info(r){
-    var out=[['Nomor internasional',r.num],['Format lokal',local(r.num)],['Negara',r.num.indexOf('+62')?'Luar Indonesia':'Indonesia'],['Operator (dari awalan)',operator(r.num)],['Jumlah digit',r.num.length-1]];
-    var acc=[['Punya WhatsApp',r.reg===null?'Belum diperiksa':r.reg?'Ya':'Tidak'],['Jenis akun',!r.reg?'Tidak diperiksa':r.biz?'Bisnis':'Pribadi']];
-    if(r.biz) acc.push(['Tingkat bisnis',r.tier||NA],['Asisten AI',yn(r.ai)],['Tahun daftar',r.year||NA]);
-    var bio=[['Status bio',!r.reg?'Tidak diperiksa':r.bio?'Terlihat':'Tidak terlihat']];
-    if(r.bio) bio.push(['Isi bio',r.bio],['Panjang bio',r.bio.length+' karakter']);
+    var out=[['Nomor internasional',r.num],['Format lokal',local(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan dari sumber'],['Operator (dari awalan)',operator(r.num)],['Jumlah digit',r.num.length-1]];
+    var acc=[['Punya WhatsApp',r.reg===null?'Tidak tersedia':r.reg?'Ya':'Tidak'],['Jenis akun',r.reg!==true||r.bizKnown===false?'Tidak tersedia':r.biz?'Bisnis':'Pribadi']];
+    if(r.biz)acc.push(['Tingkat bisnis',r.tier||NA],['Asisten AI',yn(r.ai)],['Tahun daftar',r.year||NA]);
+    if(r.suspicious===true||r.suspicious===false)acc.push(['Flag suspicious',r.suspicious?'Ya':'Tidak']);
+    var bio=[['Status bio',r.reg!==true?'Tidak tersedia':r.bioKnown===false?'Tidak ada di sumber':r.bio?'Terlihat':'Kosong / tidak tersedia']];
+    if(r.bioKnown&&r.bio)bio.push(['Isi bio',r.bio],['Panjang bio',r.bio.length+' karakter']);
     return {Nomor:out,Akun:acc,Bio:bio};
   }
   function chip(t,c){return '<span class="ix-chip '+(c||'')+'">'+t+'</span>'}
   function step(n){Array.prototype.forEach.call($('ixSteps').children,function(li,i){li.className=i===n?'on':''})}
+  function normalizePhone(raw){
+    var value=String(raw==null?'':raw).trim(), plus=value.charAt(0)==='+', digits=value.replace(/\D/g,'');
+    if(!digits)return '';
+    if(!plus){
+      if(digits.indexOf('00')===0)digits=digits.slice(2);
+      else if(digits.charAt(0)==='0')digits='62'+digits.slice(1);
+      else if(digits.charAt(0)==='8'&&digits.length>=9&&digits.length<=12)digits='62'+digits;
+    }
+    if(digits.indexOf('620')===0)digits='62'+digits.slice(3);
+    return digits.length>=10&&digits.length<=15?'+'+digits:'';
+  }
+  function pickField(obj,names){
+    if(!obj||typeof obj!=='object')return undefined;
+    var keys=Object.keys(obj),wanted=names.map(function(x){return String(x).toLowerCase().replace(/[^a-z0-9]/g,'')});
+    for(var i=0;i<keys.length;i++){
+      if(wanted.indexOf(keys[i].toLowerCase().replace(/[^a-z0-9]/g,''))>-1)return obj[keys[i]];
+    }
+    return undefined;
+  }
+  function booleanValue(value){
+    if(typeof value==='boolean')return value;
+    if(typeof value==='number')return value===1?true:value===0?false:null;
+    if(value==null)return null;
+    var s=String(value).trim().toLowerCase();
+    if(['1','true','yes','ya','y','registered','terdaftar','aktif','business','bisnis'].indexOf(s)>-1)return true;
+    if(['0','false','no','tidak','n','unregistered','tidak terdaftar','nonaktif','pribadi'].indexOf(s)>-1)return false;
+    return null;
+  }
+  function recordFromObject(obj){
+    var raw=pickField(obj,['number','phone','mobile','msisdn','whatsapp','nomor','nomor_wa','phone_number']);
+    var num=normalizePhone(raw);
+    if(!num)return null;
+    var regRaw=pickField(obj,['registered','isRegistered','hasWhatsApp','whatsappRegistered','terdaftar','terdaftar_wa']);
+    var reg=booleanValue(regRaw);
+    var bioRaw=pickField(obj,['bio','about','statusText','aboutText','deskripsi']);
+    var bioKnown=bioRaw!==undefined&&bioRaw!==null;
+    var bio=bioKnown?String(bioRaw).trim():'';
+    var tierRaw=pickField(obj,['tier','businessTier','businessLevel','metaBusinessTier','tingkat_bisnis']);
+    var tier=String(tierRaw==null?'':tierRaw).trim();
+    var bizRaw=pickField(obj,['business','isBusiness','metaBusiness','businessAccount','akunBisnis','business_meta']);
+    var bizKnown=(bizRaw!==undefined&&bizRaw!==null&&String(bizRaw).trim()!=='')||!!tier;
+    var biz=booleanValue(bizRaw);
+    var ai=booleanValue(pickField(obj,['agentAi','agent_ai','aiAgent','isAiAgent','businessAgentAi']));
+    if(biz===null)biz=!!tier||ai===true;
+    if(ai===true)bizKnown=true;
+    var yearRaw=pickField(obj,['year','registrationYear','createdYear','accountYear','tahun_daftar','tahun']);
+    var year=Number(String(yearRaw==null?'':yearRaw).match(/20\d{2}/)||0)||0;
+    var suspicious=booleanValue(pickField(obj,['suspicious','flag','isSuspicious','suspiciousFlag','flagged']));
+    var month=pickField(obj,['month','registrationMonth','createdMonth','bulan_daftar']);
+    var newAccount=booleanValue(pickField(obj,['newAccount','new_account','isNewAccount','akunBaru']));
+    var tierKey=tier.toLowerCase();
+    if(tierKey==='exclusive')tier='Exclusive';else if(tierKey==='standard')tier='Standard';else if(tierKey==='low')tier='Low';
+    return {num:num,reg:reg,bio:bio,bioKnown:bioKnown,biz:biz===true,bizKnown:bizKnown,tier:tier,ai:ai,year:year,month:month?String(month):'',suspicious:suspicious,newAccount:newAccount};
+  }
+  function mergeRecord(map,item){
+    if(!item)return;
+    var old=map[item.num];
+    if(!old){map[item.num]=item;return}
+    if(old.reg===null&&item.reg!==null)old.reg=item.reg;
+    if(!old.bioKnown&&item.bioKnown){old.bio=item.bio;old.bioKnown=true}
+    if(item.biz)old.biz=true;
+    if(item.bizKnown)old.bizKnown=true;
+    if(item.tier)old.tier=item.tier;
+    if(item.ai===true)old.ai=true;else if(old.ai==null&&item.ai===false)old.ai=false;
+    if(!old.year&&item.year)old.year=item.year;
+    if(!old.month&&item.month)old.month=item.month;
+    if(item.suspicious===true)old.suspicious=true;else if(old.suspicious==null&&item.suspicious===false)old.suspicious=false;
+    if(item.newAccount===true)old.newAccount=true;else if(old.newAccount==null&&item.newAccount===false)old.newAccount=false;
+  }
+  function parseCsv(text){
+    var first=(text.split(/\r?\n/)[0]||''),delim=(first.split(';').length>first.split(',').length?';':first.indexOf('\t')>-1?'\t':',');
+    var rows=[],row=[],cell='',quoted=false;
+    for(var i=0;i<text.length;i++){
+      var ch=text.charAt(i),next=text.charAt(i+1);
+      if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
+      else if(ch==='"')quoted=!quoted;
+      else if(ch===delim&&!quoted){row.push(cell);cell=''}
+      else if((ch==='\n'||ch==='\r')&&!quoted){
+        if(ch==='\r'&&next==='\n')i++;
+        row.push(cell);cell='';
+        if(row.some(function(v){return String(v).trim()!==''}))rows.push(row);
+        row=[];
+      }else cell+=ch;
+    }
+    row.push(cell);if(row.some(function(v){return String(v).trim()!==''}))rows.push(row);
+    if(rows.length<2)return null;
+    var headers=rows.shift().map(function(h){return String(h).trim()});
+    if(!headers.some(function(h){return /^(number|phone|mobile|msisdn|whatsapp|nomor|nomorwa|phonenumber)$/i.test(h.replace(/[^a-z0-9]/gi,''))}))return null;
+    var data=rows.map(function(r){var o={};headers.forEach(function(h,i){o[h]=r[i]==null?'':r[i]});return recordFromObject(o)}).filter(Boolean);
+    if(!data.length)return null;
+    return {records:data,summary:{},years:{},source:'CSV'};
+  }
+  function parseBotReport(text){
+    if(!/STATISTIK\s+RINGKASAN|Terdaftar\s+WA|Business\s+Meta/i.test(text))return null;
+    function read(re){var m=text.match(re);if(!m)return null;var n=Number(String(m[1]).replace(/[.,]/g,''));return Number.isFinite(n)?n:null}
+    var summary={
+      registered:read(/^\s*Terdaftar\s+WA\s*:\s*([\d.,]+)/im),
+      notRegistered:read(/^\s*Tidak\s+Terdaftar\s*:\s*([\d.,]+)/im),
+      withBio:read(/^\s*Memiliki\s+Bio\s*:\s*([\d.,]+)/im),
+      withoutBio:read(/^\s*Tanpa\s+Bio\s*:\s*([\d.,]+)/im),
+      newAccounts:read(/^\s*Akun\s+Baru\s*:\s*([\d.,]+)/im),
+      flagged:read(/^\s*Flag\s*\(suspicious\)\s*:\s*([\d.,]+)/im),
+      business:read(/^\s*Business\s+Meta\s*:\s*([\d.,]+)/im),
+      exclusive:read(/^\s*(?:├|└|[-•])?\s*Exclusive\s*:\s*([\d.,]+)/im),
+      standard:read(/^\s*(?:├|└|[-•])?\s*Standard\s*:\s*([\d.,]+)/im),
+      low:read(/^\s*(?:├|└|[-•])?\s*Low\s*:\s*([\d.,]+)/im),
+      agentAi:read(/^\s*(?:├|└|[-•])?\s*Agent\s+AI\s*:\s*([\d.,]+)/im)
+    };
+    var years={},yearMatch,yearRe=/^\s*[-•]\s*(20\d{2})\s*:\s*([\d.,]+)/gm;
+    while((yearMatch=yearRe.exec(text)))years[yearMatch[1]]=Number(String(yearMatch[2]).replace(/[.,]/g,''))||0;
+    var map={},section='',lines=text.split(/\r?\n/);
+    lines.forEach(function(line){
+      var header=line.match(/^\s*\[\s*(Agent\s+AI|Exclusive\s+Meta\s+Business|Standard\s+Meta\s+Business|Low\s+Meta\s+Business)\s*\]\s*\(([\d.,]+)\)/i);
+      if(header){section=header[1].toLowerCase();return}
+      var row=line.match(/^\s*(\+\d{7,15})\s*(?:\((Exclusive|Standard|Low)\))?\s*(?:[·•]\s*([A-Za-z]{3,9})\s+(\d{4}))?\s*$/);
+      if(!row||!section)return;
+      var tier=row[2]||'';
+      if(!tier){
+        if(section.indexOf('exclusive')===0)tier='Exclusive';
+        else if(section.indexOf('standard')===0)tier='Standard';
+        else if(section.indexOf('low')===0)tier='Low';
+      }
+      var item={num:normalizePhone(row[1]),reg:true,bio:'',bioKnown:false,biz:true,bizKnown:true,tier:tier,ai:section==='agent ai',year:Number(row[4]||0),month:row[3]||'',suspicious:null,newAccount:null};
+      mergeRecord(map,item);
+    });
+    var records=Object.keys(map).map(function(k){return map[k]});
+    if(summary.registered===null&&summary.notRegistered===null&&!records.length)return null;
+    if(summary.business===null)summary.business=records.length||null;
+    return {records:records,summary:summary,years:years,source:'Laporan TXT'};
+  }
+  function parseJsonReport(text){
+    var root;try{root=JSON.parse(text)}catch(e){return null}
+    var list=Array.isArray(root)?root:pickField(root,['records','results','items','data','numbers']);
+    if(!Array.isArray(list))return null;
+    var records=list.map(recordFromObject).filter(Boolean);
+    if(!records.length)return null;
+    var sourceSummary=Array.isArray(root)?{}:(pickField(root,['summary','statistics','stats','ringkasan'])||{});
+    var summary={};
+    var aliases={
+      registered:['registered','terdaftar','whatsapp_registered','registered_wa'],
+      notRegistered:['notRegistered','unregistered','tidak_terdaftar','not_registered'],
+      withBio:['withBio','hasBio','memiliki_bio','bio_count'],
+      withoutBio:['withoutBio','noBio','tanpa_bio','no_bio_count'],
+      newAccounts:['newAccounts','new_accounts','akun_baru'],
+      flagged:['flagged','suspicious','flag_count'],
+      business:['business','businessMeta','business_meta'],
+      exclusive:['exclusive','business_exclusive'],
+      standard:['standard','business_standard'],
+      low:['low','business_low'],
+      agentAi:['agentAi','agent_ai','ai_agents']
+    };
+    Object.keys(aliases).forEach(function(k){var v=pickField(sourceSummary,aliases[k]);summary[k]=v==null?null:Number(String(v).replace(/[^\d.-]/g,''))});
+    var years=pickField(sourceSummary,['years','yearDistribution','tahun'])||{};
+    return {records:records,summary:summary,years:years,source:'JSON'};
+  }
+  function parseDataset(text){
+    var raw=String(text||'').trim();if(!raw)return null;
+    if(raw.charAt(0)==='{'||raw.charAt(0)==='['){var j=parseJsonReport(raw);if(j)return j}
+    if(/STATISTIK\s+RINGKASAN|Terdaftar\s+WA|Business\s+Meta/i.test(raw)){var reportData=parseBotReport(raw);if(reportData)return reportData}
+    return parseCsv(raw);
+  }
+  function computedSummary(records){
+    var s={registered:0,notRegistered:0,withBio:0,withoutBio:0,newAccounts:0,flagged:0,business:0,exclusive:0,standard:0,low:0,agentAi:0},years={};
+    records.forEach(function(r){
+      if(r.reg===true)s.registered++;else if(r.reg===false)s.notRegistered++;
+      if(r.bioKnown){if(r.bio)s.withBio++;else s.withoutBio++}
+      if(r.year&&r.year>0)years[r.year]=(years[r.year]||0)+1;
+      if(r.biz){s.business++;if(r.tier==='Exclusive')s.exclusive++;else if(r.tier==='Standard')s.standard++;else if(r.tier==='Low')s.low++}
+      if(r.ai===true)s.agentAi++;
+      if(r.suspicious===true)s.flagged++;
+      if(r.newAccount===true)s.newAccounts++;
+    });
+    return {summary:s,years:years};
+  }
   function scan(){
+    sourceDataset=parseDataset($('ispInput').value);
+    if(sourceDataset){
+      found={list:sourceDataset.records.map(function(r){return r.num}),dup:0,bad:0};
+      var s=sourceDataset.summary||{};
+      $('ispFound').innerHTML=chip('Data profil ditemukan · '+found.list.length+' nomor dalam daftar','g')+(s.registered!=null?chip(Number(s.registered).toLocaleString('id-ID')+' terdaftar','g'):'')+(s.business!=null?chip(Number(s.business).toLocaleString('id-ID')+' Business Meta','o'):'');
+      $('ispRun').disabled=!!timer;
+      $('ispRun').textContent=timer?'Sedang memeriksa…':'Analisis laporan';
+      $('ispClear').hidden=!$('ispInput').value;
+      if(!timer)step(0);
+      return;
+    }
     found=extract($('ispInput').value);
     var n=found.list.length;
     $('ispFound').innerHTML=(n?chip(n+' nomor siap diperiksa','g'):'')+(found.dup?chip(found.dup+' nomor ganda dihapus','o'):'')+(found.bad?chip(found.bad+' tidak lengkap','r'):'');
@@ -11012,27 +11203,58 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function count(a,f){return a.filter(f).length}
   function groups(a){return {bio:a.filter(function(r){return r.bio}),none:a.filter(function(r){return r.reg&&!r.bio}),off:a.filter(function(r){return r.reg===false}),wait:a.filter(function(r){return r.reg===null}),biz:a.filter(function(r){return r.biz})}}
   function report(run){
-    var g=groups(run.res), out=['LAPORAN PEMERIKSAAN NOMOR - METADETECT','Waktu           : '+run.time,'Diperiksa       : '+run.res.length,'Punya bio       : '+g.bio.length,'Bio tak terlihat: '+g.none.length,'Tidak ada WA    : '+g.off.length,'Belum diperiksa : '+g.wait.length];
+    if(run.dataset){
+      var s=run.summary||{},out=['LAPORAN INSPECT - METADETECT','Sumber data: '+run.source,'Waktu impor: '+run.time,'','STATISTIK RINGKASAN'];
+      [['Terdaftar WA','registered'],['Tidak Terdaftar','notRegistered'],['Memiliki Bio','withBio'],['Tanpa Bio','withoutBio'],['Akun Baru','newAccounts'],['Flag suspicious','flagged'],['Business Meta','business'],['Exclusive','exclusive'],['Standard','standard'],['Low','low'],['Agent AI','agentAi']].forEach(function(p){out.push(p[0]+': '+(s[p[1]]==null?'Tidak tersedia':Number(s[p[1]]).toLocaleString('id-ID')))});
+      out.push('','Tahun akun WA didaftarkan:');
+      Object.keys(run.years||{}).sort().forEach(function(y){out.push(y+': '+run.years[y])});
+      out.push('','DAFTAR NOMOR YANG TERCANTUM DI SUMBER');
+      run.res.forEach(function(r){out.push(r.num+' | '+(r.biz?'Business '+(r.tier||''): 'Bukan data Business')+' | '+(r.ai===true?'Agent AI':'')+' | '+(r.year||'Tahun tidak tersedia'))});
+      return out.join('\n');
+    }
+    var g=groups(run.res),out=['LAPORAN PEMERIKSAAN NOMOR - METADETECT','Waktu           : '+run.time,'Diperiksa       : '+run.res.length,'Punya bio       : '+g.bio.length,'Bio tak terlihat: '+g.none.length,'Tidak ada WA    : '+g.off.length,'Belum diperiksa : '+g.wait.length];
     [['PUNYA BIO',g.bio],['BIO TIDAK TERLIHAT',g.none],['TIDAK ADA WHATSAPP',g.off],['BELUM DIPERIKSA',g.wait]].forEach(function(s){
       out.push('','==============================',s[0]+' ('+s[1].length+')','==============================');
-      s[1].forEach(function(r){
-        out.push('',r.num);
-        var d=info(r);for(var k in d) d[k].slice(k==='Nomor'?1:0).forEach(function(x){out.push('  '+(x[0]+'                      ').slice(0,22)+': '+x[1])});
-      });
+      s[1].forEach(function(r){out.push('',r.num);var d=info(r);for(var k in d)d[k].slice(k==='Nomor'?1:0).forEach(function(x){out.push('  '+(x[0]+'                      ').slice(0,22)+': '+x[1])})});
     });
     return out.join('\n');
   }
   function stat(n,g,label,val){return '<div class="ix-stat '+g+'">'+ic(n,g)+'<b data-n="'+val+'">0</b><small>'+label+'</small></div>'}
   function row(r){
-    var s=state(r), cells=[['Operator',operator(r.num)],['Negara',r.num.indexOf('+62')?'Luar RI':'Indonesia'],['Jenis akun',!r.reg?'—':r.biz?'Bisnis':'Pribadi']];
-    if(r.biz) cells.push(['Tingkat',esc(r.tier||'—')],['Asisten AI',r.ai===null?'—':yn(r.ai)],['Tahun daftar',r.year||'—']);
+    var s=state(r),cells=[['Operator',operator(r.num)],['Negara',r.num.indexOf('+62')===0?'Indonesia':'Tidak dipastikan'],['Jenis akun',r.reg!==true||r.bizKnown===false?'—':r.biz?'Bisnis':'Pribadi']];
+    if(r.biz)cells.push(['Tingkat',esc(r.tier||'—')],['Asisten AI',r.ai===null?'—':yn(r.ai)],['Tahun daftar',r.year||'—']);
+    if(r.suspicious===true)cells.push(['Flag','Suspicious']);
+    var bioText=r.bioKnown===false?'Data bio tidak disertakan sumber':r.bio?esc(r.bio):'Bio kosong / tidak tersedia';
     return '<button type="button" class="ix-row '+s[2]+'" data-num="'+r.num+'"><span class="ix-rh">'+ic(s[3],s[2])+'<span><b>'+pretty(r.num)+'</b><small class="ix-pill '+s[2]+'"><em></em>'+s[1]+'</small></span></span>'
-      +(r.reg?'<span class="ix-q'+(r.bio?'':' empty')+'"><small>Bio</small>'+(r.bio?esc(r.bio):'Tidak terlihat (kosong atau disembunyikan)')+'</span>':'')
+      +(r.reg===true?'<span class="ix-q'+(r.bio?'':' empty')+'"><small>Bio</small>'+bioText+'</span>':'')
       +'<span class="ix-grid">'+cells.map(function(x){return '<span><small>'+x[0]+'</small><b>'+x[1]+'</b></span>'}).join('')+'</span>'
       +'<span class="ix-open">Detail lengkap ›</span></button>';
   }
   function kv(k,v){return '<div class="ix-kv"><span>'+k+'</span><b>'+esc(v)+'</b></div>'}
+  function datasetCard(run){
+    var s=run.summary||{},a=run.res||[],years=run.years||{};
+    function v(k){return s[k]==null?'—':Number(s[k]).toLocaleString('id-ID')}
+    var total=s.registered!=null&&s.notRegistered!=null?Number(s.registered)+Number(s.notRegistered):null;
+    var registeredPct=total>0?(Number(s.registered)/total*100).toFixed(1):'—';
+    var notRegisteredPct=total>0?(Number(s.notRegistered)/total*100).toFixed(1):'—';
+    var stats=[['Terdaftar WA','registered'],['Tidak terdaftar','notRegistered'],['Memiliki bio','withBio'],['Tanpa bio','withoutBio'],['Akun baru','newAccounts'],['Suspicious','flagged']];
+    var yearRows=Object.keys(years).sort().map(function(y){return kv(y,Number(years[y]).toLocaleString('id-ID'))}).join('');
+    var splitBar=total>0?'<div class="ix-bar"><i class="green" style="flex:'+Number(s.registered)+'"></i><i class="red" style="flex:'+Number(s.notRegistered)+'"></i></div><div class="ix-legend"><div class="green"><em></em><span>Terdaftar</span><b>'+registeredPct+'%</b></div><div class="red"><em></em><span>Tidak terdaftar</span><b>'+notRegisteredPct+'%</b></div></div>':'';
+    var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
+    return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
+      +'<div class="ix-sum"><b>'+(total===null?v('registered'):total.toLocaleString('id-ID'))+'</b><span>total nomor pada laporan<small>'+run.time+' · '+v('registered')+' terdaftar · '+v('notRegistered')+' tidak terdaftar</small></span></div>'
+      +splitBar
+      +'<div class="ix-grid">'+stats.map(function(p){return '<span><small>'+p[0]+'</small><b>'+v(p[1])+'</b></span>'}).join('')+'</div>'
+      +'<details class="ix-more" open><summary>'+ic('biz','violet')+'<span>Meta Business</span><span class="ix-pill violet">'+v('business')+'</span></summary>'
+        +kv('Exclusive',v('exclusive'))+kv('Standard',v('standard'))+kv('Low',v('low'))+kv('Agent AI',v('agentAi'))
+        +'<p class="ix-note">Agent AI adalah label terpisah dan dapat tumpang tindih dengan tier Business; jangan dijumlahkan ke total tier.</p></details>'
+      +'<details class="ix-more"><summary>'+ic('chart','blue')+'<span>Tahun pendaftaran</span><span class="ix-pill blue">'+Object.keys(years).length+' tahun</span></summary>'
+        +(yearRows||kv('Distribusi tahun','Tidak disertakan sumber'))+'</details>'
+      +'<div class="ix-file"><div class="ix-fh">'+ic('file','blue')+'<span><b>hasil-inspect-'+run.id+'.txt</b><small>Ringkasan dan daftar dari '+esc(run.source)+'</small></span></div><div class="ix-fb"><button type="button" data-act="dl">Unduh file</button><button type="button" data-act="copy">Salin</button></div></div>'
+      +detail+'</div>';
+  }
   function card(run){
+    if(run.dataset)return datasetCard(run);
     var a=run.res, g=groups(a), reg=a.length-g.off.length-g.wait.length, years={};
     g.biz.forEach(function(r){if(r.year)years[r.year]=(years[r.year]||0)+1});
     var seg=[['green','Punya bio',g.bio.length],['amber','Bio tak terlihat',g.none.length],['red','Tidak ada WA',g.off.length]];
@@ -11061,7 +11283,11 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function closeSheet(){$('detailSheet').classList.remove('open');$('detailBackdrop').classList.remove('open')}
   function openSheet(r,time){
     var s=state(r), d=info(r), icons={Nomor:['phone','blue'],Akun:['users','violet'],Bio:['bio','teal']};
-    var flow=r.reg===null?[]:[['Punya WhatsApp',r.reg?'Ya':'Tidak',r.reg?'ok':'no'],['Bio terlihat',!r.reg?'Dilewati':r.bio?'Ya':'Tidak',!r.reg?'skip':r.bio?'ok':'no'],['Akun bisnis',!r.reg?'Dilewati':r.biz?'Ya':'Tidak',!r.reg?'skip':r.biz?'ok':'no']];
+    var flow=r.reg===null?[]:[
+      ['Punya WhatsApp',r.reg?'Ya':'Tidak',r.reg?'ok':'no'],
+      ['Bio',!r.reg?'Dilewati':r.bioKnown===false?'Tidak ada di sumber':r.bio?'Terlihat':'Kosong',!r.reg||r.bioKnown===false?'skip':r.bio?'ok':'no'],
+      ['Akun bisnis',!r.reg?'Dilewati':r.bizKnown===false?'Tidak ada di sumber':r.biz?'Ya':'Tidak',!r.reg||r.bizKnown===false?'skip':r.biz?'ok':'no']
+    ];
     $('detailBody').innerHTML='<div class="ix-sheet"><div class="ix-top '+s[2]+'">'+ic(s[3],s[2])+'<span class="ix-pill '+s[2]+'"><em></em>'+s[1]+'</span><b>'+pretty(r.num)+'</b><small>Diperiksa '+time+' </small></div>'
       +'<div class="ix-path">'+flow.map(function(f){return '<div class="'+f[2]+'"><i>'+(f[2]==='ok'?'✓':f[2]==='no'?'✕':'–')+'</i><small>'+f[0]+'</small><b>'+f[1]+'</b></div>'}).join('')+'</div>'
       +(r.bio?'<blockquote>'+esc(r.bio)+'</blockquote>':'')
@@ -11083,17 +11309,21 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function finish(){clearTimeout(timer);timer=null;pending=null;$('ixProgress').hidden=true;scan()}
   $('ispInput').addEventListener('input',scan);
   $('ispUpload').addEventListener('click',function(){$('ispFile').click()});
-  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='Nomor dipilih otomatis dari teks';scan()});
+  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='Nomor atau laporan INSPECT';sourceDataset=null;scan()});
   $('ispFile').addEventListener('change',function(){
     var f=this.files[0];if(!f)return;this.value='';
     var fail=function(m){$('ispFound').innerHTML=chip(m,'r')};
-    if(f.size>5e6) return fail('File terlalu besar (maks. 5 MB)');
+    if(f.size>5e6)return fail('File terlalu besar (maks. 5 MB)');
     f.text().then(function(t){
-      if(t.indexOf('\u0000')>-1) return fail('File ini bukan teks. Pakai .txt, .csv, atau .vcf');
-      var r=extract(t);$('ispInput').value=r.list.join('\n');$('ispFileName').textContent=f.name;scan();
+      if(t.indexOf('\u0000')>-1)return fail('File ini bukan teks. Pakai .txt, .csv, atau .json');
+      var dataset=parseDataset(t);
+      $('ispFileName').textContent=f.name;
+      if(dataset){$('ispInput').value=t;sourceDataset=dataset;scan();return}
+      var r=extract(t);
+      $('ispInput').value=r.list.join('\n');scan();
       found.dup=r.dup;found.bad=r.bad;
       $('ispFound').innerHTML=chip(r.list.length+' nomor siap diperiksa',r.list.length?'g':'r')+(r.dup?chip(r.dup+' nomor ganda dihapus','o'):'')+(r.bad?chip(r.bad+' tidak lengkap','r'):'');
-    });
+    }).catch(function(){fail('File tidak dapat dibaca')});
   });
   /* Kontrak Android:
      JS -> Android : AndroidBridge.inspectNumbers(requestId, JSON.stringify(["+628..."]))
@@ -11103,12 +11333,22 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
      Gagal         : window.onNativeInspectError(requestId, "pesan") */
   var pending=null;
   function record(num,x){
-    var reg=x&&typeof x.registered==='boolean'?x.registered:null, biz=reg===true&&x.business===true;
-    return {num:num,reg:reg,bio:reg&&typeof x.bio==='string'?x.bio.trim():'',biz:biz,tier:biz&&x.tier?String(x.tier):'',
-      ai:biz&&typeof x.agentAi==='boolean'?x.agentAi:null,year:biz&&+x.year>0?+x.year:0};
+    var item=recordFromObject(Object.assign({number:num},x||{}));
+    if(item)return item;
+    return {num:num,reg:null,bio:'',bioKnown:false,biz:false,bizKnown:false,tier:'',ai:null,year:0,month:'',suspicious:null,newAccount:null};
+  }
+  function showDataset(dataset){
+    var computed=computedSummary(dataset.records),summary=Object.assign({},computed.summary),years=Object.assign({},computed.years);
+    Object.keys(dataset.summary||{}).forEach(function(k){if(dataset.summary[k]!==null&&dataset.summary[k]!==undefined)summary[k]=dataset.summary[k]});
+    Object.keys(dataset.years||{}).forEach(function(k){years[k]=dataset.years[k]});
+    var run={id:runs.length+1,dataset:true,source:dataset.source||'Data impor',summary:summary,years:years,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:dataset.records||[]};
+    runs.push(run);
+    $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
+    finish();$('ixHow').hidden=true;step(2);
+    $('ispRuns').firstChild.scrollIntoView({behavior:'smooth'});
   }
   function show(list,data,live){
-    var map={};(data||[]).forEach(function(x){if(x&&x.number)map['+'+String(x.number).replace(/\D/g,'')]=x});
+    var map={};(data||[]).forEach(function(x){if(x&&x.number)map[normalizePhone(x.number)||('+'+String(x.number).replace(/\D/g,''))]=x});
     runs.push({id:runs.length+1,live:live,time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:list.map(function(n){return record(n,map[n])})});
     $('ispRuns').insertAdjacentHTML('afterbegin',card(runs[runs.length-1]));
     $('ixHow').hidden=true;finish();step(2);
@@ -11124,8 +11364,11 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   window.onNativeInspectError=function(id,msg){if(pending&&pending.id===String(id))fail(msg||'Pemeriksaan gagal')};
   $('ispRun').addEventListener('click',function(){
     var list=found.list.slice(), B=window.AndroidBridge;
-    if(!list.length||timer)return;
-    if(!B||typeof B.inspectNumbers!=='function') return show(list,null,false);
+    if(timer)return;
+    var dataset=parseDataset($('ispInput').value);
+    if(dataset)return showDataset(dataset);
+    if(!list.length)return;
+    if(!B||typeof B.inspectNumbers!=='function') return fail('Pemeriksaan profil langsung belum terhubung. Impor laporan INSPECT (TXT/JSON/CSV) dari sumber yang berwenang; daftar nomor saja tidak cukup untuk menghasilkan bio, tahun akun, atau kategori Business.');
     pending={id:String(Date.now()),list:list};
     $('ixProgTitle').textContent='Sedang memeriksa '+list.length+' nomor';
     $('ixProgress').hidden=false;$('ixHow').hidden=true;step(1);
