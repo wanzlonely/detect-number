@@ -5791,7 +5791,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     const labels = [
       ['hdStatReadyLabel', 'Terdaftar'],
       ['hdStatCooldownLabel', 'Business'],
-      ['hdStatOtherLabel', 'Status tidak tersedia']
+      ['hdStatOtherLabel', 'Tidak diketahui (baris)']
     ];
     labels.forEach(([id, label]) => { const node = document.getElementById(id); if (node) node.textContent = label; });
     if (el.hdStatReady) el.hdStatReady.textContent = fmt(registered);
@@ -5821,7 +5821,9 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
         '<div><span>' + label + '</span><b>' + fmt(value) + '</b></div>'
       ).join('') + '</div>' +
       (yearRows ? '<details class="inspect-years"><summary>Distribusi tahun dalam sumber</summary>' + yearRows + '</details>' : '') +
-      '<p class="inspect-history-note">Rincian nomor hanya mencakup baris yang tercantum dalam laporan impor. Angka ringkasan sumber dapat mencakup lebih banyak nomor. Agent AI dapat menjadi kategori yang tumpang tindih dengan tier Business.</p>';
+      '<p class="inspect-history-note">Rincian nomor hanya mencakup baris yang tercantum dalam laporan impor. Angka ringkasan sumber dapat mencakup lebih banyak nomor. Agent AI dapat menjadi kategori yang tumpang tindih dengan tier Business.' +
+      (meta.historyTruncated ? ' Riwayat lokal menyimpan sebagian baris untuk menjaga ukuran penyimpanan.' : '') +
+      '</p>';
     const query = String(state.hdSearchQuery || '').trim().toLowerCase();
     const filtered = items.filter(item => {
       if (!query) return true;
