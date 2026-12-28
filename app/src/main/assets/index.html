@@ -4105,15 +4105,37 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
   <ol class="ix-steps" id="ixSteps"><li class="on"><i>1</i>Impor data</li><li><i>2</i>Dianalisis</li><li><i>3</i>Lihat hasil</li></ol>
 
   <div class="ix-card">
-    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Data / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
-    <textarea id="ispInput" spellcheck="false" aria-label="Data untuk di-inspect" placeholder="Tempel laporan INSPECT TXT, JSON, CSV, atau daftar nomor&#10;Laporan bot: STATISTIK RINGKASAN...&#10;CSV: number, registered, bio, business, tier, agentAi, year"></textarea>
+    <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Masukan nomor / laporan INSPECT</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
+    <textarea id="ispInput" spellcheck="false" aria-label="Tempel daftar nomor atau laporan INSPECT" aria-describedby="ixInputGuide" placeholder="TEMPEL DAFTAR NOMOR DI SINI
+
+Satu nomor per baris. Format yang didukung:
++6281234567890
+6281234567890
+081234567890
+00212666980422
+
+ATAU TEMPEL LAPORAN PROFIL LENGKAP
+TXT bot: tempel seluruh isi laporan, termasuk bagian STATISTIK RINGKASAN, distribusi tahun, dan daftar nomor.
+CSV: number,registered,bio,business,tier,agentAi,year
+JSON: { &quot;records&quot;: [{ &quot;number&quot;: &quot;+6281234567890&quot;, &quot;registered&quot;: true, &quot;bio&quot;: &quot;Contoh bio&quot; }] }
+
+Catatan: daftar nomor saja hanya dapat dianalisis format dan duplikatnya. Bio, status akun, tahun registrasi, Meta Business, serta Agent AI hanya ditampilkan bila benar-benar tersedia di laporan sumber."></textarea>
+    <div class="ix-input-guide" id="ixInputGuide">
+      <b>Panduan input</b>
+      <p>Tempel banyak nomor sekaligus. Nomor Indonesia yang diawali <strong>0</strong> akan dinormalisasi ke kode <strong>+62</strong>; nomor dengan kode negara internasional dipertahankan.</p>
+      <details><summary>Lihat format laporan yang didukung</summary>
+        <p><strong>TXT bot:</strong> laporan lengkap yang memiliki ringkasan statistik, distribusi tahun, dan bagian daftar nomor.</p>
+        <p><strong>CSV:</strong> gunakan kolom <code>number</code> atau <code>phone</code>. Kolom tambahan yang dapat dibaca antara lain <code>registered</code>, <code>bio</code>, <code>business</code>, <code>tier</code>, <code>agentAi</code>, <code>year</code>, <code>month</code>, dan <code>suspicious</code>.</p>
+        <p><strong>JSON:</strong> data nomor dapat diletakkan pada properti <code>records</code>, <code>results</code>, <code>items</code>, <code>data</code>, atau <code>numbers</code>.</p>
+      </details>
+    </div>
     <input type="file" id="ispFile" accept=".txt,.csv,.vcf,.json,.log,text/*" hidden>
-    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Impor laporan / data</b><small id="ispFileName">TXT bot, JSON, CSV, atau daftar nomor</small></span></button>
+    <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Impor laporan / data</b><small id="ispFileName">Pilih TXT, CSV, JSON, atau VCF · maksimal 5 MB</small></span></button>
     <div class="ix-chips" id="ispFound" aria-live="polite"></div>
   </div>
 
-  <button type="button" class="ix-run" id="ispRun" disabled>Analisis laporan</button>
-  <p class="ix-note">INSPECT menghitung data yang benar-benar tersedia di sumber impor. Daftar nomor saja tidak membuktikan bio, tahun akun, atau kategori Business.</p>
+  <button type="button" class="ix-run" id="ispRun" disabled>Analisis data</button>
+  <p class="ix-note" id="ixRunNote">Laporan profil akan dianalisis sesuai data yang tersedia. Bila yang dimasukkan hanya daftar nomor, INSPECT akan membuat audit format, normalisasi, dan duplikat—bukan mengarang bio atau status profil.</p>
 
   <div class="ix-card" id="ixProgress" hidden aria-live="polite">
     <div class="ix-title"><b id="ixProgTitle"></b><button type="button" class="ix-link" id="ixCancel">Batalkan</button></div>
@@ -4125,9 +4147,9 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
     <ol class="ix-flow">
-      <li><b>Impor sumber data</b><small>Gunakan laporan TXT, JSON, atau CSV dari sumber yang memang boleh kamu proses.</small></li>
-      <li><b>Statistik dihitung</b><small>Terdaftar, bio, Business Meta, Agent AI, flag, dan distribusi tahun dibaca dari isi sumber.</small></li>
-      <li><b>Periksa detail</b><small>Ketuk nomor untuk melihat informasi yang benar-benar disertakan sumber.</small></li>
+      <li><b>Masukkan nomor atau laporan</b><small>Tempel nomor satu per baris, atau impor laporan TXT, JSON, maupun CSV yang memuat atribut profil.</small></li>
+      <li><b>INSPECT membaca data yang tersedia</b><small>Daftar nomor mentah dianalisis untuk format dan duplikat. Statistik bio, registrasi, Business Meta, Agent AI, dan tahun hanya dihitung dari kolom laporan yang memang tersedia.</small></li>
+      <li><b>Tinjau dan ekspor hasil</b><small>Ketuk nomor untuk detail sumber, cari nomor tertentu, lalu salin atau unduh ringkasan hasil analisis.</small></li>
     </ol>
   </div>
 </section>
@@ -10813,8 +10835,24 @@ html body .nav-pill-bg{width:calc((100% - 14px)/5)!important}
 .ix-title{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;margin-bottom:10px}
 .ix-title b{font-size:15.5px}.ix-title small{display:block;font-size:12px}
 .ix-link{border:0;background:none;color:#006be0;font-weight:700;font-size:13px;padding:6px 2px}
-#ispInput{display:block;width:100%;box-sizing:border-box;min-height:128px;resize:none;padding:14px;border:1px solid #3c3c4321;border-radius:18px;background:#fff;font:14.5px/1.7 var(--font-mono);outline:none}
+#ispInput{display:block;width:100%;box-sizing:border-box;min-height:190px;max-height:48vh;resize:vertical;padding:15px;border:1px solid #3c3c4321;border-radius:19px;background:linear-gradient(180deg,#fff,#fcfdff);font:13.5px/1.75 var(--font-mono);outline:none;white-space:pre-wrap;overflow:auto;tab-size:2;transition:border-color .2s,box-shadow .2s}
 #ispInput:focus{border-color:#007aff;box-shadow:0 0 0 3px #007aff24}
+.ix-input-guide{margin-top:10px;padding:12px 13px;border-radius:16px;background:linear-gradient(130deg,#f2f7ff,#f6f3ff);border:1px solid #ffffff;box-shadow:inset 0 0 0 1px #007aff0c}
+.ix-input-guide>b{display:block;font-size:12.5px;color:#135db5;margin-bottom:4px}
+.ix-input-guide p{margin:3px 0;font-size:12px;line-height:1.55;color:#566174}
+.ix-input-guide details{margin-top:7px;padding-top:7px;border-top:1px solid #375a8518}
+.ix-input-guide summary{font-size:12px;font-weight:750;color:#1267c9;cursor:pointer}
+.ix-input-guide code{padding:1px 4px;border-radius:5px;background:#fff;font:11px var(--font-mono);color:#3d4b68}
+.ix-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.ix-audit-cell{min-width:0;padding:12px 13px;border-radius:17px;background:linear-gradient(155deg,#fff,#f5f8ff);border:1px solid #fff;box-shadow:inset 0 0 0 1px #3c3c430d}
+.ix-audit-cell small{display:block;font-size:11px;color:#687386;font-weight:650}
+.ix-audit-cell b{display:block;margin-top:4px;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;color:#15243c}
+.ix-audit-cell span{display:block;margin-top:4px;font-size:10.5px;color:#7b8495;line-height:1.35}
+.ix-audit-note{padding:13px 14px;border-radius:17px;background:#fff7e9;border:1px solid #f4dfb8;color:#79500e;font-size:12px;line-height:1.55;margin:12px 0}
+.ix-audit-note b{display:block;margin-bottom:3px;color:#754500}
+.ix-audit-list{display:grid;gap:7px;margin-top:10px}
+.ix-audit-list .ix-row{border-radius:17px}
+@media(max-width:380px){#ispInput{min-height:175px;font-size:12.5px}.ix-input-guide{padding:10px}.ix-audit-grid{gap:7px}.ix-audit-cell{padding:10px}}
 .ix-upload{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border:1.5px dashed #007aff66;border-radius:18px;background:#007aff0d;color:#006be0;text-align:left}
 .ix-upload b{display:block;font-size:14px}.ix-upload small{font-size:12px;word-break:break-all}
 .ix-chips{display:flex;flex-wrap:wrap;gap:6px}.ix-chips:not(:empty){margin-top:12px}
@@ -11169,15 +11207,24 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   }
   function computedSummary(records){
     var s={registered:0,notRegistered:0,withBio:0,withoutBio:0,newAccounts:0,flagged:0,business:0,exclusive:0,standard:0,low:0,agentAi:0},years={};
+    var known={registered:0,bio:0,business:0,tier:0,agentAi:0,flagged:0,newAccounts:0};
     records.forEach(function(r){
-      if(r.reg===true)s.registered++;else if(r.reg===false)s.notRegistered++;
-      if(r.bioKnown){if(r.bio)s.withBio++;else s.withoutBio++}
+      if(r.reg!==null){known.registered++;if(r.reg)s.registered++;else s.notRegistered++}
+      if(r.bioKnown){known.bio++;if(r.bio)s.withBio++;else s.withoutBio++}
       if(r.year&&r.year>0)years[r.year]=(years[r.year]||0)+1;
-      if(r.biz){s.business++;if(r.tier==='Exclusive')s.exclusive++;else if(r.tier==='Standard')s.standard++;else if(r.tier==='Low')s.low++}
-      if(r.ai===true)s.agentAi++;
-      if(r.suspicious===true)s.flagged++;
-      if(r.newAccount===true)s.newAccounts++;
+      if(r.bizKnown||r.biz){known.business++;if(r.biz)s.business++}
+      if(r.tier){known.tier++;if(r.tier==='Exclusive')s.exclusive++;else if(r.tier==='Standard')s.standard++;else if(r.tier==='Low')s.low++}
+      if(r.ai!==null){known.agentAi++;if(r.ai)s.agentAi++}
+      if(r.suspicious!==null){known.flagged++;if(r.suspicious)s.flagged++}
+      if(r.newAccount!==null){known.newAccounts++;if(r.newAccount)s.newAccounts++}
     });
+    if(!known.registered){s.registered=null;s.notRegistered=null}
+    if(!known.bio){s.withBio=null;s.withoutBio=null}
+    if(!known.business)s.business=null;
+    if(!known.tier){s.exclusive=null;s.standard=null;s.low=null}
+    if(!known.agentAi)s.agentAi=null;
+    if(!known.flagged)s.flagged=null;
+    if(!known.newAccounts)s.newAccounts=null;
     return {summary:s,years:years};
   }
   function scan(){
@@ -11196,13 +11243,33 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var n=found.list.length;
     $('ispFound').innerHTML=(n?chip(n+' nomor siap diperiksa','g'):'')+(found.dup?chip(found.dup+' nomor ganda dihapus','o'):'')+(found.bad?chip(found.bad+' tidak lengkap','r'):'');
     $('ispRun').disabled=!n||!!timer;
-    $('ispRun').textContent=timer?'Sedang memeriksa…':n?'Periksa '+n+' nomor':'Periksa nomor';
+    $('ispRun').textContent=timer?'Sedang memeriksa…':n?'Analisis '+n+' nomor':'Analisis data';
     $('ispClear').hidden=!$('ispInput').value;
     if(!timer) step(0);
   }
   function count(a,f){return a.filter(f).length}
+  function inputEntryCount(text){
+    return String(text||'').split(/[\r\n,;|]+/).map(function(x){return x.trim()}).filter(Boolean).length;
+  }
+  function showListAudit(list,duplicates,bad,rawCount){
+    var res=list.map(function(n){return record(n,{})}),operators={},indonesia=0,international=0;
+    res.forEach(function(r){
+      if(r.num.indexOf('+62')===0){indonesia++;var label=operator(r.num);operators[label]=(operators[label]||0)+1}
+      else international++;
+    });
+    var run={id:runs.length+1,listAudit:true,source:'Daftar nomor (analisis lokal)',time:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),res:res,audit:{raw:Math.max(Number(rawCount)||0,list.length+(duplicates||0)),unique:list.length,duplicates:Number(duplicates)||0,invalid:Number(bad)||0,indonesia:indonesia,international:international,operators:operators}};
+    runs.push(run);
+    $('ispRuns').insertAdjacentHTML('afterbegin',card(run));
+    finish();$('ixHow').hidden=true;step(2);
+    $('ispRuns').firstChild.scrollIntoView({behavior:'smooth'});
+  }
   function groups(a){return {bio:a.filter(function(r){return r.bio}),none:a.filter(function(r){return r.reg&&!r.bio}),off:a.filter(function(r){return r.reg===false}),wait:a.filter(function(r){return r.reg===null}),biz:a.filter(function(r){return r.biz})}}
   function report(run){
+    if(run.listAudit){
+      var a=run.audit||{},out=['LAPORAN ANALISIS DAFTAR NOMOR - METADETECT','Mode: Analisis lokal (tanpa pemeriksaan profil WhatsApp)','Sumber: '+run.source,'Waktu: '+run.time,'','RINGKASAN INPUT','Baris/entri terbaca: '+a.raw,'Nomor valid dan unik: '+a.unique,'Duplikat dihapus: '+a.duplicates,'Format tidak valid: '+a.invalid,'Kode Indonesia (+62): '+a.indonesia,'Kode negara lain: '+a.international,'','BATASAN DATA','Daftar nomor mentah tidak membuktikan nomor terdaftar di WhatsApp, tidak menyediakan bio, foto profil, tahun registrasi, Meta Business, Agent AI, atau flag suspicious. Informasi tersebut hanya boleh ditampilkan dari sumber laporan yang memang menyertakannya.','','NOMOR YANG DINORMALISASI'];
+      (run.res||[]).forEach(function(r){out.push(r.num+' | '+(r.num.indexOf('+62')===0?'Kode negara +62 (Indonesia)':'Kode negara internasional')+' | Operator: '+(r.num.indexOf('+62')===0?operator(r.num)+' (perkiraan awalan)':'Tidak dianalisis'))});
+      return out.join('\n');
+    }
     if(run.dataset){
       var s=run.summary||{},out=['LAPORAN INSPECT - METADETECT','Sumber data: '+run.source,'Waktu impor: '+run.time,'','STATISTIK RINGKASAN'];
       [['Terdaftar WA','registered'],['Tidak Terdaftar','notRegistered'],['Memiliki Bio','withBio'],['Tanpa Bio','withoutBio'],['Akun Baru','newAccounts'],['Flag suspicious','flagged'],['Business Meta','business'],['Exclusive','exclusive'],['Standard','standard'],['Low','low'],['Agent AI','agentAi']].forEach(function(p){out.push(p[0]+': '+(s[p[1]]==null?'Tidak tersedia':Number(s[p[1]]).toLocaleString('id-ID')))});
@@ -11234,15 +11301,17 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function datasetCard(run){
     var s=run.summary||{},a=run.res||[],years=run.years||{};
     function v(k){return s[k]==null?'—':Number(s[k]).toLocaleString('id-ID')}
-    var total=s.registered!=null&&s.notRegistered!=null?Number(s.registered)+Number(s.notRegistered):null;
+    var total=s.registered!=null&&s.notRegistered!=null?Number(s.registered)+Number(s.notRegistered):(a.length?a.length:null);
     var registeredPct=total>0?(Number(s.registered)/total*100).toFixed(1):'—';
     var notRegisteredPct=total>0?(Number(s.notRegistered)/total*100).toFixed(1):'—';
     var stats=[['Terdaftar WA','registered'],['Tidak terdaftar','notRegistered'],['Memiliki bio','withBio'],['Tanpa bio','withoutBio'],['Akun baru','newAccounts'],['Suspicious','flagged']];
     var yearRows=Object.keys(years).sort().map(function(y){return kv(y,Number(years[y]).toLocaleString('id-ID'))}).join('');
     var splitBar=total>0?'<div class="ix-bar"><i class="green" style="flex:'+Number(s.registered)+'"></i><i class="red" style="flex:'+Number(s.notRegistered)+'"></i></div><div class="ix-legend"><div class="green"><em></em><span>Terdaftar</span><b>'+registeredPct+'%</b></div><div class="red"><em></em><span>Tidak terdaftar</span><b>'+notRegisteredPct+'%</b></div></div>':'';
     var detail=a.length?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor di data sumber" aria-label="Cari nomor di hasil ini"><div class="ix-found"></div><h5 class="ix-h5">Nomor tercantum dalam sumber ('+a.length+')</h5><div class="ix-rows">'+a.slice(0,Math.min(10,a.length)).map(row).join('')+'</div>':'<p class="ix-note">Sumber berisi ringkasan statistik, tetapi tidak menyertakan daftar nomor.</p>';
+    var totalText=total===null?'Tidak diketahui':total.toLocaleString('id-ID');
+    var metaParts=[];if(s.registered!=null)metaParts.push(v('registered')+' terdaftar');if(s.notRegistered!=null)metaParts.push(v('notRegistered')+' tidak terdaftar');
     return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil INSPECT','blue')+'<span class="ix-sim">Data lokal · '+esc(run.source)+'</span></div>'
-      +'<div class="ix-sum"><b>'+(total===null?v('registered'):total.toLocaleString('id-ID'))+'</b><span>total nomor pada laporan<small>'+run.time+' · '+v('registered')+' terdaftar · '+v('notRegistered')+' tidak terdaftar</small></span></div>'
+      +'<div class="ix-sum"><b>'+totalText+'</b><span>total data pada laporan<small>'+run.time+(metaParts.length?' · '+metaParts.join(' · '):' · Status registrasi tidak tersedia di sumber')+'</small></span></div>'
       +splitBar
       +'<div class="ix-grid">'+stats.map(function(p){return '<span><small>'+p[0]+'</small><b>'+v(p[1])+'</b></span>'}).join('')+'</div>'
       +'<details class="ix-more" open><summary>'+ic('biz','violet')+'<span>Meta Business</span><span class="ix-pill violet">'+v('business')+'</span></summary>'
@@ -11253,7 +11322,27 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
       +'<div class="ix-file"><div class="ix-fh">'+ic('file','blue')+'<span><b>hasil-inspect-'+run.id+'.txt</b><small>Ringkasan dan daftar dari '+esc(run.source)+'</small></span></div><div class="ix-fb"><button type="button" data-act="dl">Unduh file</button><button type="button" data-act="copy">Salin</button></div></div>'
       +detail+'</div>';
   }
+  function listAuditCard(run){
+    var a=run.res||[],m=run.audit||{},ops=Object.keys(m.operators||{}).sort().map(function(k){return kv(k,Number(m.operators[k]).toLocaleString('id-ID'))}).join('');
+    var rows=a.slice(0,Math.min(a.length,12)).map(row).join('');
+    var search=a.length>12?'<input type="search" class="ix-find" inputmode="numeric" placeholder="Cari nomor dalam hasil analisis" aria-label="Cari nomor dalam hasil analisis"><div class="ix-found"></div>':'';
+    return '<div class="ix-card isp-run" data-id="'+run.id+'"><div class="ix-title">'+cap('chart','Hasil analisis daftar','blue')+'<span class="ix-sim">Offline · data lokal</span></div>'
+      +'<div class="ix-sum"><b>'+Number(m.unique||0).toLocaleString('id-ID')+'</b><span>nomor valid dan unik<small>'+esc(run.time)+' · input telah dinormalisasi</small></span></div>'
+      +'<div class="ix-audit-grid">'
+        +'<div class="ix-audit-cell"><small>Entri input</small><b>'+Number(m.raw||0).toLocaleString('id-ID')+'</b><span>baris / potongan input terbaca</span></div>'
+        +'<div class="ix-audit-cell"><small>Nomor duplikat</small><b>'+Number(m.duplicates||0).toLocaleString('id-ID')+'</b><span>entri berulang yang disatukan</span></div>'
+        +'<div class="ix-audit-cell"><small>Format tidak valid</small><b>'+Number(m.invalid||0).toLocaleString('id-ID')+'</b><span>kandidat nomor yang tidak lolos validasi</span></div>'
+        +'<div class="ix-audit-cell"><small>Kode Indonesia +62</small><b>'+Number(m.indonesia||0).toLocaleString('id-ID')+'</b><span>'+Number(m.international||0).toLocaleString('id-ID')+' nomor memakai kode negara lain</span></div>'
+      +'</div>'
+      +'<div class="ix-audit-note"><b>Informasi profil belum tersedia</b>Input ini hanya berisi nomor. INSPECT tidak akan menebak status WhatsApp, bio, foto profil, tahun pendaftaran, kategori Meta Business, Agent AI, atau suspicious. Impor laporan profil yang memuat data tersebut untuk analisis profil.</div>'
+      +'<details class="ix-more"><summary>'+ic('phone','blue')+'<span>Rincian awalan nomor Indonesia</span><span class="ix-pill blue">'+Number(m.indonesia||0).toLocaleString('id-ID')+'</span></summary>'
+        +(ops||kv('Rincian awalan','Tidak tersedia'))+'<p class="ix-note">Nama operator hanya perkiraan berdasarkan awalan nomor; bukan verifikasi operator atau pemilik nomor.</p></details>'
+      +(a.length?'<h5 class="ix-h5">Nomor yang berhasil dinormalisasi ('+a.length+')</h5>'+search+'<div class="ix-audit-list">'+rows+'</div>'+(a.length>12?'<p class="ix-note">Menampilkan 12 nomor pertama. Gunakan pencarian di atas untuk membuka nomor lainnya.</p>':''):'<p class="ix-note">Tidak ada nomor valid yang ditemukan. Periksa kembali format input.</p>')
+      +'<div class="ix-file"><div class="ix-fh">'+ic('file','blue')+'<span><b>hasil-inspect-'+run.id+'.txt</b><small>Ringkasan validasi dan nomor yang telah dinormalisasi</small></span></div><div class="ix-fb"><button type="button" data-act="dl">Unduh file</button><button type="button" data-act="copy">Salin</button></div></div>'
+      +'</div>';
+  }
   function card(run){
+    if(run.listAudit)return listAuditCard(run);
     if(run.dataset)return datasetCard(run);
     var a=run.res, g=groups(a), reg=a.length-g.off.length-g.wait.length, years={};
     g.biz.forEach(function(r){if(r.year)years[r.year]=(years[r.year]||0)+1});
@@ -11363,12 +11452,12 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   };
   window.onNativeInspectError=function(id,msg){if(pending&&pending.id===String(id))fail(msg||'Pemeriksaan gagal')};
   $('ispRun').addEventListener('click',function(){
-    var list=found.list.slice(), B=window.AndroidBridge;
+    var list=found.list.slice(), B=window.AndroidBridge, raw=$('ispInput').value;
     if(timer)return;
-    var dataset=parseDataset($('ispInput').value);
+    var dataset=parseDataset(raw);
     if(dataset)return showDataset(dataset);
-    if(!list.length)return;
-    if(!B||typeof B.inspectNumbers!=='function') return fail('Pemeriksaan profil langsung belum terhubung. Impor laporan INSPECT (TXT/JSON/CSV) dari sumber yang berwenang; daftar nomor saja tidak cukup untuk menghasilkan bio, tahun akun, atau kategori Business.');
+    if(!list.length)return fail('Belum ada nomor valid. Tempel nomor satu per baris atau impor laporan TXT, CSV, maupun JSON.');
+    if(!B||typeof B.inspectNumbers!=='function') return showListAudit(list,found.dup,found.bad,inputEntryCount(raw));
     pending={id:String(Date.now()),list:list};
     $('ixProgTitle').textContent='Sedang memeriksa '+list.length+' nomor';
     $('ixProgress').hidden=false;$('ixHow').hidden=true;step(1);
