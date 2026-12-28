@@ -3375,7 +3375,7 @@ html body nav.nav-dock{background:#fdfdff!important}
 .oh-methods{padding:4px 16px}
 .oh-mrow{display:flex;align-items:center;gap:12px;padding:13px 0}
 .oh-mrow+.oh-mrow{border-top:.5px solid #1e28501a}
-.oh-mrow{--c:#00a372}.oh-mrow.m-cooldown{--c:#d97400}.oh-mrow.m-success,.oh-mrow.m-requesting{--c:#007aff}.oh-mrow.m-exhausted{--c:#e61942}
+.oh-mrow{--c:#00a372}.oh-mrow.m-cooldown{--c:#d97400}.oh-mrow.m-success,.oh-mrow.m-requesting{--c:#007aff}.oh-mrow.m-exhausted{--c:#e61942}.oh-mrow.m-unavailable{--c:#8490a5}
 .oh-mrow .mico{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c));box-shadow:inset 0 1px 1px #ffffff80,0 8px 14px -9px var(--c)}
 .oh-mrow .minfo{flex:1;min-width:0}
 .oh-mrow b{display:block;font-size:14px;font-weight:700;color:#0b0b10}
@@ -4278,6 +4278,7 @@ html body .md-st s{text-decoration:none;flex:none;padding:4px 10px;border-radius
 html body .md-st .x s{background:#fde7ec;color:#be123c}
 html body .md-st .c s{background:#fff1dd;color:#a15200}
 html body .md-st .k s{background:#e6f1ff;color:#0057c2}
+html body .md-st .na s{background:#eef1f6;color:#667085}
 </style>
 <script>
 /* hitung mundur status metode di kartu Riwayat */
@@ -4291,13 +4292,23 @@ setInterval(function(){
 function mdStatusRows(methods){
   var now = Date.now();
   return '<span class="md-st">' + methods.map(function(m){
-    var wait = m.cooldownEnd > now, cls = '', text = 'Tersedia', label = '';
-    if (m.status === 'exhausted') { cls = 'x'; text = 'Limit'; }
-    else if (wait && m.status === 'success') { cls = 'k'; label = 'Terkirim'; }
-    else if (wait) { cls = 'c'; label = 'Cooldown'; }
-    else if (m.status === 'success') { cls = 'k'; text = 'Terkirim'; }
-    else if (m.status === 'fail' || m.status === 'failed') { cls = 'x'; text = 'Gagal'; }
-    if (label) { var l = Math.ceil((m.cooldownEnd - now) / 1000); text = label + ' ' + String(Math.floor(l / 60)).padStart(2, '0') + ':' + String(l % 60).padStart(2, '0'); }
+    var status = String(m.status || '').toLowerCase();
+    var wait = Number(m.cooldownEnd) > now, cls = '', text = 'Tersedia', label = '';
+    if (status === 'exhausted') { cls = 'x'; text = 'Limit'; }
+    else if (status === 'unavailable' || status === 'unknown') { cls = 'na'; text = 'N/A'; }
+    else if (status === 'success') {
+      cls = 'k';
+      if (wait) label = 'Terkirim';
+      else text = 'Terkirim';
+    }
+    else if (status === 'cooldown') {
+      cls = 'c';
+      if (wait) label = 'Cooldown';
+      else text = 'Cooldown';
+    }
+    else if (status === 'requesting') { cls = 'k'; text = 'Diproses'; }
+    else if (status === 'fail' || status === 'failed') { cls = 'x'; text = 'Gagal'; }
+    if (label) { var l = Math.ceil((Number(m.cooldownEnd) - now) / 1000); text = label + ' ' + String(Math.floor(l / 60)).padStart(2, '0') + ':' + String(l % 60).padStart(2, '0'); }
     return '<span class="' + cls + '"><u>' + String(m.name).replace(/[&<>"]/g, '') + '</u><s' + (label ? ' data-end="' + Number(m.cooldownEnd) + '" data-label="' + label + '"' : '') + '>' + text + '</s></span>';
   }).join('') + '</span></button>';
 }
@@ -4884,7 +4895,8 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
   }
 
   function otpMethodRowHtml(m, live) {
-    let status = ['cooldown','available','exhausted','success','requesting'].includes(m.status) ? m.status : 'available';
+    const rawStatus = String(m.status || '').toLowerCase();
+    let status = ['cooldown','available','exhausted','success','requesting','unavailable','unknown'].includes(rawStatus) ? rawStatus : 'unknown';
     const left = Math.max(0, Math.ceil(((m.cooldownEnd || 0) - Date.now()) / 1000));
     const clock = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     const cd = '<span class="oh-cd" data-end="' + m.cooldownEnd + '">' + clock + '</span>';
@@ -4897,6 +4909,11 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     }
     if (status === 'success') { sub = left ? (live ? 'Terkirim · ulang otomatis ' : 'Terkirim · cooldown ') + cd : 'Terkirim'; pill = left ? cd : 'Terkirim'; }
     if (status === 'exhausted') { sub = 'Metode verifikasi telah limit'; pill = 'Limit'; }
+    if (status === 'unavailable' || status === 'unknown') {
+      status = 'unavailable';
+      sub = escapeHtml(m.hint || 'Tidak tersedia untuk nomor ini');
+      pill = 'N/A';
+    }
     return '<div class="oh-mrow m-' + status + '"><div class="mico">' + (OTP_METHOD_ICON[m.name] || OTP_FALLBACK_ICON) + '</div>' +
       '<div class="minfo"><b>' + escapeHtml(m.name) + '</b><small>' + sub + (m.attempts ? ' (' + m.attempts + 'x dicoba)' : '') + '</small></div>' +
       '<span class="oh-pill">' + pill + '</span></div>';
@@ -4917,7 +4934,7 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       '<div class="ov-top"><div class="ov-orb"><span class="ox-flag">' + flagOf(item.iso) + '</span></div>' +
         '<div class="ov-title"><b>' + escapeHtml(formatPhoneForUI(item.number)) + '</b><small>' + (item.country ? escapeHtml(item.country) + ', ' : '') + methods.length + ' kanal</small></div></div>' +
       '<div class="ox-status"><span class="ov-badge"><i></i>' + (lim ? 'Sudah limit' : 'Belum limit') + '</span>' + (lim ? '' : '<small>' + label + '</small>') + '</div>' +
-      '<div class="ov-tiles">' + tile('ov-ok', OV_OK, methods.length - used, 'Metode tersisa') + tile('ov-no', OV_LOCK, used, 'Metode limit') + '</div>' +
+      '<div class="ov-tiles">' + tile('ov-ok', OV_OK, countOtpRemaining(methods), 'Metode tersisa') + tile('ov-no', OV_LOCK, used, 'Metode limit') + '</div>' +
       '<div class="oh-methods">' + (item.methods || []).map(m => otpMethodRowHtml(m, live)).join('') + '</div>' +
       (log.length ? '<details class="oh-log"><summary>Riwayat terbaru (' + log.length + ' log)</summary>' + log.map(l =>
         '<div class="' + ({ ok: 'l-ok', limit: 'l-limit' }[l.type] || 'l-fail') + '"><div class="lg-card"><div class="lg-top"><b>' + escapeHtml(l.method || '') + '</b><em>' + ({ ok: 'Berhasil', fail: 'Gagal', limit: 'Limit' }[l.type] || 'Gagal') + '</em></div><p>' + escapeHtml(l.msg || '') + '</p><time>' + escapeHtml(l.time || '') + '</time></div></div>').join('') + '</details>' : '');
@@ -5363,13 +5380,13 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
     let box = document.getElementById('hdInsight');
     if (!box) { box = document.createElement('div'); box.id = 'hdInsight'; banner.appendChild(box); }
     const total = items.length;
-    const good = items.filter(i => otp ? !isOtpLimit(i) : i.status === 'READY').length;
+    const good = items.filter(i => otp ? countOtpRemaining(i.methods || []) > 0 : i.status === 'READY').length;
     const methods = items.reduce((a, i) => a.concat(i.methods || []), []);
     const used = methods.filter(m => m.status === 'exhausted').length;
     const count = s => items.filter(i => i.status === s).length;
     const tile = (c, icon, n, label) => '<div class="ov-tile ' + c + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
     const tiles = otp
-      ? tile('ov-ok', HI.ready, methods.length - used, 'Metode tersisa') + tile('ov-no', OV_LOCK, used, 'Metode limit') +
+      ? tile('ov-ok', HI.ready, countOtpRemaining(methods), 'Metode tersisa') + tile('ov-no', OV_LOCK, used, 'Metode limit') +
         tile('ov-ok', HI.sent, methods.filter(m => m.status === 'success').length, 'Kode terkirim') +
         tile('ov-wait', HI.loop, methods.reduce((a, m) => a + (Number(m.attempts) || 0), 0), 'Total percobaan')
       : tile('ov-ok', HI.ready, good, 'Siap dipakai') + tile('ov-wait', HI.cooldown, count('COOLDOWN'), 'Cooldown') +
@@ -5499,13 +5516,15 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
 
   const OV_OK = HI.key;
   const OV_LOCK = HI.stop;
+  const OTP_REMAINING_STATUSES = ['available', 'cooldown', 'requesting', 'success'];
+  const countOtpRemaining = methods => (methods || []).filter(m => OTP_REMAINING_STATUSES.includes(String(m && m.status || '').toLowerCase())).length;
   const isOtpLimit = it => (it.methods || []).length > 0 && it.methods.every(m => m.status === 'exhausted');
 
   function otpTiles(items) {
     const all = items.reduce((a, it) => a.concat(it.methods || []), []);
     const no = all.filter(m => m.status === 'exhausted').length;
     const tile = (cls, icon, n, label) => '<div class="ov-tile ' + cls + '">' + icon + '<div><b>' + n + '</b><small>' + label + '</small></div></div>';
-    return '<div class="ov-tiles">' + tile('ov-ok', OV_OK, all.length - no, 'Metode tersisa') + tile('ov-no', OV_LOCK, no, 'Metode limit') + '</div>';
+    return '<div class="ov-tiles">' + tile('ov-ok', OV_OK, countOtpRemaining(all), 'Metode tersisa') + tile('ov-no', OV_LOCK, no, 'Metode limit') + '</div>';
   }
 
   function otpSessionHtml(session, items) {
