@@ -4302,9 +4302,9 @@ function mdStatusRows(methods){
       else text = 'Terkirim';
     }
     else if (status === 'cooldown') {
-      cls = 'c';
-      if (wait) label = 'Cooldown';
-      else text = 'Cooldown';
+      if (wait) { cls = 'c'; label = 'Cooldown'; }
+      else if (Number(m.cooldownEnd) > 0) { text = 'Siap dicoba'; }
+      else { cls = 'c'; text = 'Cooldown'; }
     }
     else if (status === 'requesting') { cls = 'k'; text = 'Diproses'; }
     else if (status === 'fail' || status === 'failed') { cls = 'x'; text = 'Gagal'; }
