@@ -4103,54 +4103,28 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
     </section>
     <section class="view" id="view-inspect" aria-label="Inspect">
   <ol class="ix-steps" id="ixSteps">
-    <li class="on" data-ix-step="0"><i>1</i>Pengirim</li>
-    <li data-ix-step="1"><i>2</i>Nomor</li>
+    <li class="on" data-ix-step="0"><i>1</i>Izin</li>
+    <li data-ix-step="1"><i>2</i>Nomor saya</li>
     <li data-ix-step="2"><i>3</i>Proses</li>
     <li data-ix-step="3"><i>4</i>Hasil</li>
   </ol>
 
-  <!-- LANGKAH 1: Sender (perangkat tertaut) — wajib untuk profil lengkap -->
   <div class="ix-card" id="ixSenderCard">
     <div class="ix-title">
-      <span class="ix-cap"><i class="ix-ic green" data-ic="wa"></i><span>Nomor pengirim</span></span>
-      <span class="ix-sim" id="ixSenderBadge">Belum terhubung</span>
+      <span class="ix-cap"><i class="ix-ic green" data-ic="wa"></i><span>Inspect nomor pribadi</span></span>
+      <span class="ix-sim">Mode satu nomor</span>
     </div>
-    <div id="ixSenderBody">
-      <p class="ix-sender-lead"><b>Opsional.</b> Hubungkan WhatsApp pengirim untuk cek status dan bio secara langsung. Tanpa ini, nomor tetap dirapikan dan laporan tetap bisa dibuka.</p>
-      <details class="ix-how"><summary>Cara menghubungkan</summary>
-      <ol class="ix-guide-steps" id="ixSenderGuide">
-        <li><b>Siapkan HP sender</b> — buka WhatsApp di nomor yang akan dipakai pengirim (bukan nomor target).</li>
-        <li><b>Mulai tautkan</b> — ketuk tombol di bawah, MetaDetect menampilkan QR / kode pairing.</li>
-        <li><b>Di HP sender</b> — WhatsApp → <i>Perangkat tertaut</i> → <i>Tautkan perangkat</i> → pindai QR (atau masukkan kode).</li>
-        <li><b>Tunggu status hijau</b> — setelah “Terhubung”, baru boleh impor nomor dan analisis live.</li>
-      </ol></details>
-      <div class="ix-sender-actions">
-        <button type="button" class="ix-run" id="ispPairStart">Hubungkan WhatsApp</button>
-        <button type="button" class="ix-link" id="ispPairStop" hidden>Putuskan sender</button>
-      </div>
-      <div id="ixPairPanel" hidden>
-        <div class="ix-pair-box">
-          <div id="ixPairQr" class="ix-pair-qr">Menyiapkan QR…</div>
-          <div class="ix-pair-meta">
-            <b id="ixPairTitle">Menunggu pemindaian</b>
-            <small id="ixPairHint">Di HP sender: WhatsApp → Perangkat tertaut → Tautkan perangkat</small>
-            <p id="ixPairCode" class="ix-pair-code" hidden></p>
-          </div>
-        </div>
-      </div>
-      <div id="ixSenderConnected" hidden>
-        <div class="ix-sender-ok">
-          <b id="ixSenderPhone">—</b>
-          <small id="ixSenderMeta">Sesi aktif · siap inspect profil</small>
-        </div>
-      </div>
-    </div>
+    <p class="ix-sender-lead"><b>Pemeriksaan langsung hanya untuk satu nomor milikmu.</b> MetaDetect tidak memakai nomor pengirim atau perangkat tertaut. Untuk kumpulan data, impor laporan TXT, CSV, atau JSON yang kamu miliki.</p>
+    <label class="ix-self-consent" for="ixSelfConsent">
+      <input type="checkbox" id="ixSelfConsent">
+      <span>Saya memastikan nomor yang akan diperiksa adalah nomor WhatsApp milik saya atau akun yang saya kelola, dan saya mengizinkan pemeriksaan status akun tersebut.</span>
+    </label>
   </div>
 
   <div class="ix-card" id="ixImportCard">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic blue" data-ic="list"></i><span>Nomor atau laporan</span></span><button type="button" class="ix-link" id="ispClear" hidden>Bersihkan</button></div>
-    <textarea id="ispInput" spellcheck="false" aria-label="Tempel daftar nomor atau laporan INSPECT" aria-describedby="ixInputGuide" placeholder="Tempel nomor atau isi laporan di sini&#10;0812-3456-7890&#10;+62 857 1111 2222"></textarea>
-    <div class="ix-input-guide" id="ixInputGuide"><details><summary>Format apa saja yang bisa dibaca?</summary><p><strong>Daftar nomor:</strong> satu per baris atau dipisah koma. Awalan 0 diubah ke +62.</p><p><strong>Laporan:</strong> TXT bot (statistik dan daftar nomor), CSV (kolom <code>number</code>, <code>registered</code>, <code>bio</code>, <code>business</code>, <code>tier</code>), atau JSON (<code>records</code>).</p></details>
+    <textarea id="ispInput" spellcheck="false" aria-label="Masukkan nomor milik sendiri atau isi laporan INSPECT" aria-describedby="ixInputGuide" placeholder="Nomor WhatsApp milikmu&#10;0812-3456-7890"></textarea>
+    <div class="ix-input-guide" id="ixInputGuide"><details><summary>Format apa saja yang bisa dibaca?</summary><p><strong>Inspect langsung:</strong> tepat satu nomor milikmu setelah konfirmasi di atas. Awalan 0 otomatis diubah ke +62.</p><p><strong>Laporan:</strong> TXT, CSV, atau JSON dengan ringkasan dan field record yang disediakan sumber. Daftar nomor mentah tidak otomatis diperiksa live.</p></details>
     </div>
     <input type="file" id="ispFile" accept=".txt,.csv,.vcf,.json,.log,text/*" hidden>
     <button type="button" class="ix-upload" id="ispUpload"><i class="ix-ic violet" data-ic="upload"></i><span><b>Ambil dari file</b><small id="ispFileName">TXT, CSV, JSON, VCF · maks. 5 MB</small></span></button>
@@ -4169,7 +4143,7 @@ html body .pill-btn{min-height:42px;padding:0 16px!important}
 
   <div class="ix-card" id="ixHow">
     <div class="ix-title"><span class="ix-cap"><i class="ix-ic teal" data-ic="route"></i><span>Cara kerjanya</span></span></div>
-    <ol class="ix-flow"><li><b>Masukkan nomor</b><small>Tempel atau ambil dari file.</small></li><li><b>Jalankan</b><small>Tanpa pengirim: nomor dirapikan. Dengan pengirim: status dan bio dicek.</small></li><li><b>Lihat hasil</b><small>Ketuk nomor untuk detail, lalu salin atau unduh.</small></li></ol>
+    <ol class="ix-flow"><li><b>Konfirmasi izin</b><small>Centang bahwa nomor tersebut milikmu atau kamu kelola.</small></li><li><b>Masukkan satu nomor</b><small>Live inspect hanya berjalan untuk satu nomor per permintaan.</small></li><li><b>Tinjau hasil</b><small>Periksa status akun, field yang tersedia, lalu salin atau unduh.</small></li></ol>
   </div>
 </section>
 
@@ -11082,10 +11056,11 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   var phase=0;
   function step(n){phase=n;paintSteps()}
   function paintSteps(){
-    var linked=!!(sender&&sender.connected), cur=phase===2?3:phase===1?2:(linked||found.list.length?1:0);
+    var confirmed=!!($('ixSelfConsent')&&$('ixSelfConsent').checked);
+    var cur=phase===2?3:phase===1?2:(confirmed||found.list.length?1:0);
     Array.prototype.forEach.call($('ixSteps').children,function(li,i){
       li.classList.toggle('on',i===cur);
-      li.classList.toggle('done',i<cur&&(i>0||linked));
+      li.classList.toggle('done',i<cur&&(i>0||confirmed));
     });
   }
   function normalizePhone(raw){
@@ -11291,10 +11266,13 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     $('ispClear').hidden=!$('ispInput').value;
     if(!timer) step(0);
   }
-  function live(){var B=window.AndroidBridge;return !!(sender.connected&&B&&typeof B.inspectNumbers==='function')}
+  function live(){
+    var B=window.AndroidBridge;
+    return !!($('ixSelfConsent')&&$('ixSelfConsent').checked&&found.list.length===1&&!found.dup&&!found.bad&&B&&typeof B.inspectNumbers==='function');
+  }
   function runLabel(){
-    var n=found.list.length;
-    $('ispRun').textContent=timer?'Sedang memeriksa…':sourceDataset?'Tampilkan laporan':!n?'Masukkan nomor dulu':live()?'Cek '+n+' nomor':'Rapikan '+n+' nomor';
+    var n=found.list.length, consent=!!($('ixSelfConsent')&&$('ixSelfConsent').checked);
+    $('ispRun').textContent=timer?'Sedang memeriksa…':sourceDataset?'Tampilkan laporan':!n?'Masukkan nomor dulu':live()?'Inspect nomor saya':consent?'Periksa satu nomor saja':'Rapikan daftar';
   }
   function count(a,f){return a.filter(f).length}
   function inputEntryCount(text){
@@ -11447,7 +11425,8 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
   function finish(){clearTimeout(timer);timer=null;pending=null;$('ixProgress').hidden=true;scan()}
   $('ispInput').addEventListener('input',scan);
   $('ispUpload').addEventListener('click',function(){$('ispFile').click()});
-  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='TXT, CSV, JSON, VCF · maks. 5 MB';sourceDataset=null;scan()});
+  $('ispClear').addEventListener('click',function(){$('ispInput').value='';$('ispFileName').textContent='TXT, CSV, JSON, VCF · maks. 5 MB';sourceDataset=null;if($('ixSelfConsent'))$('ixSelfConsent').checked=false;scan()});
+  $('ixSelfConsent').addEventListener('change',function(){scan();paintSteps()});
   $('ispFile').addEventListener('change',function(){
     var f=this.files[0];if(!f)return;this.value='';
     var fail=function(m){$('ispFound').innerHTML=chip(m,'r')};
@@ -11500,110 +11479,32 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     show(pending.list,data,true);
   };
   window.onNativeInspectError=function(id,msg){if(pending&&pending.id===String(id))fail(msg||'Pemeriksaan gagal')};
-  /* —— Sender (perangkat tertaut) —— */
-  sender={connected:false,phone:'',state:'idle'};
-  function applySenderUi(){
-    var badge=$('ixSenderBadge'), pairPanel=$('ixPairPanel'), connected=$('ixSenderConnected');
-    var startBtn=$('ispPairStart'), stopBtn=$('ispPairStop');
-    if(sender.connected){
-      if(badge){badge.textContent='Terhubung';badge.classList.add('on')}
-      if(pairPanel)pairPanel.hidden=true;
-      if(connected)connected.hidden=false;
-      if($('ixSenderPhone'))$('ixSenderPhone').textContent=sender.phone||'Sender aktif';
-      if($('ixSenderMeta'))$('ixSenderMeta').textContent='Sesi perangkat tertaut aktif · siap inspect profil lengkap';
-      if(startBtn)startBtn.hidden=true;
-      if(stopBtn)stopBtn.hidden=false;
-      
-      paintSteps();
-    }else{
-      if(badge){badge.textContent='Belum terhubung';badge.classList.remove('on')}
-      if(connected)connected.hidden=true;
-      if(startBtn)startBtn.hidden=false;
-      if(stopBtn)stopBtn.hidden=true;
-      
-      paintSteps();
-    }
-    if(!timer)runLabel();
+  /* Live Inspect menggunakan satu nomor yang dikonfirmasi sebagai milik pengguna. */
+  function live(){
+    var B=window.AndroidBridge;
+    return !!($('ixSelfConsent')&&$('ixSelfConsent').checked&&found.list.length===1&&!found.dup&&!found.bad&&B&&typeof B.inspectNumbers==='function');
   }
-  function refreshSenderStatus(){
-    var B=window.AndroidBridge;
-    if(!B||typeof B.getSenderStatus!=='function'){
-      sender={connected:false,phone:'',state:'unavailable'};
-      applySenderUi();
-      return;
-    }
-    try{
-      var raw=B.getSenderStatus();
-      var st=typeof raw==='string'?JSON.parse(raw):raw;
-      sender.connected=!!(st&&st.connected);
-      sender.phone=(st&&st.phone)||'';
-      sender.state=(st&&st.state)||'idle';
-      applySenderUi();
-    }catch(e){sender={connected:false,phone:'',state:'error'};applySenderUi()}
+  function runLabel(){
+    var n=found.list.length, consent=!!($('ixSelfConsent')&&$('ixSelfConsent').checked);
+    $('ispRun').textContent=timer?'Sedang memeriksa…':sourceDataset?'Tampilkan laporan':!n?'Masukkan nomor dulu':live()?'Inspect nomor saya':consent?'Periksa satu nomor saja':'Rapikan daftar';
   }
-  window.onSenderStatus=function(json){
-    try{
-      var st=typeof json==='string'?JSON.parse(json):json;
-      sender.connected=!!(st&&st.connected);
-      sender.phone=(st&&st.phone)||'';
-      sender.state=(st&&st.state)||'idle';
-      if(st&&(st.qr||st.pairingCode)){
-        var box=$('ixPairQr'), code=$('ixPairCode');
-        if(box){
-          box.hidden=!st.qr;box.textContent='';
-          if(String(st.qr).indexOf('data:image')===0){var im=new Image();im.alt='QR pairing';im.src=st.qr;box.appendChild(im)}
-          else if(st.qr)box.textContent=String(st.qr);
-        }
-        if(code){code.hidden=!st.pairingCode;code.textContent=st.pairingCode||''}
-        if($('ixPairPanel'))$('ixPairPanel').hidden=false;
-        if($('ixPairTitle'))$('ixPairTitle').textContent=st.connected?'Terhubung':st.pairingCode&&!st.qr?'Masukkan kode ini di WhatsApp':'Menunggu pemindaian';
-      }
-      applySenderUi();
-    }catch(e){console.warn('onSenderStatus',e)}
-  };
-  if($('ispPairStart'))$('ispPairStart').addEventListener('click',function(){
-    var B=window.AndroidBridge;
-    if(!B||typeof B.startSenderPairing!=='function'){
-      if(typeof showToast==='function') showToast('Modul perangkat tertaut belum tersedia di APK ini. Update MainActivity + engine sender.', 'warn');
-      else alert('Modul perangkat tertaut belum tersedia di APK ini.');
-      return;
-    }
-    if($('ixPairPanel'))$('ixPairPanel').hidden=false;
-    if($('ixPairQr'))$('ixPairQr').textContent='Menyiapkan QR…';
-    if($('ixPairTitle'))$('ixPairTitle').textContent='Menyiapkan tautan…';
-    try{
-      var raw=B.startSenderPairing();
-      var st=typeof raw==='string'?JSON.parse(raw):raw;
-      window.onSenderStatus(st||{});
-    }catch(e){
-      if(typeof showToast==='function') showToast('Gagal memulai pairing: '+(e&&e.message?e.message:e), 'warn');
-    }
-  });
-  if($('ispPairStop'))$('ispPairStop').addEventListener('click',function(){
-    var B=window.AndroidBridge;
-    try{ if(B&&typeof B.disconnectSender==='function') B.disconnectSender(); }catch(e){}
-    sender={connected:false,phone:'',state:'idle'};
-    if($('ixPairPanel'))$('ixPairPanel').hidden=true;
-    applySenderUi();
-  });
-  refreshSenderStatus();
-  setInterval(refreshSenderStatus, 8000);
-
   $('ispRun').addEventListener('click',function(){
     var list=found.list.slice(), B=window.AndroidBridge, raw=$('ispInput').value;
     if(timer)return;
     var dataset=parseDataset(raw);
     if(dataset)return showDataset(dataset);
-    if(!list.length)return fail('Belum ada nomor valid. Tempel nomor satu per baris atau impor laporan TXT, CSV, maupun JSON.');
-    /* Tanpa sender atau tanpa modul Android: analisis lokal, tanpa menebak profil. */
-    if(!live())return showListAudit(list,found.dup,found.bad,inputEntryCount(raw));
+    if(!list.length)return fail('Belum ada nomor valid. Masukkan satu nomor milikmu atau impor laporan yang sudah tersedia.');
+    var selfRequested=!!($('ixSelfConsent')&&$('ixSelfConsent').checked);
+    if(!selfRequested)return showListAudit(list,found.dup,found.bad,inputEntryCount(raw));
+    if(list.length!==1||found.dup||found.bad)return fail('Inspect langsung hanya menerima tepat satu nomor valid tanpa duplikat. Gunakan impor laporan untuk kumpulan data.');
+    if(!B||typeof B.inspectNumbers!=='function')return fail('Modul Inspect langsung tidak tersedia pada APK ini. Perbarui aplikasi.');
     pending={id:String(Date.now()),list:list};
     $('ixProgTitle').textContent='Sedang memeriksa '+list.length+' nomor';
     $('ixProgress').hidden=false;$('ixHow').hidden=true;step(1);
     timer=setTimeout(function(){fail('Waktu habis. Coba lagi.')},120000);
     $('ispRun').disabled=true;$('ispRun').textContent='Sedang memeriksa…';
     $('ixProgress').scrollIntoView({behavior:'smooth',block:'center'});
-    try{B.inspectNumbers(pending.id,JSON.stringify(list))}catch(e){fail('Pemeriksaan gagal dijalankan')}
+    try{B.inspectNumbers(pending.id,JSON.stringify(list),true)}catch(e){fail('Pemeriksaan gagal dijalankan')}
   });
   $('ixCancel').addEventListener('click',function(){finish();$('ixHow').hidden=runs.length>0});
   $('ispRuns').addEventListener('input',function(e){
@@ -11624,10 +11525,14 @@ html body .ix-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padd
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='hasil-inspect-'+id+'.txt';document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
   });
+  $('ixSelfConsent').addEventListener('change',function(){paintSteps();runLabel()});
 })();
 </script>
 <style>
-html body #view-inspect .ix-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-radius:24px}
+#view-inspect .ix-self-consent{display:flex;align-items:flex-start;gap:11px;margin:12px 0 2px;padding:14px 15px;border:1px solid rgba(0,110,220,.16);border-radius:17px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(236,245,255,.76));box-shadow:0 5px 18px rgba(25,91,160,.06);font-size:12.5px;line-height:1.5;color:#354052}
+#view-inspect .ix-self-consent input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:#087cf0}
+#view-inspect .ix-self-consent span{display:block}
+#view-inspect .ix-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-radius:24px}
 html body #view-inspect .ix-steps li{flex-direction:column;gap:4px;padding:8px 2px;border-radius:19px;font-size:11px;text-align:center;transition:background .3s,color .3s}
 html body #view-inspect .ix-steps li.done{color:#00875a}
 html body #view-inspect .ix-steps li.done i{background:#00a56a;color:#fff}
