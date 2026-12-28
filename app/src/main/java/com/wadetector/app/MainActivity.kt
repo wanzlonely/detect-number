@@ -243,6 +243,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.parseColor(C_BG)
         biometricUnlockRequired = securityPrefs.getBoolean("biometric_lock_enabled", false)
+        loadSenderPrefs()
         setupUi()
         setupHiddenEngine()
     }
@@ -2472,11 +2473,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadSenderPrefs() {
+        // Do not restore the old placeholder sender flag as an authenticated session.
+        senderConnected = false
+        senderPhone = ""
+        senderState = "idle"
         try {
-            val sp = getSharedPreferences("metadetect_sender", MODE_PRIVATE)
-            senderConnected = sp.getBoolean("connected", false)
-            senderPhone = sp.getString("phone", "") ?: ""
-            senderState = if (senderConnected) "connected" else "idle"
+            getSharedPreferences("metadetect_sender", MODE_PRIVATE).edit().clear().apply()
         } catch (_: Exception) {}
     }
 
@@ -2527,112 +2529,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Satu nomor → payload inspect untuk UI Inspect. */
-    private suspend fun inspectOneNumber(rawPhone: String): JSONObject {
-        val phone = rawPhone.trim()
-        val out = JSONObject().put("number", phone)
-        if (!engineReady) {
-            return out
-                .put("registered", JSONObject.NULL)
-                .put("error", "Engine belum siap")
-        }
-        return try {
-            val dualStr = buildPayloadViaBridge(phone)
-            val dual = JSONObject(dualStr)
-            if (!dual.optBoolean("success", false)) {
-                return out
-                    .put("registered", JSONObject.NULL)
-                    .put("error", dual.optString("error", "Gagal membangun payload"))
-            }
-            val userAgent = dual.getString("userAgent")
-            val phoneInfo = dual.getJSONObject("phoneInfo")
-            val lg = phoneInfo.optString("lg", "id")
-            val iso = phoneInfo.optString("iso", "ID")
-            val acceptLang = "$lg-$iso,$lg;q=0.9,en;q=0.8"
-            val existObj = dual.getJSONObject("exist")
-            val existRaw = withContext(Dispatchers.IO) {
-                postWA(existObj.getString("url"), existObj.getString("body"), userAgent, acceptLang)
-            }
-            val diagStr = parseDiagnosticsViaBridge(phoneInfo.toString(), existRaw, "{}")
-            val diag = try { JSONObject(diagStr) } catch (_: Exception) { JSONObject() }
-
-            val accountState = diag.optString("account_state", diag.optString("accountState", ""))
-            val flags = diag.optJSONObject("flags") ?: JSONObject()
-            val security = diag.optJSONObject("account_security") ?: JSONObject()
-            val eligibility = diag.optJSONObject("eligibility") ?: JSONObject()
-
-            val registered: Any = when {
-                flags.optBoolean("banned", false) -> false
-                accountState.equals("BANNED", true) || accountState.equals("INVALID", true) -> false
-                accountState.equals("AVAILABLE_READY", true) ||
-                    accountState.equals("REGISTERED_ON_DEVICE", true) ||
-                    accountState.equals("COOLDOWN", true) ||
-                    flags.optBoolean("otp_ready", false) ||
-                    flags.optBoolean("has_active_device", false) ||
-                    eligibility.optBoolean("wa_old_device_otp", false) ||
-                    eligibility.optBoolean("email_otp", false) -> true
-                accountState.equals("UNKNOWN", true) || accountState.isBlank() -> {
-                    // Fallback: status body exist
-                    try {
-                        val er = JSONObject(existRaw)
-                        val st = er.optString("status", "")
-                        when {
-                            st.equals("fail", true) && er.optString("reason").contains("not") -> false
-                            st.isNotBlank() && st != "error" -> true
-                            else -> JSONObject.NULL
-                        }
-                    } catch (_: Exception) { JSONObject.NULL }
-                }
-                else -> JSONObject.NULL
-            }
-
-            val maskedEmail = security.optString("masked_email", "")
-            val deviceName = security.optString("wa_old_device_name", "")
-            val description = diag.optString("description", "")
-
-            out.put("registered", registered)
-                .put("hasWhatsApp", registered)
-                .put("isRegistered", registered)
-                .put("bio", "") // API registrasi WA tidak mengembalikan about/bio
-                .put("about", "")
-                .put("business", false)
-                .put("isBusiness", false)
-                .put("tier", "")
-                .put("agentAi", false)
-                .put("year", 0)
-                .put("state", accountState)
-                .put("description", description)
-                .put("maskedEmail", maskedEmail)
-                .put("device", deviceName)
-                .put("country", phoneInfo.optString("iso", iso))
-        } catch (e: Exception) {
-            Log.e("MetaDetectInspect", "inspectOne failed for $phone", e)
-            out.put("registered", JSONObject.NULL).put("error", e.message ?: "Gagal memeriksa")
-        }
-    }
-
+    /**
+     * Live lookup terhadap daftar nomor pihak lain tidak disediakan.
+     * Inspect membaca laporan yang diimpor atau data bisnis yang diakses
+     * melalui integrasi resmi dengan otorisasi pemilik akun.
+     */
     private suspend fun inspectNumbersInternal(numbersJson: String): String {
-        if (!senderConnected) {
-            throw IllegalStateException(
-                "Sender belum terhubung. Hubungkan perangkat tertaut dulu (langkah 1 di halaman Inspect)."
-            )
-        }
-        val input = try {
-            JSONArray(numbersJson)
-        } catch (_: Exception) {
-            JSONArray().put(numbersJson)
-        }
-        val out = JSONArray()
-        val n = input.length().coerceAtMost(50) // batas aman per batch
-        for (i in 0 until n) {
-            val raw = when (val v = input.opt(i)) {
-                is JSONObject -> v.optString("number", v.optString("phone", ""))
-                else -> input.optString(i, "")
-            }
-            if (raw.isBlank()) continue
-            out.put(inspectOneNumber(raw))
-            if (i < n - 1) delay(180L + java.util.concurrent.ThreadLocalRandom.current().nextLong(0, 220))
-        }
-        return out.toString()
+        throw IllegalStateException(
+            "Pemeriksaan live untuk daftar nomor umum tidak tersedia. Impor laporan atau gunakan integrasi resmi Meta Business untuk aset yang kamu kelola."
+        )
     }
 
     private suspend fun checkMethodsInternal(number: String): String {
@@ -2980,17 +2885,19 @@ class MainActivity : AppCompatActivity() {
          */
         @JavascriptInterface
         fun startSenderPairing(): String {
-            senderState = "pairing"
             senderConnected = false
-            // Placeholder QR text — diganti image dataURL saat engine MD aktif
+            senderPhone = ""
+            senderState = "error"
+            saveSenderPrefs()
             val extra = JSONObject()
-                .put("qr", "Scan dari WhatsApp → Perangkat tertaut")
+                .put("qr", "")
                 .put("pairingCode", "")
                 .put(
                     "message",
-                    "Menyiapkan tautan. Di HP sender: WhatsApp → Perangkat tertaut → Tautkan perangkat."
+                    "Penautan QR perangkat belum tersedia. Gunakan laporan yang diperoleh dengan izin atau integrasi resmi Meta Business untuk akun yang kamu kelola."
                 )
-                .put("module", "multi_device_pending")
+                .put("module", "official_meta_api_required")
+                .put("error", true)
             dispatchSenderStatus(extra)
             return senderStatusJson(extra)
         }
@@ -3011,16 +2918,17 @@ class MainActivity : AppCompatActivity() {
          */
         @JavascriptInterface
         fun setSenderConnected(phone: String): String {
-            val p = phone.trim()
-            if (p.isBlank()) {
-                return disconnectSender()
-            }
-            senderConnected = true
-            senderPhone = p
-            senderState = "connected"
+            // A caller must not be able to mark a sender as connected without
+            // a real, authenticated provider session.
+            senderConnected = false
+            senderPhone = ""
+            senderState = "error"
             saveSenderPrefs()
-            dispatchSenderStatus()
-            return senderStatusJson()
+            val extra = JSONObject()
+                .put("error", true)
+                .put("message", "Status terhubung tidak dapat diaktifkan secara manual. Sesi harus berasal dari integrasi penyedia resmi.")
+            dispatchSenderStatus(extra)
+            return senderStatusJson(extra)
         }
 
 
