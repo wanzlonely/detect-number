@@ -82,6 +82,9 @@ For each import, Inspect records the number of raw rows, parsed rows, unique nor
 
 Per-record coverage is shown independently for registration, bio, Business status, Business tier, Agent AI, registration year, suspicious flag, new-account status, and imported Business profile fields. A coverage percentage means only that the field was present on that share of listed individual rows; it is not a success rate for the entire report.
 
+
+Duplicate normalized numbers are merged into one individual record. When two duplicate rows contain incompatible known values (for example, different registration statuses or Business tiers), Inspect retains the first known value and records the conflicting field names. These conflicts are included in diagnostics, the import audit, per-record detail, history, and the exported report; they are not silently reconciled.
+
 The record breakdown separates yes / no / unknown values. Unknown is not treated as no. Agent AI remains independent from the Business tier totals and may overlap with Business classifications.
 
 ## Backend implementation requirements for an official provider
