@@ -5546,6 +5546,12 @@ html body #view-history-detail .oh-log .lg-card{display:block!important;width:au
       return;
     }
     document.getElementById('view-history-detail').classList.remove('is-inspect');
+    if (el.hdRing) el.hdRing.style.display = '';
+    if (el.hdFilterPills) el.hdFilterPills.style.display = '';
+    const inspectReadyCopy = document.getElementById('hdCopyReadyBtn');
+    const inspectCooldownCopy = document.getElementById('hdCopyCooldownBtn');
+    if (inspectReadyCopy) inspectReadyCopy.style.display = '';
+    if (inspectCooldownCopy) inspectCooldownCopy.style.display = '';
     const isOtp = session.kind === 'otp';
     const items = sortResultsByStatus(Array.isArray(session.items)
       ? session.items.map(item => isOtp ? { ...item, status: otpHistoryStatus(item) } : item)
