@@ -2055,7 +2055,7 @@ class MainActivity : AppCompatActivity() {
                     .put(
                         "hint",
                         when {
-                            !eligible -> "Metode verifikasi ini sudah limit"
+                            !eligible -> "Tidak tersedia untuk nomor ini"
                             sec > 0 -> "Cooldown aktif"
                             else -> ""
                         }
@@ -2428,7 +2428,7 @@ class MainActivity : AppCompatActivity() {
                     .put("attempts", 0)
                     .put("cooldownStartAt", if (sec > 0) now else 0)
                     .put("cooldownEnd", if (sec > 0) now + sec * 1000L else 0)
-                    .put("hint", if (!ok) "Metode verifikasi ini sudah limit" else "")
+                    .put("hint", if (!ok) "Tidak tersedia untuk nomor ini" else "")
             )
         }
         return arr
